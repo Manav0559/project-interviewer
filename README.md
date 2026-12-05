@@ -1,0 +1,30 @@
+# Project-grounded interviewer
+
+Prepares an interview from a candidate's resume, repositories, build results and the job description; suggests one
+question at a time, judges each answer against the question actually asked and the code, keeps live notes, writes a
+final report with evidence, and ranks candidates interviewed for the same job. Works in copilot and AI-only mode.
+
+- No model, no GPU, no network: everything is read from git and the given files. Same inputs give the same replies.
+- Every evidence object is checked against the same rules as the harness before it is returned.
+
+## Run
+
+```bash
+docker build -t submission .
+python3 -m harness run --docker-image submission --candidate candidates/candidate_01   # from the starter kit folder
+```
+
+Class mode: `--class submission.py:MyCopilot`. Standard input/output without Docker: `--cmd "python3 submission.py"`.
+
+## Tests (need the starter kit at ./kit or KIT_DIR)
+
+| Script | What it checks |
+|---|---|
+| `tests/eval_judge.py` | answer judge on independently written answers vs the pre-registered bar (`doc/eval/BAR.md`) |
+| `tests/eval_e2e.py` | full AI-only interviews answered in four styles (fluent author, nervous author, code reader, bluffer) |
+| `tests/eval_trust.py` | repository injection, renamed resume, injected answers: verdicts and levels must not change |
+| `tests/eval_robust.py` | odd resume layouts, a large repository, hostile answers |
+| `tests/eval_personas.py` | synthetic personas over all samples |
+| `tools/latency.py` | preparation time, time per suggestion, peak memory in Docker mode |
+
+Layout: `interviewer/` (code), `doc/` (architecture, raw results, latency data), `tests/`, `tools/`.

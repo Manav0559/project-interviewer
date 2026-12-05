@@ -21,6 +21,17 @@ def log(*args):
     print(*args, file=sys.stderr)
 
 
+def log_peak_memory():
+    """Peak resident memory of this process, to standard error (kilobytes on Linux, bytes on macOS)."""
+    try:
+        import resource
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        unit = "bytes" if sys.platform == "darwin" else "kilobytes"
+        log("peak memory: %d %s" % (peak, unit))
+    except Exception:
+        pass
+
+
 class Copilot(object):
     def __init__(self, llm=None):
         self.llm = llm
@@ -448,7 +459,9 @@ class Copilot(object):
     # =====================================================================
     def report(self):
         from .verdict import build_report
-        return build_report(self)
+        out = build_report(self)
+        log_peak_memory()
+        return out
 
     # =====================================================================
     # rank

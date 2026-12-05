@@ -175,7 +175,7 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
         for c in pa.claims:
             if c["status"] == "contradicted":
                 ev = [e for e in c["evidence"] if e["type"] in ("code", "commit", "build", "resume")]
-                add("ownership", "Your resume says: \"%s\" Where is this in the %s repository, and how does it work?" % (one_line(c["claim"], 150), repo),
+                add("ownership", "Your resume says: \"%s\". Where is this in the %s repository, and how does it work?" % (one_line(c["claim"], 150).rstrip(".!?; "), repo),
                     "Claim check: %s." % c["why"], name, repo, ev, [], 2, "claim", 2 + base)
         # commit-level why / bug questions on the candidate's own commits
         mine = [c for c in pa.mine_commits if c.ins > 0 and c is not getattr(pa, "biggest", None) or (c.ins > 0 and not getattr(pa, "bulk", False))]

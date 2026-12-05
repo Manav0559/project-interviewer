@@ -228,7 +228,9 @@ class ProjectAnalysis(object):
             if not m:
                 continue
             missing = m.group(1)
-            base = os.path.basename(missing.replace(".", "/") if pat.startswith("No module") else missing)
+            if pat.startswith("No module"):
+                missing = missing.replace(".", "/") + ".py"
+            base = os.path.basename(missing)
             line = log[log.rfind("\n", 0, m.start()) + 1: log.find("\n", m.end()) if log.find("\n", m.end()) >= 0 else len(log)].strip()
             in_tree = [p for p in self.facts.files if os.path.basename(p) == base or p.endswith("/" + missing) or p == missing]
             ever = [c for c in self.facts.commits if any(os.path.basename(fp) == base for fp, _a, _d in c.files)]
@@ -243,7 +245,7 @@ class ProjectAnalysis(object):
                 if mention:
                     ev.append(self.src.commit(self.facts.name, mention[0].sha))
             else:
-                text = "The build needs %s, which was deleted from the repository after commit %s." % (missing, ever[-1].sha[:7])
+                text = "The build needs %s, which is no longer on main; the last commit that touched a file of that name is %s." % (missing, ever[-1].sha[:7])
                 ev.append(self.src.commit(self.facts.name, ever[-1].sha))
             self.build_cause = (text, ev)
             return

@@ -75,15 +75,24 @@ class Repo(object):
                               input="".join(sha + "\n" for _p, sha in small).encode(),
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         data, pos = done.stdout, 0
-        for p, _sha in small:
+        for k, (p, sha) in enumerate(small):
             nl = data.find(b"\n", pos)
-            header = data[pos:nl].split()
-            if len(header) < 3:
-                self._lines[p] = None
-                pos = nl + 1
+            header = data[pos:nl].split() if nl >= 0 else []
+            if nl < 0:                     # truncated output: everything left is unreadable
+                for p2, _s in small[k:]:
+                    self._lines[p2] = None
+                return
+            pos = nl + 1
+            if len(header) != 3 or header[1] != b"blob" or not header[2].isdigit() or header[0].decode("ascii", "replace") != sha:
+                self._lines[p] = None      # "<sha> missing" or anything unexpected: one header line, no body
                 continue
+            nl = pos - 1
             size = int(header[2])
             blob = data[nl + 1: nl + 1 + size]
+            if len(blob) < size:           # truncated body
+                for p2, _s in small[k:]:
+                    self._lines[p2] = None
+                return
             pos = nl + 1 + size + 1
             if b"\0" in blob[:8000]:
                 self._lines[p] = None          # binary

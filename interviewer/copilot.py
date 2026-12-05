@@ -49,7 +49,14 @@ class Copilot(object):
         repo_objs = [src.repos[n] for n in src.repo_order]
         self.projects = parse_projects(src.resume_text, repo_objs)
         ident = Identity(handles(self.projects, repo_objs), src.resume_text)
-        self.facts = {n: RepoFacts(src.repos[n]) for n in src.repo_order}
+        self.facts = {}
+        self.unreadable = {}
+        for n in src.repo_order:
+            try:
+                self.facts[n] = RepoFacts(src.repos[n])
+            except Exception as exc:      # no main branch, empty or broken repository: treated as not linked
+                self.unreadable[n] = str(exc)[:200]
+                log("repository %s not readable: %s" % (n, self.unreadable[n]))
         # identity fallback: no commit anywhere matches an account from the resume
         if not any(ident.is_candidate(c) for f in self.facts.values() for c in f.commits):
             names = {c.email for f in self.facts.values() for c in ident.fallback_by_name(f.commits)}
@@ -126,6 +133,8 @@ class Copilot(object):
                                                   plural(sum(1 for p in self.projects if p.repo), "repository"))]
         if self.ranked:
             bits.append("Most relevant to the job: %s." % self.ranked[0].project.name)
+        for n in getattr(self, "unreadable", {}):
+            bits.append("Repository %s could not be read (no main branch or no commits), so its project is treated as having no linked code." % n)
         bits.append("Resume claims checked against the code: %d verified, %d contradicted, %d not checkable from the repositories." % (
             n_ver, n_contra, sum(len(pa.claims) for pa in self.analyses) - n_ver - n_contra))
         if flags:
@@ -373,11 +382,12 @@ class Copilot(object):
     def _own_question(self, text):
         low = text.lower()
         pa = None
-        for cand in self.ranked:
+        best_len = 0
+        for cand in self.ranked:          # longest whole-word name match wins ("Golang" over "Go")
             names = [cand.project.name.lower()] + ([cand.facts.name.lower()] if cand.facts else [])
-            if any(n and n in low for n in names):
-                pa = cand
-                break
+            for n in names:
+                if n and len(n) > best_len and re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(n), low):
+                    pa, best_len = cand, len(n)
         if pa is None:
             # the project whose identifiers the question names most
             best = 0

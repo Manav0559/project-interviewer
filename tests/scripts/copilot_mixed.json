@@ -1,0 +1,7 @@
+{"notes_after_each_turn": true, "turns": [
+ {"question": null, "answer": "It is a small tool I made for my own use, you give it data and it gives you a summary back."},
+ {"question": "Walk me through how a request is handled from the moment it arrives until the reply is sent.", "answer": "the server reads the path, the router matches it against a table of patterns and calls the handler, handler validates json and writes to sqlite, then returns json with the status code"},
+ {"question": "Why did you store the current status as a subquery on the latest event instead of a column?", "answer": "because if I keep a column it can get out of sync with the events table, with the subquery the events are the single source of truth. cost is a slower read but there is an index on parcel_id and occurred_at"},
+ {"question": null, "answer": ""},
+ {"question": "What would you change if two events for the same parcel arrive in the same second?", "answer": "I order by occurred_at and then by id so the later insert wins, I had that bug before and fixed it"}
+]}

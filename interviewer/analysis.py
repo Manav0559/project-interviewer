@@ -387,33 +387,42 @@ class ProjectAnalysis(object):
         return None, []
 
     def _feature_match(self, text):
+        """Verified only when most of the specific things the claim names appear in the code."""
+        from .common_words import GENERIC_TECH
         f, src = self.facts, self.src
-        terms = [w for w in re.findall(r"[a-z][a-z0-9_]+", text.lower()) if w not in STOP and len(w) > 3]
+        terms = []
+        for w in re.findall(r"[A-Za-z][A-Za-z0-9_+-]*", text):
+            low = w.lower()
+            if low in STOP or low in GENERIC_TECH or len(low) < 3 or low.isdigit():
+                continue
+            if len(low) < 5 and not w.isupper():
+                continue
+            if low not in terms:
+                terms.append(low)
         if not terms:
             return [], ""
-        best, score = None, 0
-        for c in f.commits:
-            if not self.mine(c):
-                continue
-            subj = set(re.findall(r"[a-z][a-z0-9_]+", c.subject.lower()))
-            s = sum(1 for t in set(terms) if t in subj or t.rstrip("s") in subj)
-            if s > score:
-                best, score = c, s
+        code = f.source_files() + [p for p in f.files if "test" in p.lower()]
+        hits, miss = [], []
+        for t in terms:
+            stem = t[:-1] if t.endswith("s") and len(t) > 4 else t
+            found = f.grep(r"(?i)" + re.escape(stem), paths=code, flags=0, limit=1)
+            (hits if found else miss).append((t, found[0] if found else None))
+        cover = len(hits) / float(len(terms))
         ev, why = [], ""
-        if best is not None and score >= 2:
-            ev.append(src.commit(f.name, best.sha))
-            why = "commit %s '%s' matches the claim" % (best.sha[:7], one_line(best.subject, 60))
-        # distinctive terms of the claim that appear in the source code
-        rare = [t for t in sorted(set(terms)) if len(t) > 4]
-        hits = []
-        for t in rare:
-            found = f.grep(r"\b" + re.escape(t), paths=f.source_files(), limit=1)
-            if found:
-                hits.append((t, found[0]))
-        if len(hits) >= 2 or (hits and ev):
-            path, line, _text = hits[0][1]
-            ev.append(src.code(f.name, path, line))
-            why = why or "the code uses %s" % ", ".join(h[0] for h in hits[:3])
+        if len(hits) >= 2 and cover >= 0.6:
+            for t, (path, line, _x) in hits[:2]:
+                ev.append(src.code(f.name, path, line))
+            best = None
+            for c in getattr(self, "mine_commits", []):
+                subj = c.subject.lower()
+                n = sum(1 for t, _h in hits if t in subj)
+                if n and (best is None or n > best[0]):
+                    best = (n, c)
+            if best:
+                ev.append(src.commit(f.name, best[1].sha))
+            why = "the code contains %s" % ", ".join(t for t, _h in hits[:4])
+            if miss:
+                why += " (not found: %s)" % ", ".join(t for t, _h in miss[:3])
         return ev, why
 
 

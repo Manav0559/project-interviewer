@@ -284,6 +284,8 @@ class Copilot(object):
             return (over, same, area_count.get(q.area, 0), band, asked_proj.get(q.project, 0), q.priority, q.id)
         q = min(avail, key=key)
         self.used.add(q.id)
+        if missing and q.area in missing and self.turns:
+            q.reason = one_line("%s %s is not covered yet." % (q.reason, q.area.replace("_", " ").capitalize()), 240)
         return q
 
     def _still_relevant(self, q):
@@ -398,10 +400,15 @@ class Copilot(object):
         for pa in self.ranked:
             about = [t for t in self.turns if t["j"] is not None and t["j"].quote and t["q"] is not None and t["q"].project == pa.project.name]
             extra = [src.answer(about[-1]["turn"], about[-1]["j"].quote)] if about else []
+            answered = any(t["j"] is not None for t in self.turns)
             for c in pa.claims:
                 item = {"text": one_line("%s: %s (%s)" % (pa.project.name, c["claim"], c.get("why", "")), 400),
                         "evidence": src.clean(c["evidence"] + extra)}
-                if c["status"] == "verified":
+                if answered and not about and c["status"] != "unverifiable":
+                    # checked against the repository, but not yet raised with the candidate
+                    unc.append({"text": one_line("Not yet discussed (repository says %s): %s" % (c["status"], item["text"]), 400),
+                                "evidence": item["evidence"]})
+                elif c["status"] == "verified":
                     ver.append(item)
                 elif c["status"] == "contradicted":
                     con.append(item)

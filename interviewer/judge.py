@@ -97,7 +97,12 @@ def judge(question, answer, vocab, absent_tech):
     expected = [e for e in (question.expected if question else []) if e and e.lower() not in COMMON and len(e) > 2]
     exp_st = {stem(e): e for e in expected}
     j.matched = sorted({exp_st[s] for s in exp_st if s in toks and s not in GENERIC_STEMS})
-    j.grounded = sorted(t for t in (toks & vocab) - set(exp_st) if t not in GENERIC_STEMS)[:12]
+    keep = {t for t in (toks & vocab) - set(exp_st) if t not in GENERIC_STEMS}
+    shown = []
+    for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text):
+        if (stem(w) in keep or w.lower() in keep) and w not in shown:
+            shown.append(w)
+    j.grounded = shown[:12] if shown else sorted(keep)[:12]
     j.quote = pick_quote(text, set(exp_st) | vocab)
     j.reasoning = bool(REASON.search(text))
     low = text.lower()

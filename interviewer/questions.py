@@ -126,7 +126,8 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
         if pa is top:
             add("understanding", "In a few sentences, what does %s do, and what does a user give it and get back?" % name,
                 "Opening question on the most relevant project: level 1 of the skill scale is what the project does.",
-                name, repo, rev + [src.commit(repo, f.commits[-1].sha)], readme_terms(f), 1, "overview", 0)
+                name, repo, rev + [src.commit(repo, f.commits[-1].sha)], readme_terms(f), 1, "overview", 0,
+                followup="Give one concrete input you tried on %s and exactly what it gave back." % name)
         # flags: authorship questions
         for kind, text, ev in pa.flags:
             if kind == "no_commits":
@@ -134,8 +135,8 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
                     "Ownership check: " + text, name, repo, ev, [], 2, "no_commits", 5 + base)
             elif kind == "bulk":
                 c = pa.biggest
-                add("ownership", "Almost all of %s arrived in one commit (%s, '%s'). How did the project develop before that commit, and what was the first part that worked?" % (
-                    name, c.sha[:7], one_line(c.subject, 50)),
+                add("ownership", "Almost all of %s arrived in one commit ('%s', %s). How did the project develop before that commit, and what was the first part that worked?" % (
+                    name, one_line(c.subject, 50), _when(c)),
                     "Ownership check: " + text, name, repo, ev, readme_terms(f, 6), 2, "bulk", 4 + base,
                     followup="Which file of %s did you write first, and what did its first version do?" % name)
             elif kind == "team":
@@ -161,16 +162,16 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
         whys = [c for c in mine if WHY.search(c.subject) and c not in fixes]
         for c in fixes[:2]:
             terms = diff_terms(f.repo.path, c.sha) + subject_terms(c.subject)
-            add("ownership", "In %s, commit %s says '%s'. How did you notice that problem, and what was the cause?" % (name, c.sha[:7], one_line(c.subject, 80)),
+            add("ownership", "In %s, your commit of %s says '%s'. How did you notice that problem, and what was the cause?" % (name, _when(c), one_line(c.subject, 80)),
                 "A debugging story is hard to reconstruct from the final code alone.", name, repo, [src.commit(repo, c.sha)] + _diff_ev(src, f, c),
                 terms[:10], 3, "fix", 8 + base,
-                followup="What would have gone wrong for a user before commit %s, with a concrete example?" % c.sha[:7])
+                followup="Before the fix '%s', what exactly went wrong for a user? Give a concrete example." % one_line(c.subject, 60))
         for c in whys[:2]:
             terms = diff_terms(f.repo.path, c.sha) + subject_terms(c.subject)
-            add("design_reasoning", "In %s, commit %s says '%s'. Why did you make that change, and what did it cost?" % (name, c.sha[:7], one_line(c.subject, 80)),
+            add("design_reasoning", "In %s, your commit of %s says '%s'. Why did you make that change, and what did it cost?" % (name, _when(c), one_line(c.subject, 80)),
                 "Level 3 of the skill scale is why a trade-off was made; this one is recorded in the history.", name, repo,
                 [src.commit(repo, c.sha)] + _diff_ev(src, f, c), terms[:10], 3, "why", 9 + base,
-                followup="What was the other option you considered before commit %s, and why did you not take it?" % c.sha[:7])
+                followup="For '%s', what other option did you consider, and why did you not take it?" % one_line(c.subject, 60))
         # how it works: a key function
         kf = key_function(f)
         if kf:
@@ -182,7 +183,8 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
         # extend / adapt
         add("design_reasoning", _extend_question(name, f, requirements),
             "Level 4 of the skill scale is adapting the project to a new constraint.", name, repo,
-            rev or [src.commit(repo, f.commits[-1].sha)], readme_terms(f, 6), 4, "extend", 14 + base)
+            rev or [src.commit(repo, f.commits[-1].sha)], readme_terms(f, 6), 4, "extend", 14 + base,
+            followup="Which file or function of %s would you change first for that, and what would the new version do?" % name)
         # build failure
         if pa.build and pa.build.get("status") == "failure":
             b = src.build_line(repo, r"error|Error|fatal|failed") or src.build(repo)
@@ -199,9 +201,16 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
         add("job_fit", "The job asks for this: \"%s\" Where have you done that in your projects, and what would you do differently now?" % one_line(req.text, 150),
             "Job fit: one level per concrete requirement; %s." % ("the repositories show related code" if ev else "the repositories show little for it"),
             proj, repo, jd_ev + ev[:1], [w for w in re.findall(r"[a-z]{4,}", req.label.lower()) if w not in STOP], 2,
-            "jobfit:%d" % i, (16 if req.must else 30) + (0 if not ev else 6) + i)
+            "jobfit:%d" % i, (16 if req.must else 30) + (0 if not ev else 6) + i,
+            followup="Name the file where you did that and what it does." if ev else None)
     bank.sort(key=lambda q: (q.priority, q.id))
     return bank
+
+
+def _when(c):
+    from datetime import datetime, timezone
+    d = datetime.fromtimestamp(c.adate, tz=timezone.utc)
+    return "%d %s %d" % (d.day, d.strftime("%b"), d.year)
 
 
 def _diff_ev(src, f, c):

@@ -73,7 +73,7 @@ class Copilot(object):
             v = set()
             for path in f.source_files()[:200]:
                 for line in (f.repo.file_lines(path) or [])[:2000]:
-                    for t in IDENT.findall(line):
+                    for t in IDENT.findall(code_only(line)):
                         if t.lower() not in KEYWORDS and len(t) > 3:
                             v |= J.tokens(t)
                 v |= J.tokens(path.replace("/", " ").replace(".", " "))
@@ -239,9 +239,10 @@ class Copilot(object):
     def _next_question(self):
         left = MAX_TURNS - len(self.turns)
         last = self.turns[-1] if self.turns else None
-        # 1. go deeper when the last answer was vague or partial
+        # 1. go deeper when the last answer was vague or partial (once per topic, at most 3 times per interview)
+        n_follow = sum(1 for t in self.turns if t["q"] is not None and t["q"].kind.endswith("_f"))
         if last and last["q"] is not None and last["q"].id not in self.followed and last["j"].quality in ("vague", "partial", "dodge") \
-                and last["q"].followup and left > 1:
+                and last["q"].followup and left > 2 and n_follow < 3:
             q0 = last["q"]
             self.followed.add(q0.id)
             fq = Question(q0.id + "f", q0.area, q0.followup, "Going deeper: the last answer on this point was %s." % (
@@ -263,15 +264,24 @@ class Copilot(object):
             avail_m = [q for q in avail if q.area in missing]
             if avail_m:
                 avail = avail_m
-        # spread over projects: prefer a project asked less, at equal priority bands
-        asked_proj = {}
+        # spread: project quotas by relevance, no second question of the same kind on a project before
+        # every kind had its turn, rotate areas, then the bank priority
+        asked_proj, asked_kind = {}, {}
         for t in self.turns:
             if t["q"] is not None:
                 asked_proj[t["q"].project] = asked_proj.get(t["q"].project, 0) + 1
+                k = (t["q"].project, t["q"].kind.split("_")[0].split(":")[0])
+                asked_kind[k] = asked_kind.get(k, 0) + 1
+        order = [pa.project.name for pa in self.ranked]
+        n_proj = max(1, len([pa for pa in self.ranked if pa.facts is not None]))
+        quota = {name: (5 if i == 0 else 3 if i == 1 else 2) if n_proj > 1 else 10 for i, name in enumerate(order)}
         area_count = cov
+
         def key(q):
             band = q.priority // 5
-            return (band, area_count.get(q.area, 0), asked_proj.get(q.project, 0), q.priority, q.id)
+            over = asked_proj.get(q.project, 0) >= quota.get(q.project, 2)
+            same = asked_kind.get((q.project, q.kind.split("_")[0].split(":")[0]), 0)
+            return (over, same, area_count.get(q.area, 0), band, asked_proj.get(q.project, 0), q.priority, q.id)
         q = min(avail, key=key)
         self.used.add(q.id)
         return q
@@ -438,6 +448,19 @@ class Copilot(object):
     def rank(self, job_description, reports):
         from .ranking import rank_reports
         return rank_reports(job_description, reports)
+
+
+_STRING = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`[^`]*`')
+_COMMENT = re.compile(r"(#|//|--\s).*$")
+
+
+def code_only(line):
+    """The code part of a line: string literals and comments removed (approximate, language-agnostic)."""
+    s = line.strip()
+    if s.startswith(("*", "/*", '"""', "'''", "<!--")):
+        return ""
+    s = _STRING.sub(" ", s)
+    return _COMMENT.sub("", s)
 
 
 def _overlap(a, b):

@@ -9,7 +9,7 @@ and noted; it never changes a level or a verdict.
 
 import re
 
-from .common_words import COMMON
+from .common_words import COMMON, GENERIC_TECH
 from .util import normalize
 
 NON_ANSWER = re.compile(
@@ -46,6 +46,9 @@ def tokens(text):
             if len(part) > 2 and part.lower() not in COMMON:
                 out.add(stem(part))
     return out
+
+
+GENERIC_STEMS = {stem(w) for w in GENERIC_TECH} | {stem(w) for w in COMMON}
 
 
 class Judgment(object):
@@ -93,8 +96,8 @@ def judge(question, answer, vocab, absent_tech):
     toks = tokens(text)
     expected = [e for e in (question.expected if question else []) if e and e.lower() not in COMMON and len(e) > 2]
     exp_st = {stem(e): e for e in expected}
-    j.matched = sorted({exp_st[s] for s in exp_st if s in toks})
-    j.grounded = sorted((toks & vocab) - set(exp_st))[:12]
+    j.matched = sorted({exp_st[s] for s in exp_st if s in toks and s not in GENERIC_STEMS})
+    j.grounded = sorted(t for t in (toks & vocab) - set(exp_st) if t not in GENERIC_STEMS)[:12]
     j.quote = pick_quote(text, set(exp_st) | vocab)
     j.reasoning = bool(REASON.search(text))
     low = text.lower()

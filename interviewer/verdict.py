@@ -13,6 +13,7 @@ from .analysis import H
 from .util import one_line, plural
 
 AREAS3 = ("ownership", "understanding", "design_reasoning")
+HISTORY_KINDS = ("fix", "why", "team", "bulk", "span", "no", "build")
 JUDGE_HEURISTICS = [
     ("answer judge: expected facts named for a specific answer", "2 (1 when the question expects fewer than 4 facts)",
      "An answer counts as specific when it names at least this many facts taken from the code or the commit diff of the question; "
@@ -42,6 +43,10 @@ def project_verdict(cp, pa):
     good = [t for t in turns if t["j"].quality == "strong"]
     part = [t for t in turns if t["j"].quality == "partial"]
     bad = [t for t in turns if t["j"].quality in ("vague", "none", "dodge")]
+    # answers with content that is generic, or that disown the work (silence alone is not counted against anyone)
+    empty = [t for t in turns if t["j"].quality in ("vague", "dodge")]
+    history = [t for t in turns if t["q"].kind.split("_")[0] in HISTORY_KINDS]
+    good_hist = [t for t in history if t["j"].quality == "strong"]
     dodge = [t for t in turns if t["j"].quality == "dodge"]
     repo_ev = []
     f = pa.facts
@@ -58,7 +63,10 @@ def project_verdict(cp, pa):
     elif not turns:
         why = "the project was not discussed in the interview"
     elif prior in ("strong", "weak", "partial"):
-        if good and len(bad) <= len(good) + len(part):
+        if history and not good_hist:
+            why = ("the history shows the candidate's commits, but the questions about that history (why changes were made, "
+                   "how bugs were found) got no specific answer; reading the final code is not enough to decide")
+        elif good and len(bad) <= len(good) + len(part):
             verdict = "Author"
             why = "the history shows the candidate's commits%s and %s about it named details of the code" % (
                 " (their part of a team project)" if prior == "partial" else "", plural(len(good), "answer"))
@@ -68,14 +76,14 @@ def project_verdict(cp, pa):
         else:
             why = "the history shows the candidate's commits, but the answers did not show specific knowledge (this can be nerves, so no accusation is made)"
     else:  # bulk / none
-        if len(bad) >= 2 and not good:
+        if len(empty) >= 2 and not good:
             verdict = "Not Author"
-            why = ("the history does not show the candidate building it (%s) and %s about it had nothing specific" % (
-                "single bulk commit" if prior == "bulk" else "no commits by the candidate", plural(len(bad), "answer")))
+            why = ("the history does not show the candidate building it (%s) and %s about it had nothing specific to this project" % (
+                "single bulk commit" if prior == "bulk" else "no commits by the candidate", plural(len(empty), "answer")))
         elif dodge and not good and prior == "none":
             verdict = "Not Author"
             why = "no commits by the candidate and the candidate said the work was not their own"
-        elif len(good) >= 3 and not dodge:
+        elif len(good) >= 3 and not dodge and (good_hist or not history):
             verdict = "Author"
             why = "the history is thin, but %s named specific details of the code" % plural(len(good), "answer")
         else:

@@ -20,3 +20,18 @@ hello hi sorry please also basically actually really just like stuff thing thing
 know mean pretty quite lot bit little sure fine good bad nice project projects code coding program programs file files
 built build building wrote written make made create created simple feature features part done first second third
 """.split())
+
+# Generic software words: they appear in most repositories, so naming them shows no knowledge of this one.
+GENERIC_TECH = set("""
+input inputs output outputs error errors handling handle handles handled data result results user users value values
+function functions method methods class classes object objects logic business architecture modular modules module design
+designed layer layers layered service services system systems performance scalable scale scaling efficient efficiency
+reliable robust clean maintain maintainable maintenance quality standard industry practice practices approach process
+processes processing return returns returned request requests response responses api apis server servers client clients
+database databases test tests tested testing case cases thoroughly separation concerns concern code main structure
+structured component components framework frameworks library libraries tool tools feature features application app
+model models controller controllers view views interface interfaces implementation implemented implement version
+optimize optimized optimization fast faster secure security proper properly correct correctly consistent consistency
+check checks checked validation validate valid invalid edge memory storage store stored save saved load loaded read
+write written file files list lists array arrays string strings number numbers integer type types field fields key keys
+""".split())

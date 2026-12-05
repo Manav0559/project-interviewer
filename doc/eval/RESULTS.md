@@ -40,7 +40,7 @@ trust checks: 0 differences in 54 comparisons
 
 ## Answer set v2 (current bank, written blind to the rules)
 
-First and only run of the frozen tests/eval_v2.py at commit 264a19b (rules unchanged since the answers were written; the one edit to the script before this run fixed a %-format error in a printed label). Written by two fresh writers who did not see the rules.
+First run of the frozen tests/eval_v2.py at commit 67360c2. No answer of this set was read before the run. Three rule commits landed after the script was frozen and while the writers worked (6776ae4: unreadable repositories, longest project-name match, claim-question punctuation; 88b9bb4: vague-feedback wording and wider disowning phrases); the only edit to the script itself fixed a %-format error in a printed label. Footnote: after 6776ae4 the 5 claim questions no longer matched the exported text exactly, so in this run they were judged as interviewer's own questions and, in part 2, swapped for other written questions. Written by two fresh writers who did not see the rules.
 
 ```
 answers judged: 96 questions x 4 styles
@@ -64,3 +64,5 @@ interviews (verdict [per project] / levels ownership,understanding,design):
 ```
 
 No Not Author verdicts in any style (no false accusations); readers who studied the repository are judged Author in 5 of 6 interviews.
+
+Run 2 (evaluation lookup fix only: question texts compared without punctuation, so the 5 claim questions match the bank): identical numbers and verdicts to run 1.

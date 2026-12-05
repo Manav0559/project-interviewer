@@ -5,7 +5,7 @@ Part 1: per-answer judge quality by style, against the bar in doc/eval/BAR.md.
 Part 2: interviews driven by the copilot's own suggestions (a suggestion without a written answer is
 replaced by the first unasked written question of the same project), 9 turns, then the report verdicts.
 """
-import json, os, sys
+import json, os, re, sys
 from collections import Counter, defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "tests"), ROOT]
@@ -20,6 +20,11 @@ for part in ("a", "b"):
     if os.path.exists(p):
         ans.update(json.load(open(p)))
 qs = [q for q in qs if q["id"] in ans]
+
+
+def norm(t):
+    """Question text without punctuation differences (an evaluation lookup fix, not a rule change)."""
+    return re.sub(r"[^a-z0-9]+", " ", (t or "").lower()).strip()
 STYLES = ("genuine_fluent", "genuine_nervous", "reader", "bluffer")
 HISTORY = ("fix", "why", "team", "bulk", "span", "no_commits", "build")
 
@@ -28,9 +33,9 @@ res = defaultdict(list)          # (style, kind-group) -> qualities
 same = []
 for cid in sorted({q["candidate"] for q in qs}):
     cp = Copilot(); cp.start(**start_args(cid, mode="ai_only"))
-    bank = {b.text: b for b in cp.bank}
+    bank = {norm(b.text): b for b in cp.bank}
     for q in [x for x in qs if x["candidate"] == cid]:
-        Q = bank.get(q["question"]) or cp._own_question(q["question"])
+        Q = bank.get(norm(q["question"])) or cp._own_question(q["question"])
         got = {}
         vocab = cp.vocab.get(Q.repo, set()) if Q.repo else set().union(*cp.vocab.values())
         absent = cp.absent.get(Q.repo, {}) if Q.repo else {}
@@ -60,7 +65,7 @@ for name, v, ok in rows:
 # ---- part 2
 print("\ninterviews (verdict [per project] / levels ownership,understanding,design):")
 for cid in sorted({q["candidate"] for q in qs}):
-    written = {q["question"]: q for q in qs if q["candidate"] == cid}
+    written = {norm(q["question"]): q for q in qs if q["candidate"] == cid}
     line = []
     for st in STYLES:
         cp = Copilot(); cp.start(**start_args(cid, mode="ai_only"))
@@ -70,15 +75,16 @@ for cid in sorted({q["candidate"] for q in qs}):
             text = s["question"]
             if text is None:
                 break
+            text = norm(text)
             if text not in written or text in asked:
-                proj = next((b.project for b in cp.bank if b.text == text), None)
+                proj = next((b.project for b in cp.bank if norm(b.text) == text), None)
                 rest = [q for t, q in written.items() if t not in asked]
                 pick = next((q for q in rest if q["project"] == proj), rest[0] if rest else None)
                 if pick is None:
                     break
-                text = pick["question"]
+                text = norm(pick["question"])
             asked.add(text)
-            cp.asked(text)
+            cp.asked(written[text]["question"])
             cp.record(ans[written[text]["id"]][st])
         r = cp.report()
         line.append("%s:%s[%s]/%s" % (st.split("_")[-1][:5], r["verdict"][:6], "".join(p["verdict"][0] for p in r["projects"]),

@@ -122,7 +122,8 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
     facts = len(j.matched) + min(4, len(j.grounded)) * GROUNDED_WEIGHT
     need = STRONG_FACTS
     target = question.level if question else 2
-    if facts >= need + 1 or (facts >= need and (target < 3 or j.reasoning)):
+    on_topic = bool(j.matched) or len([e for e in expected if stem(e) not in seen]) < 2
+    if on_topic and (facts >= need + 1 or (facts >= need and (target < 3 or j.reasoning))):
         j.quality = "strong"
     elif facts >= PARTIAL_FACTS or (j.reasoning and facts >= 0.5):
         j.quality = "partial"

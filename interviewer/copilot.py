@@ -431,8 +431,13 @@ class Copilot(object):
         follow = None
         if j.quality in ("vague", "partial", "dodge") and q is not None and q.followup:
             follow = q.followup
-        elif j.quality == "strong" and q is not None and q.level < 3 and q.project:
-            follow = "Why did you build %s that way, and what would you have to change if the input were a hundred times larger?" % q.project
+        elif j.quality == "strong" and q is not None and q.project:
+            nxt = [b for b in self.bank if b.project == q.project and b.level > q.level and b.id not in self.used
+                   and not b.kind.startswith("jobfit")]
+            if nxt:
+                follow = min(nxt, key=lambda b: (b.level, b.priority, b.id)).text
+            elif q.level < 4:
+                follow = "What would you change in %s if it had to work under a new constraint, for example a hundred times more data?" % q.project
         elif j.quality == "none" and q is not None and q.project:
             follow = "Can you show any file of %s that you wrote, and explain what one function in it does?" % q.project
         return {"assessment": J.describe(j, q), "follow_up": follow, "evidence": self.src.clean(ev)}

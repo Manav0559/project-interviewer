@@ -278,8 +278,8 @@
   "bluffer": "vague",
   "bluffer_lv": null,
   "bluffer_why": [],
-  "genuine_fluent": "strong",
-  "genuine_fluent_lv": 2,
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 1,
   "genuine_fluent_why": [
    "context",
    "synchronized",
@@ -313,8 +313,8 @@
    "exact",
    "contains"
   ],
-  "genuine_nervous": "strong",
-  "genuine_nervous_lv": 2,
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
   "genuine_nervous_why": [
    "trims",
    "names",
@@ -467,7 +467,7 @@
   "bluffer": "vague",
   "bluffer_lv": null,
   "bluffer_why": [],
-  "genuine_fluent": "strong",
+  "genuine_fluent": "partial",
   "genuine_fluent_lv": 1,
   "genuine_fluent_why": [
    "sends",
@@ -476,7 +476,7 @@
    "origin",
    "destination"
   ],
-  "genuine_nervous": "strong",
+  "genuine_nervous": "partial",
   "genuine_nervous_lv": 1,
   "genuine_nervous_why": [
    "send",
@@ -589,15 +589,15 @@
   "bluffer": "vague",
   "bluffer_lv": null,
   "bluffer_why": [],
-  "genuine_fluent": "strong",
-  "genuine_fluent_lv": 3,
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 2,
   "genuine_fluent_why": [
    "split",
    "balances",
    "leftover",
    "person"
   ],
-  "genuine_nervous": "strong",
+  "genuine_nervous": "partial",
   "genuine_nervous_lv": 2,
   "genuine_nervous_why": [
    "splits",
@@ -932,7 +932,7 @@
   "bluffer": "vague",
   "bluffer_lv": null,
   "bluffer_why": [],
-  "genuine_fluent": "strong",
+  "genuine_fluent": "partial",
   "genuine_fluent_lv": 1,
   "genuine_fluent_why": [
    "rename",
@@ -1015,8 +1015,8 @@
   "bluffer": "vague",
   "bluffer_lv": null,
   "bluffer_why": [],
-  "genuine_fluent": "strong",
-  "genuine_fluent_lv": 2,
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 1,
   "genuine_fluent_why": [
    "seed",
    "static",
@@ -1207,8 +1207,8 @@
    "slots",
    "rehash"
   ],
-  "genuine_fluent": "strong",
-  "genuine_fluent_lv": 3,
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 2,
   "genuine_fluent_why": [
    "DEL",
    "slots",
@@ -1225,8 +1225,8 @@
    "slot",
    "find_slot"
   ],
-  "reader": "strong",
-  "reader_lv": 3,
+  "reader": "partial",
+  "reader_lv": 2,
   "reader_why": [
    "find_slot",
    "empty",

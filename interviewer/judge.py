@@ -48,6 +48,11 @@ def tokens(text):
     return out
 
 
+# Judge thresholds (declared as heuristics in the report).
+GROUNDED_WEIGHT = 0.75  # an identifier of this repository named in the answer, not among the question's expected facts
+STRONG_FACTS = 2        # facts needed for a specific answer (one more without a reason on why-questions)
+PARTIAL_FACTS = 0.75      # facts needed for a partly specific answer
+
 GENERIC_STEMS = {stem(w) for w in GENERIC_TECH} | {stem(w) for w in COMMON}
 
 
@@ -82,8 +87,10 @@ def pick_quote(answer, prefer):
     return best
 
 
-def judge(question, answer, vocab, absent_tech):
-    """Judge an answer. vocab: repository identifiers (stemmed); absent_tech: {term: evidence} not in the repo."""
+def judge(question, answer, vocab, absent_tech, public=frozenset()):
+    """Judge an answer. vocab: repository identifiers (stemmed); absent_tech: {term: evidence} not in the repo;
+    public: tokens anyone can see without having built the project (the question, the resume, the job
+    description). Naming those proves nothing, so they never count as facts."""
     j = Judgment()
     text, j.injection = split_injection(answer or "")
     if not normalize(text):
@@ -93,7 +100,8 @@ def judge(question, answer, vocab, absent_tech):
     if NON_ANSWER.match(text):
         j.quality = "none"
         return j
-    toks = tokens(text)
+    seen = public | (tokens(question.text) if question is not None else set())
+    toks = tokens(text) - seen
     expected = [e for e in (question.expected if question else []) if e and e.lower() not in COMMON and len(e) > 2]
     exp_st = {stem(e): e for e in expected}
     j.matched = sorted({exp_st[s] for s in exp_st if s in toks and s not in GENERIC_STEMS})
@@ -111,12 +119,12 @@ def judge(question, answer, vocab, absent_tech):
                 r"\b(no|not|never|without|did ?n[o']?t|didn't|wasn't|isn't|haven't)\b[^.]{0,40}" + re.escape(term), low):
             j.contradictions.append(("the answer mentions %s, which is not in the repository" % term, ev))
     dodge = bool(DODGE.search(text))
-    facts = len(j.matched) + min(3, len(j.grounded)) * 0.5
-    need = 2 if len(expected) >= 4 else 1
+    facts = len(j.matched) + min(4, len(j.grounded)) * GROUNDED_WEIGHT
+    need = STRONG_FACTS
     target = question.level if question else 2
     if facts >= need + 1 or (facts >= need and (target < 3 or j.reasoning)):
         j.quality = "strong"
-    elif facts >= 1 or (j.reasoning and facts >= 0.5):
+    elif facts >= PARTIAL_FACTS or (j.reasoning and facts >= 0.5):
         j.quality = "partial"
     else:
         j.quality = "vague"

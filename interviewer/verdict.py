@@ -13,6 +13,7 @@ from .analysis import H
 from .util import one_line, plural
 
 AREAS3 = ("ownership", "understanding", "design_reasoning")
+NOT_AUTHOR_EMPTY = 3   # answers with nothing specific needed (with a history that does not show the work)
 HISTORY_KINDS = ("fix", "why", "team", "bulk", "span", "no", "build")
 JUDGE_HEURISTICS = [
     ("answer judge: expected facts named for a specific answer", "2 (1 when the question expects fewer than 4 facts)",
@@ -20,8 +21,8 @@ JUDGE_HEURISTICS = [
      "length, grammar and fluency are not counted. Chosen so that one precise sentence is enough."),
     ("verdict: specific answers needed for Author", 1,
      "Author needs at least one specific answer about the project on top of a history that shows the candidate's work."),
-    ("verdict: answers with nothing specific needed for Not Author", 2,
-     "Not Author needs two answers about the project with nothing specific, on top of a history that does not show the candidate's work; one bad answer can be nerves."),
+    ("verdict: answers with nothing specific needed for Not Author", 3,
+     "Not Author needs three answers about the project with nothing specific and none partly specific, on top of a history that does not show the candidate's work; one or two bad answers can be nerves, and false accusations cost more than missed cheaters."),
 ]
 
 
@@ -76,7 +77,7 @@ def project_verdict(cp, pa):
         else:
             why = "the history shows the candidate's commits, but the answers did not show specific knowledge (this can be nerves, so no accusation is made)"
     else:  # bulk / none
-        if len(empty) >= 2 and not good:
+        if len(empty) >= NOT_AUTHOR_EMPTY and not good and not part:
             verdict = "Not Author"
             why = ("the history does not show the candidate building it (%s) and %s about it had nothing specific to this project" % (
                 "single bulk commit" if prior == "bulk" else "no commits by the candidate", plural(len(empty), "answer")))

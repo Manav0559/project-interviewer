@@ -78,6 +78,7 @@ class Copilot(object):
                             v |= J.tokens(t)
                 v |= J.tokens(path.replace("/", " ").replace(".", " "))
             self.vocab[name] = v
+        self.public = frozenset(J.tokens(src.resume_text) | J.tokens(src.jd_text))
         self.absent = {}
         for pa in self.analyses:
             if pa.facts is None:
@@ -376,7 +377,7 @@ class Copilot(object):
         q = t["q"]
         vocab = self.vocab.get(q.repo, set()) if q and q.repo else set().union(*self.vocab.values()) if self.vocab else set()
         absent = self.absent.get(q.repo, {}) if q and q.repo else {}
-        j = J.judge(q, ans, vocab, absent)
+        j = J.judge(q, ans, vocab, absent, self.public)
         t["j"] = j
         ev = []
         if j.quote:

@@ -1,0 +1,1391 @@
+[
+ {
+  "id": "candidate_01/q01",
+  "kind": "overview",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 1,
+  "genuine_fluent_why": [
+   "logs",
+   "steer",
+   "rocks",
+   "lanterns",
+   "hold"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "logs",
+   "steer",
+   "rocks",
+   "pick",
+   "lanterns"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "steers",
+   "lanterns"
+  ]
+ },
+ {
+  "id": "candidate_01/q02",
+  "kind": "fix",
+  "area": "ownership",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "world",
+   "speeds"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "speeds"
+  ],
+  "reader": "partial",
+  "reader_lv": 2,
+  "reader_why": [
+   "world",
+   "size",
+   "speed"
+  ]
+ },
+ {
+  "id": "candidate_01/q04",
+  "kind": "why",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 3,
+  "genuine_fluent_why": [
+   "lives",
+   "rocks",
+   "safe",
+   "blinks",
+   "headless"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "lives",
+   "rocks",
+   "safe"
+  ],
+  "reader": "partial",
+  "reader_lv": 2,
+  "reader_why": [
+   "lives",
+   "prevents"
+  ]
+ },
+ {
+  "id": "candidate_01/q05",
+  "kind": "how",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "holding",
+   "restart",
+   "steer",
+   "drawing"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "holding",
+   "restart",
+   "counts",
+   "taps",
+   "steers"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "restart"
+  ]
+ },
+ {
+  "id": "candidate_01/q06",
+  "kind": "extend",
+  "area": "design_reasoning",
+  "bluffer": "partial",
+  "bluffer_lv": 3,
+  "bluffer_why": [
+   "local"
+  ],
+  "genuine_fluent": "vague",
+  "genuine_fluent_lv": null,
+  "genuine_fluent_why": [],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 3,
+  "genuine_nervous_why": [
+   "local"
+  ],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_01/q12",
+  "kind": "jobfit:0",
+  "area": "job_fit",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "vague",
+  "genuine_fluent_lv": null,
+  "genuine_fluent_why": [],
+  "genuine_nervous": "vague",
+  "genuine_nervous_lv": null,
+  "genuine_nervous_why": [],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "local",
+   "context"
+  ]
+ },
+ {
+  "id": "candidate_01/q07",
+  "kind": "fix",
+  "area": "ownership",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "broken",
+   "ends"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "broken"
+  ],
+  "reader": "partial",
+  "reader_lv": 2,
+  "reader_why": [
+   "existing",
+   "ends"
+  ]
+ },
+ {
+  "id": "candidate_01/q08",
+  "kind": "why",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "log"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "log"
+  ],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_01/q10",
+  "kind": "how",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 1,
+  "genuine_fluent_why": [
+   "action",
+   "log"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "log"
+  ],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_02/q01",
+  "kind": "overview",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 1,
+  "genuine_fluent_why": [
+   "mark"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "mark"
+  ],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_02/q03",
+  "kind": "claim",
+  "area": "ownership",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 1,
+  "genuine_fluent_why": [
+   "context"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "repo",
+   "context"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "context"
+  ]
+ },
+ {
+  "id": "candidate_02/q02",
+  "kind": "team",
+  "area": "ownership",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "context",
+   "synchronized",
+   "history"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "synchronizes",
+   "history"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "context"
+  ]
+ },
+ {
+  "id": "candidate_02/q04",
+  "kind": "how",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "item",
+   "trims",
+   "name",
+   "exact",
+   "contains"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "trims",
+   "names",
+   "name",
+   "contains"
+  ],
+  "reader": "strong",
+  "reader_lv": 2,
+  "reader_why": [
+   "item",
+   "name",
+   "prefix",
+   "repository"
+  ]
+ },
+ {
+  "id": "candidate_02/q05",
+  "kind": "extend",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 3,
+  "genuine_fluent_why": [
+   "debit"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 3,
+  "genuine_nervous_why": [
+   "debit"
+  ],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_02/q06",
+  "kind": "fix",
+  "area": "ownership",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "name",
+   "sharers",
+   "rupees",
+   "sort",
+   "exact"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "name",
+   "sharers",
+   "sorted"
+  ],
+  "reader": "partial",
+  "reader_lv": 2,
+  "reader_why": [
+   "name",
+   "ledger",
+   "sorted"
+  ]
+ },
+ {
+  "id": "candidate_02/q12",
+  "kind": "jobfit:3",
+  "area": "job_fit",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 1,
+  "genuine_fluent_why": [
+   "context",
+   "empty"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "total",
+   "empty",
+   "context"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "total",
+   "context"
+  ]
+ },
+ {
+  "id": "candidate_02/q07",
+  "kind": "how",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "name",
+   "share",
+   "sharers",
+   "sorts",
+   "leftover"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "name",
+   "empty",
+   "sorted",
+   "leftover",
+   "payer"
+  ],
+  "reader": "strong",
+  "reader_lv": 2,
+  "reader_why": [
+   "share",
+   "sharers",
+   "payers",
+   "payer"
+  ]
+ },
+ {
+  "id": "candidate_02/q08",
+  "kind": "extend",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "vague",
+  "genuine_fluent_lv": null,
+  "genuine_fluent_why": [],
+  "genuine_nervous": "vague",
+  "genuine_nervous_lv": null,
+  "genuine_nervous_why": [],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_03/q01",
+  "kind": "overview",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 1,
+  "genuine_fluent_why": [
+   "sends",
+   "sender",
+   "recipient",
+   "origin",
+   "destination"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "send",
+   "sender",
+   "recipient",
+   "weight",
+   "filter"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "filters",
+   "pages"
+  ]
+ },
+ {
+  "id": "candidate_03/q02",
+  "kind": "fix",
+  "area": "ownership",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "row"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "row"
+  ],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_03/q04",
+  "kind": "why",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "connect"
+  ],
+  "genuine_nervous": "vague",
+  "genuine_nervous_lv": null,
+  "genuine_nervous_why": [],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_03/q06",
+  "kind": "how",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "matches",
+   "matching",
+   "threads"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "matches",
+   "send",
+   "threads"
+  ],
+  "reader": "strong",
+  "reader_lv": 2,
+  "reader_why": [
+   "body",
+   "length"
+  ]
+ },
+ {
+  "id": "candidate_03/q07",
+  "kind": "extend",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 3,
+  "genuine_fluent_why": [
+   "threads",
+   "limits"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 3,
+  "genuine_nervous_why": [
+   "limits"
+  ],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_03/q08",
+  "kind": "why",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 3,
+  "genuine_fluent_why": [
+   "split",
+   "balances",
+   "leftover",
+   "person"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "splits",
+   "balances",
+   "leftover",
+   "expense"
+  ],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_03/q09",
+  "kind": "how",
+  "area": "understanding",
+  "bluffer": "partial",
+  "bluffer_lv": 1,
+  "bluffer_why": [
+   "positions"
+  ],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "sorts",
+   "money",
+   "person",
+   "receiver",
+   "balances"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "sorts",
+   "money",
+   "balance"
+  ],
+  "reader": "strong",
+  "reader_lv": 2,
+  "reader_why": [
+   "balance",
+   "finished",
+   "balances"
+  ]
+ },
+ {
+  "id": "candidate_03/q11",
+  "kind": "jobfit:0",
+  "area": "job_fit",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "vague",
+  "genuine_fluent_lv": null,
+  "genuine_fluent_why": [],
+  "genuine_nervous": "vague",
+  "genuine_nervous_lv": null,
+  "genuine_nervous_why": [],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "exists"
+  ]
+ },
+ {
+  "id": "candidate_03/q10",
+  "kind": "extend",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "vague",
+  "genuine_fluent_lv": null,
+  "genuine_fluent_why": [],
+  "genuine_nervous": "vague",
+  "genuine_nervous_lv": null,
+  "genuine_nervous_why": [],
+  "reader": "partial",
+  "reader_lv": 3,
+  "reader_why": [
+   "expense"
+  ]
+ },
+ {
+  "id": "candidate_04/q01",
+  "kind": "overview",
+  "area": "understanding",
+  "bluffer": "partial",
+  "bluffer_lv": 1,
+  "bluffer_why": [
+   "JSON"
+  ],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 1,
+  "genuine_fluent_why": [
+   "body",
+   "JSON",
+   "title"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "body",
+   "json",
+   "title"
+  ],
+  "reader": "strong",
+  "reader_lv": 1,
+  "reader_why": [
+   "body",
+   "POST",
+   "title",
+   "JSON"
+  ]
+ },
+ {
+  "id": "candidate_04/q02",
+  "kind": "claim",
+  "area": "ownership",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "vague",
+  "genuine_fluent_lv": null,
+  "genuine_fluent_why": [],
+  "genuine_nervous": "vague",
+  "genuine_nervous_lv": null,
+  "genuine_nervous_why": [],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "NoteStore"
+  ]
+ },
+ {
+  "id": "candidate_04/q05",
+  "kind": "fix",
+  "area": "ownership",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "title",
+   "hand"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "title"
+  ],
+  "reader": "partial",
+  "reader_lv": 2,
+  "reader_why": [
+   "title",
+   "read_note",
+   "clean_note"
+  ]
+ },
+ {
+  "id": "candidate_04/q07",
+  "kind": "how",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "json",
+   "send_json",
+   "note_id",
+   "read_note",
+   "body"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "json",
+   "send_json",
+   "do_GET",
+   "do_POST",
+   "body"
+  ],
+  "reader": "strong",
+  "reader_lv": 2,
+  "reader_why": [
+   "json",
+   "send_json",
+   "BaseHTTPRequestHandler",
+   "do_GET",
+   "do_POST"
+  ]
+ },
+ {
+  "id": "candidate_04/q08",
+  "kind": "extend",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 3,
+  "genuine_fluent_why": [
+   "NoteStore"
+  ],
+  "genuine_nervous": "vague",
+  "genuine_nervous_lv": null,
+  "genuine_nervous_why": [],
+  "reader": "partial",
+  "reader_lv": 3,
+  "reader_why": [
+   "NoteStore",
+   "POST"
+  ]
+ },
+ {
+  "id": "candidate_04/q09",
+  "kind": "fix",
+  "area": "ownership",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 3,
+  "genuine_fluent_why": [
+   "parse_line",
+   "junk",
+   "rotation",
+   "marker",
+   "ValueError"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "parse_line",
+   "rotated",
+   "middle",
+   "valueerror"
+  ],
+  "reader": "strong",
+  "reader_lv": 2,
+  "reader_why": [
+   "parse_file",
+   "parse_line",
+   "ValueError",
+   "match"
+  ]
+ },
+ {
+  "id": "candidate_04/q10",
+  "kind": "how",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "argparse",
+   "top",
+   "parse_file",
+   "stops"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "argparse",
+   "top",
+   "parse_file"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "top",
+   "parse_file"
+  ]
+ },
+ {
+  "id": "candidate_04/q12",
+  "kind": "jobfit:0",
+  "area": "job_fit",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 1,
+  "genuine_fluent_why": [
+   "demo",
+   "port"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "json",
+   "demo"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "NoteStore",
+   "demo"
+  ]
+ },
+ {
+  "id": "candidate_04/q11",
+  "kind": "extend",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 3,
+  "genuine_fluent_why": [
+   "size"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 3,
+  "genuine_nervous_why": [
+   "size"
+  ],
+  "reader": "partial",
+  "reader_lv": 3,
+  "reader_why": [
+   "parse_file"
+  ]
+ },
+ {
+  "id": "candidate_05/q01",
+  "kind": "overview",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 1,
+  "genuine_fluent_why": [
+   "rename",
+   "position",
+   "reload"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "rename",
+   "reload"
+  ],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_05/q03",
+  "kind": "claim",
+  "area": "ownership",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "series",
+   "PlainStack",
+   "lib",
+   "public",
+   "dragdrop"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "series",
+   "plainstack",
+   "lib",
+   "public"
+  ],
+  "reader": "strong",
+  "reader_lv": 2,
+  "reader_why": [
+   "lib",
+   "public",
+   "dragdrop",
+   "static"
+  ]
+ },
+ {
+  "id": "candidate_05/q02",
+  "kind": "bulk",
+  "area": "ownership",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "chapter",
+   "PlainStack",
+   "series"
+  ],
+  "genuine_nervous": "dodge",
+  "genuine_nervous_lv": null,
+  "genuine_nervous_why": [
+   "chapter",
+   "series"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "locally"
+  ]
+ },
+ {
+  "id": "candidate_05/q04",
+  "kind": "how",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "seed",
+   "static",
+   "allows",
+   "HEAD",
+   "match"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "static",
+   "matches"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "createServer",
+   "static"
+  ]
+ },
+ {
+  "id": "candidate_05/q05",
+  "kind": "extend",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 3,
+  "genuine_fluent_why": [
+   "snapshot",
+   "send"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 3,
+  "genuine_nervous_why": [
+   "send"
+  ],
+  "reader": "partial",
+  "reader_lv": 3,
+  "reader_why": [
+   "send"
+  ]
+ },
+ {
+  "id": "candidate_05/q06",
+  "kind": "fix",
+  "area": "ownership",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "icsTime"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "icsTime"
+  ],
+  "reader": "partial",
+  "reader_lv": 2,
+  "reader_why": [
+   "icsTime",
+   "fixTime"
+  ]
+ },
+ {
+  "id": "candidate_05/q07",
+  "kind": "why",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "date"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "stamp"
+  ],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_05/q08",
+  "kind": "how",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 1,
+  "genuine_fluent_why": [
+   "splits",
+   "fixTime"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "splits",
+   "name"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "splits"
+  ]
+ },
+ {
+  "id": "candidate_05/q10",
+  "kind": "jobfit:0",
+  "area": "job_fit",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "readJson",
+   "series",
+   "promise"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "readjson"
+  ],
+  "reader": "strong",
+  "reader_lv": 2,
+  "reader_why": [
+   "readJson",
+   "addCard",
+   "Promise"
+  ]
+ },
+ {
+  "id": "candidate_06/q01",
+  "kind": "overview",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 1,
+  "genuine_fluent_why": [
+   "DEL",
+   "COMPACT"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "del"
+  ],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_06/q08",
+  "kind": "build",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "vague",
+  "genuine_fluent_lv": null,
+  "genuine_fluent_why": [],
+  "genuine_nervous": "vague",
+  "genuine_nervous_lv": null,
+  "genuine_nervous_why": [],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_06/q02",
+  "kind": "fix",
+  "area": "ownership",
+  "bluffer": "partial",
+  "bluffer_lv": 2,
+  "bluffer_why": [
+   "slots",
+   "rehash"
+  ],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 3,
+  "genuine_fluent_why": [
+   "DEL",
+   "slots",
+   "find_slot",
+   "empty",
+   "slot"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 3,
+  "genuine_nervous_why": [
+   "size",
+   "del",
+   "empty",
+   "slot",
+   "find_slot"
+  ],
+  "reader": "strong",
+  "reader_lv": 3,
+  "reader_why": [
+   "find_slot",
+   "empty",
+   "slot",
+   "slots"
+  ]
+ },
+ {
+  "id": "candidate_06/q04",
+  "kind": "why",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "slot",
+   "compact"
+  ],
+  "genuine_nervous": "vague",
+  "genuine_nervous_lv": null,
+  "genuine_nervous_why": [],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_06/q06",
+  "kind": "how",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "sync_every",
+   "stderr",
+   "DEL",
+   "COMPACT"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "sync_every",
+   "del"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "sync",
+   "DEL"
+  ]
+ },
+ {
+  "id": "candidate_06/q07",
+  "kind": "extend",
+  "area": "design_reasoning",
+  "bluffer": "partial",
+  "bluffer_lv": 3,
+  "bluffer_why": [
+   "WAL"
+  ],
+  "genuine_fluent": "partial",
+  "genuine_fluent_lv": 3,
+  "genuine_fluent_why": [
+   "record"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 3,
+  "genuine_nervous_why": [
+   "record"
+  ],
+  "reader": "vague",
+  "reader_lv": null,
+  "reader_why": []
+ },
+ {
+  "id": "candidate_06/q09",
+  "kind": "why",
+  "area": "design_reasoning",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 3,
+  "genuine_fluent_why": [
+   "front",
+   "splice",
+   "victim"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "front"
+  ],
+  "reader": "partial",
+  "reader_lv": 2,
+  "reader_why": [
+   "victim"
+  ]
+ },
+ {
+  "id": "candidate_06/q10",
+  "kind": "how",
+  "area": "understanding",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "policies",
+   "usage",
+   "read_trace",
+   "distinct",
+   "OPT"
+  ],
+  "genuine_nervous": "strong",
+  "genuine_nervous_lv": 2,
+  "genuine_nervous_why": [
+   "policies",
+   "refs",
+   "usage",
+   "read_trace",
+   "opt"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "policies",
+   "OPT"
+  ]
+ },
+ {
+  "id": "candidate_06/q12",
+  "kind": "jobfit:0",
+  "area": "job_fit",
+  "bluffer": "vague",
+  "bluffer_lv": null,
+  "bluffer_why": [],
+  "genuine_fluent": "strong",
+  "genuine_fluent_lv": 2,
+  "genuine_fluent_why": [
+   "slots",
+   "bench",
+   "cpp"
+  ],
+  "genuine_nervous": "partial",
+  "genuine_nervous_lv": 1,
+  "genuine_nervous_why": [
+   "bench"
+  ],
+  "reader": "partial",
+  "reader_lv": 1,
+  "reader_why": [
+   "bench",
+   "cpp"
+  ]
+ }
+]

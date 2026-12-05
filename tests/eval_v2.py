@@ -51,7 +51,7 @@ for st in STYLES:
     print("  %-16s %s" % (st, dict(Counter(a))))
 rows = [("1 genuine_fluent strong/partial >= 80%", frac(res[("genuine_fluent", "all")], ("strong", "partial")), lambda v: v >= 80),
         ("2 nervous same as fluent >= 85%", 100.0 * sum(same) / max(1, len(same)), lambda v: v >= 85),
-        ("3 reader strong on history <= 10% (n=%d)" % len(res[("reader", "history")]), frac(res[("reader", "history")], ("strong",)), lambda v: v <= 10),
+        ("3 reader strong on history <= 10%% (n=%d)" % len(res[("reader", "history")]), frac(res[("reader", "history")], ("strong",)), lambda v: v <= 10),
         ("4 bluffer strong <= 5%", frac(res[("bluffer", "all")], ("strong",)), lambda v: v <= 5),
         ("5 bluffer strong/partial <= 15%", frac(res[("bluffer", "all")], ("strong", "partial")), lambda v: v <= 15)]
 for name, v, ok in rows:

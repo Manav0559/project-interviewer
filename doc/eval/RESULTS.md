@@ -40,4 +40,27 @@ trust checks: 0 differences in 54 comparisons
 
 ## Answer set v2 (current bank, written blind to the rules)
 
-Pending: tests/eval_v2.py is frozen and runs once when the answers exist.
+First and only run of the frozen tests/eval_v2.py at commit 264a19b (rules unchanged since the answers were written; the one edit to the script before this run fixed a %-format error in a printed label). Written by two fresh writers who did not see the rules.
+
+```
+answers judged: 96 questions x 4 styles
+  genuine_fluent   {'strong': 47, 'vague': 9, 'partial': 40}
+  genuine_nervous  {'partial': 37, 'vague': 48, 'strong': 8, 'dodge': 3}
+  reader           {'strong': 41, 'partial': 48, 'vague': 7}
+  bluffer          {'vague': 65, 'partial': 31}
+1 genuine_fluent strong/partial >= 80%          90.6%  PASS
+2 nervous same as fluent >= 85%                 31.2%  FAIL
+3 reader strong on history <= 10% (n=25)        40.0%  FAIL
+4 bluffer strong <= 5%                           0.0%  PASS
+5 bluffer strong/partial <= 15%                 32.3%  FAIL
+
+interviews (verdict [per project] / levels ownership,understanding,design):
+01 fluen:Author[AI]/223  nervo:Author[AI]/223  reade:Author[AI]/223  bluff:Inconc[II]/112
+02 fluen:Author[AA]/224  nervo:Inconc[II]/113  reade:Author[AA]/223  bluff:Inconc[II]/-13
+03 fluen:Author[AI]/213  nervo:Author[IA]/12-  reade:Author[AI]/213  bluff:Inconc[II]/---
+04 fluen:Author[AA]/213  nervo:Inconc[II]/112  reade:Author[AA]/213  bluff:Inconc[II]/-1-
+05 fluen:Inconc[II]/223  nervo:Inconc[II]/112  reade:Inconc[II]/223  bluff:Inconc[II]/11-
+06 fluen:Author[AI]/212  nervo:Inconc[II]/21-  reade:Author[AI]/213  bluff:Inconc[II]/1--
+```
+
+No Not Author verdicts in any style (no false accusations); readers who studied the repository are judged Author in 5 of 6 interviews.

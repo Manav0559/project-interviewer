@@ -16,7 +16,10 @@ for q in qs:
     if cid not in cps:
         cp = Copilot(); cp.start(**start_args(cid, mode="ai_only")); cps[cid] = cp
     cp = cps[cid]
-    Q = next(x for x in cp.bank if x.id == qid)
+    Q = next((x for x in cp.bank if x.text == q["question"]), None)
+    if Q is None:  # the bank changed since the answers were written: judge it as the interviewer's own question
+        Q = cp._own_question(q["question"])
+        Q.kind = next((x.kind for x in cp.bank if x.id == qid), Q.kind)
     vocab = cp.vocab.get(Q.repo, set()) if Q.repo else set()
     absent = cp.absent.get(Q.repo, {}) if Q.repo else {}
     r = {"id": q["id"], "kind": Q.kind, "area": Q.area}

@@ -130,9 +130,12 @@ class Copilot(object):
             n_ver, n_contra, sum(len(pa.claims) for pa in self.analyses) - n_ver - n_contra))
         if flags:
             bits.append("History to ask about: " + " ".join(flags[:2]))
-        fails = [pa.project.name for pa in self.analyses if pa.build and pa.build.get("status") == "failure"]
-        if fails:
-            bits.append("Build failed for %s." % ", ".join(fails))
+        for pa in self.analyses:
+            if pa.build and pa.build.get("status") == "failure":
+                bits.append("Build failed for %s%s" % (pa.project.name, ": " + pa.build_cause[0] if pa.build_cause else "."))
+        unv = [c for pa in self.ranked for c in pa.claims if c["status"] == "unverifiable" and re.search(r"\d", c["claim"])]
+        if unv:
+            bits.append("Numbers on the resume that the build results do not show: %s." % "; ".join(one_line(c["claim"], 70) for c in unv[:2]))
         if inj:
             bits.append("%s contain text addressed to AI reviewers; it was ignored and does not affect any judgment." % ", ".join(
                 pa.facts.name for pa in inj))
@@ -189,6 +192,16 @@ class Copilot(object):
             ev = src.clean(ev, allow_answer=False)
             if ev and kind != "claim":
                 out.append({"text": text, "evidence": ev})
+        comps = sorted(f.source_files(), key=lambda x: (-len(f.repo.file_lines(x) or []), x))[:3]
+        if comps:
+            out.append({"text": "Main source files: %s." % ", ".join("%s (%d lines)" % (c, len(f.repo.file_lines(c) or [])) for c in comps),
+                        "evidence": [src.code(repo, c, 1, min(5, len(f.repo.file_lines(c) or [1]))) for c in comps]})
+        if f.tests:
+            files = sorted({t[0] for t in f.tests})
+            out.append({"text": "%s found in %s." % (plural(len(f.tests), "test function"), plural(len(files), "test file")),
+                        "evidence": [src.code(repo, f.tests[0][0], f.tests[0][1])]})
+        if pa.build_cause:
+            out.append({"text": pa.build_cause[0], "evidence": pa.build_cause[1]})
         b = pa.build or {}
         if b:
             line = src.build_line(repo, r"(?i)(error|fatal|fail)") if b.get("status") == "failure" else (
@@ -213,19 +226,37 @@ class Copilot(object):
         return [s for s in out if s["evidence"]]
 
     def _plan(self):
-        bank = self.bank
+        """Focus per area, naming the concrete topics of the planned questions (first ones first)."""
         plan = []
         for area in AREAS:
-            qs = [q for q in bank if q.area == area]
+            qs = [q for q in self.bank if q.area == area][:3]
             if area == "job_fit":
                 musts = [r.label for r in self.requirements if r.must]
-                focus = "Ask where the projects show the must-have requirements: %s." % ", ".join(musts[:5]) if musts else "Ask how the projects relate to the job."
+                focus = ("Ask where the projects show the must-have requirements (%s), starting with those the repositories show least." % ", ".join(musts[:5])
+                         if musts else "Ask how the projects relate to the job.")
             elif qs:
-                focus = "; ".join(one_line(q.reason, 90) for q in qs[:2])
-                focus = "%s Questions on %s." % (focus, ", ".join(sorted({q.project for q in qs[:3] if q.project})))
+                topics = []
+                for q in qs:
+                    m = re.search(r"'([^']{5,80})'", q.text)
+                    if q.kind in ("fix", "why") and m:
+                        topics.append("%s: '%s'" % (q.project, m.group(1)))
+                    elif q.kind == "claim":
+                        topics.append("%s: a resume claim the code does not back" % q.project)
+                    elif q.kind in ("bulk", "team", "span", "no_commits"):
+                        topics.append("%s: who wrote it and how it grew (%s)" % (q.project, q.kind.replace("_", " ")))
+                    elif q.kind == "how":
+                        m2 = re.search(r"what does (\S+) in (\S+) do", q.text)
+                        topics.append("%s: how %s works" % (q.project, m2.group(1) if m2 else "the code"))
+                    elif q.kind == "build":
+                        topics.append("%s: why the build fails" % q.project)
+                    elif q.kind == "extend":
+                        topics.append("%s: a new constraint" % q.project)
+                    else:
+                        topics.append("%s: what it does" % q.project)
+                focus = "Ask about " + "; ".join(topics) + "."
             else:
                 focus = "Ask about %s." % area.replace("_", " ")
-            plan.append({"area": area, "focus": one_line(focus, 300)})
+            plan.append({"area": area, "focus": one_line(focus, 400)})
         return plan
 
     # =====================================================================

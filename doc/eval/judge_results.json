@@ -97,18 +97,18 @@
   "genuine_fluent": "strong",
   "genuine_fluent_lv": 2,
   "genuine_fluent_why": [
-   "holding",
    "restart",
    "steer",
+   "hold",
    "drawing"
   ],
   "genuine_nervous": "strong",
   "genuine_nervous_lv": 2,
   "genuine_nervous_why": [
-   "holding",
    "restart",
    "counts",
    "taps",
+   "holding",
    "steers"
   ],
   "reader": "partial",
@@ -553,8 +553,8 @@
    "send",
    "threads"
   ],
-  "reader": "strong",
-  "reader_lv": 2,
+  "reader": "partial",
+  "reader_lv": 1,
   "reader_why": [
    "body",
    "length"
@@ -767,29 +767,29 @@
   "genuine_fluent": "strong",
   "genuine_fluent_lv": 2,
   "genuine_fluent_why": [
-   "json",
-   "send_json",
    "note_id",
    "read_note",
-   "body"
+   "body",
+   "JSON",
+   "send_json"
   ],
   "genuine_nervous": "strong",
   "genuine_nervous_lv": 2,
   "genuine_nervous_why": [
-   "json",
-   "send_json",
    "do_GET",
    "do_POST",
-   "body"
+   "body",
+   "json",
+   "send_json"
   ],
   "reader": "strong",
   "reader_lv": 2,
   "reader_why": [
-   "json",
-   "send_json",
    "BaseHTTPRequestHandler",
    "do_GET",
-   "do_POST"
+   "do_POST",
+   "do_PUT",
+   "do_DELETE"
   ]
  },
  {
@@ -1340,26 +1340,26 @@
   "genuine_fluent": "strong",
   "genuine_fluent_lv": 2,
   "genuine_fluent_why": [
-   "policies",
    "usage",
    "read_trace",
    "distinct",
+   "policies",
    "OPT"
   ],
   "genuine_nervous": "strong",
   "genuine_nervous_lv": 2,
   "genuine_nervous_why": [
-   "policies",
-   "refs",
    "usage",
    "read_trace",
-   "opt"
+   "opt",
+   "policies",
+   "refs"
   ],
   "reader": "partial",
   "reader_lv": 1,
   "reader_why": [
-   "policies",
-   "OPT"
+   "OPT",
+   "policies"
   ]
  },
  {

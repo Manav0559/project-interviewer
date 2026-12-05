@@ -11,6 +11,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ans = {}
 for part in ("a", "b"):
     ans.update(json.load(open(os.path.join(ROOT, "doc/eval/answers_%s.json" % part))))
+qs = json.load(open(os.path.join(ROOT, "doc/eval/questions_for_answers.json")))
+by_text = {(x["candidate"], x["question"]): x["id"] for x in qs}
 STYLES = ["genuine_fluent", "genuine_nervous", "reader", "bluffer"]
 for i in range(1, 7):
     cid = "candidate_0%d" % i
@@ -25,9 +27,8 @@ for i in range(1, 7):
                 break
             cp.asked(s["question"])
             q = cp.turns[-1]["q"]
-            base = q.id.rstrip("fm")
-            key = "%s/%s" % (cid, base)
-            if key not in ans:
+            key = by_text.get((cid, q.text)) or by_text.get((cid, next((b.text for b in cp.bank if b.id == q.id.rstrip("fm")), None)))
+            if key is None:
                 same = [k for k in ans if k.startswith(cid + "/") and bank_proj.get(k.split("/")[1]) == q.project]
                 key = sorted(same)[0] if same else None
             cp.record(ans[key][style] if key else "")

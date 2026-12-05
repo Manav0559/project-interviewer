@@ -73,30 +73,52 @@ def readme_terms(facts, limit=10):
     return [t for t, _n in sorted(count.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]]
 
 
-def key_function(facts):
-    """(path, line, name, body_terms) of a substantial function in the main source files."""
-    best = None
-    defn = re.compile(r"^\s*(?:def|function|func|fn|(?:public|private|protected|static|\w+(?:<[^>]*>)?[\s*&]+)+)\s*([A-Za-z_]\w{3,})\s*\(")
-    for path in facts.source_files():
+def key_function(facts, prefer_files=None):
+    """(path, line, name, body_terms, size) of a central function: large, called from other places,
+    and (for team projects) in files the candidate changed."""
+    defn = re.compile(r"^\s*(?:def|function|func|fn|(?:public|private|protected|static|async|\w+(?:<[^>]*>)?[\s*&]+)+)\s*([A-Za-z_]\w{3,})\s*\(")
+    found = []
+    skip_dir = re.compile(r"(^|/)(scripts?|demos?|examples?|bench\w*|docs?|tools?|vendor|third_party)(/|$)|(^|/)demo[^/]*$", re.I)
+    paths = [p for p in facts.source_files() if not skip_dir.search(p) and not p.endswith((".h", ".hpp", ".hh"))]
+    if not paths:
+        paths = facts.source_files()
+    for path in paths:
         lines = facts.repo.file_lines(path) or []
         for i, line in enumerate(lines, 1):
             m = defn.match(line)
-            if not m or m.group(1).lower() in KEYWORDS or m.group(1).startswith("test"):
+            if not m:
                 continue
-            body = lines[i:i + 40]
+            fname = m.group(1)
+            if fname.lower() in KEYWORDS or fname.startswith("test") or fname.lower() in ("main", "__init__", "setup", "run", "call", "get", "set", "init", "handle"):
+                continue
+            body = lines[i:i + 60]
             indent = len(line) - len(line.lstrip())
             size = 0
             for b in body:
                 if b.strip() and (len(b) - len(b.lstrip())) <= indent and not b.strip().startswith(("}", ")", "#", "//")) and size > 0:
                     break
                 size += 1
+            if size < 6:
+                continue
             terms = Counter(t.lower() for b in body[:size] for t in IDENT.findall(b) if t.lower() not in KEYWORDS)
-            score = (min(size, 40), -i, path)
-            if size >= 6 and (best is None or score > best[0]):
-                best = (score, path, i, m.group(1), [t for t, _ in terms.most_common(6)], size)
-    if best is None:
+            found.append([path, i, fname, [t for t, _ in terms.most_common(6)], size])
+    if not found:
         return None
-    return best[1], best[2], best[3], best[4], best[5]
+    names = {f[2] for f in found}
+    calls = Counter()
+    for path in facts.source_files():
+        for line in facts.repo.file_lines(path) or []:
+            for name in re.findall(r"([A-Za-z_]\w{3,})\s*\(", line):
+                if name in names:
+                    calls[name] += 1
+    pref = set(prefer_files or [])
+
+    def score(f):
+        path, i, fname, _t, size = f
+        used = calls[fname] - 1          # call sites besides the definition
+        return ((path in pref) if pref else 0, min(size, 40) * (1 + min(used, 5)), -i, path)
+    best = max(found, key=score)
+    return best[0], best[1], best[2], best[3], best[4]
 
 
 def build_bank(analyses, ranked, requirements, src, req_evidence):
@@ -173,7 +195,8 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
                 [src.commit(repo, c.sha)] + _diff_ev(src, f, c), terms[:10], 3, "why", 9 + base,
                 followup="For '%s', what other option did you consider, and why did you not take it?" % one_line(c.subject, 60))
         # how it works: a key function
-        kf = key_function(f)
+        mine_files = [fp for c in getattr(pa, "mine_commits", []) for fp, _a, _d in c.files] if getattr(pa, "others", None) else None
+        kf = key_function(f, mine_files)
         if kf:
             path, line, fname, terms, size = kf
             add("understanding", "In %s, what does %s in %s do, step by step, and what calls it?" % (name, fname, path),
@@ -181,7 +204,7 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
                 [src.code(repo, path, line, line + max(0, min(size, 40) - 1))], [fname.lower()] + terms, 2, "how", 10 + base,
                 followup="What happens in %s when its input is empty or invalid?" % fname)
         # extend / adapt
-        add("design_reasoning", _extend_question(name, f, requirements),
+        add("design_reasoning", _extend_question(name, f, requirements, pa),
             "Level 4 of the skill scale is adapting the project to a new constraint.", name, repo,
             rev or [src.commit(repo, f.commits[-1].sha)], readme_terms(f, 6), 4, "extend", 14 + base,
             followup="Which file or function of %s would you change first for that, and what would the new version do?" % name)
@@ -222,13 +245,17 @@ def _diff_ev(src, f, c):
     return []
 
 
-def _extend_question(name, f, requirements):
-    text = " ".join(r.text.lower() for r in requirements)
-    langs = [l for l, _n in f.lang]
-    if "cache" in text or "redis" in text:
+def _extend_question(name, f, requirements, pa=None):
+    """A new constraint that fits both the job and what this project actually does."""
+    import re as _re
+    jd = " ".join(r.text.lower() for r in requirements)
+    code = " ".join(" ".join((f.repo.file_lines(p) or [])[:400]) for p in f.source_files()[:40]).lower()
+    stores = bool(_re.search(r"\b(open\(|fopen|ofstream|json\.dump|writefile|sqlite|fsync|insert into|save)", code))
+    serves = bool(_re.search(r"\b(http|route|endpoint|listen\(|socket|request)", code))
+    if ("cache" in jd or "redis" in jd) and serves:
         return "If reads in %s became 100 times more frequent than writes, where would you add a cache, and how would you keep it from serving stale data?" % name
-    if any(w in text for w in ("concurren", "thread", "scale", "load")):
+    if serves and any(w in jd for w in ("concurren", "thread", "scale", "load", "api", "rest", "http")):
         return "If %s had to serve many users at the same time, what would break first in the current code, and what would you change?" % name
-    if any(w in text for w in ("database", "sql", "storage", "data")):
+    if stores:
         return "If the data in %s grew a hundred times and had to survive a crash mid-write, what would you change in how it is stored?" % name
     return "If %s had to handle input a hundred times larger, what would break first in the current code, and how would you change it?" % name

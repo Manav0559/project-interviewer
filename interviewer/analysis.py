@@ -115,9 +115,11 @@ class ProjectAnalysis(object):
         self.statements = []     # dicts for the brief
         self.injections = []     # (path, line, text)
         self.prior = "unknown"   # strong | partial | bulk | none | unknown
+        self.build_cause = None
         if facts is not None:
             self._authorship()
             self._injections()
+            self._build_cause()
 
     # ----- authorship ---------------------------------------------------
     def mine(self, c):
@@ -210,6 +212,41 @@ class ProjectAnalysis(object):
         if self.span_ok is False and not bulk:
             self.flags.append(("span", "The history covers %s, shorter than the period on the resume." % plural(len(days), "day"),
                                [self.src.commit(repo, commits[0].sha), self.src.commit(repo, commits[-1].sha)]))
+
+    MISSING = [r"fatal error: ([\w./-]+): No such file", r"cannot open (?:source|include) file:? '?([\w./-]+)",
+               r"No module named '?([\w.]+)'?", r"Cannot find module '([^']+)'", r"error: package ([\w.]+) does not exist",
+               r"([\w./-]+\.\w+): No such file or directory"]
+
+    def _build_cause(self):
+        """For a failed build: a file the build looks for that the history never contained."""
+        b = self.build or {}
+        if b.get("status") != "failure":
+            return
+        log = self.src.build_texts.get(self.facts.name, {}).get("build_log_path", "")
+        for pat in self.MISSING:
+            m = re.search(pat, log)
+            if not m:
+                continue
+            missing = m.group(1)
+            base = os.path.basename(missing.replace(".", "/") if pat.startswith("No module") else missing)
+            line = log[log.rfind("\n", 0, m.start()) + 1: log.find("\n", m.end()) if log.find("\n", m.end()) >= 0 else len(log)].strip()
+            in_tree = [p for p in self.facts.files if os.path.basename(p) == base or p.endswith("/" + missing) or p == missing]
+            ever = [c for c in self.facts.commits if any(os.path.basename(fp) == base for fp, _a, _d in c.files)]
+            mention = [c for c in self.facts.commits if base.lower() in c.subject.lower()]
+            ev = [self.src.build(self.facts.name, line)]
+            if in_tree:
+                text = "The build cannot find %s, which exists at %s: an include or path setting is wrong." % (missing, in_tree[0])
+                ev.append(self.src.code(self.facts.name, in_tree[0], 1))
+            elif not ever:
+                text = "The build needs %s, which was never committed to the repository%s." % (
+                    missing, " although commit %s says '%s'" % (mention[0].sha[:7], one_line(mention[0].subject, 70)) if mention else "")
+                if mention:
+                    ev.append(self.src.commit(self.facts.name, mention[0].sha))
+            else:
+                text = "The build needs %s, which was deleted from the repository after commit %s." % (missing, ever[-1].sha[:7])
+                ev.append(self.src.commit(self.facts.name, ever[-1].sha))
+            self.build_cause = (text, ev)
+            return
 
     def _injections(self):
         f = self.facts

@@ -37,6 +37,17 @@ def _month_index(text):
     return None, None
 
 
+def clean_name(line):
+    """Project name from a title line: no markdown marks, links, dates or trailing description."""
+    t = re.sub(r"^[#*>\s]+", "", line).strip()
+    t = _URL.sub(" ", t)
+    t = re.sub(r"\(\s*\)|\[\s*\]", " ", t)
+    t = re.sub(r"\*\*|__|`", "", t)
+    name = _TITLE_END.split(t, 1)[0].strip(" :-|,(")
+    name = re.sub(r"\s*\((?:[^)]*\d{4}[^)]*)\)\s*$", "", name).strip()
+    return name or t.strip() or line.strip()
+
+
 def url_key(url):
     """Comparable form of a link: host/path without scheme, www, .git or trailing slash."""
     u = re.sub(r"^https?://", "", url.strip().lower())
@@ -48,7 +59,7 @@ def url_key(url):
 class Project(object):
     def __init__(self, title_line):
         self.title_line = title_line.strip()
-        self.name = _TITLE_END.split(self.title_line, 1)[0].strip() or self.title_line
+        self.name = clean_name(self.title_line)
         self.urls = []
         self.bullets = []
         self.lines = [self.title_line]
@@ -107,8 +118,15 @@ def parse_projects(resume_text, repos):
         key = url_key(repo.url)
         for i, line in enumerate(lines):
             if key and key in url_key(line).replace(" ", "") or (key and key in line.lower()):
-                title = lines[i - 1] if i > 0 and lines[i - 1].strip() and not _URL.search(lines[i - 1]) else repo.name
-                p = Project(title if not _BULLET.match(title) else repo.name)
+                before = _URL.split(line)[0].strip(" :-|(")
+                if before and len(before.split()) <= 6 and not _BULLET.match(line):
+                    title = before
+                elif _URL.fullmatch(line.strip()) and i > 0 and lines[i - 1].strip() and not _URL.search(lines[i - 1]) \
+                        and not _BULLET.match(lines[i - 1]) and len(lines[i - 1].split()) <= 12:
+                    title = lines[i - 1]
+                else:
+                    title = repo.name
+                p = Project(title)
                 p.urls.append(repo.url)
                 p.repo = repo.name
                 projects.append(p)

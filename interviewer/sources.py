@@ -20,6 +20,7 @@ class Repo(object):
         self.url = url
         self.path = path
         self._lines = {}
+        self._tree = None
         self._shas = None
 
     def shas(self):
@@ -27,27 +28,70 @@ class Repo(object):
             self._shas = git(self.path, "rev-list", "main", check=False).split()
         return self._shas
 
-    def file_lines(self, rel):
-        """Lines of a file on main (list of str), or None if it is not a regular file there."""
-        if rel not in self._lines:
-            self._lines[rel] = self._read_main(rel)
-        return self._lines[rel]
+    MAX_BLOB = 1 << 20          # files above 1 MiB are not read (generated or data files)
 
-    def _read_main(self, rel):
-        listed = git(self.path, "ls-tree", "-z", "main", "--", rel, check=False)
-        entries = [e for e in listed.split("\0") if e]
-        mode = None
-        for entry in entries:
-            meta, _tab, name = entry.partition("\t")
-            if name == rel:
-                mode = meta.split(" ")[0]
-        if mode not in ("100644", "100755"):
+    def file_lines(self, rel):
+        """Lines of a regular file on main, or None if it is not one (or too large to read)."""
+        if self._tree is None:
+            self._load_tree()
+        if rel in self._lines:
+            return self._lines[rel]
+        entry = self._tree.get(rel)
+        if entry is None or entry[0] not in ("100644", "100755"):
+            self._lines[rel] = None
             return None
-        blob = git(self.path, "cat-file", "blob", "main:" + rel, check=False)
-        lines = blob.split("\n")
-        if lines and lines[-1] == "":
-            lines.pop()
-        return lines
+        self._load_blobs([rel])
+        return self._lines.get(rel)
+
+    def _load_tree(self):
+        self._tree = {}
+        out = git(self.path, "ls-tree", "-r", "-z", "-l", "main", check=False)
+        for entry in out.split("\0"):
+            if not entry:
+                continue
+            meta, _tab, name = entry.partition("\t")
+            parts = meta.split()
+            if len(parts) >= 4:
+                size = int(parts[3]) if parts[3].isdigit() else 0
+                self._tree[name] = (parts[0], parts[2], size)
+
+    def preload(self):
+        """Read every regular text file on main with one git process."""
+        if self._tree is None:
+            self._load_tree()
+        self._load_blobs(sorted(self._tree))
+
+    def _load_blobs(self, paths):
+        import subprocess
+        want = [(p, self._tree[p][1]) for p in paths if p not in self._lines and p in self._tree
+                and self._tree[p][0] in ("100644", "100755")]
+        small = [(p, sha) for p, sha in want if self._tree[p][2] <= self.MAX_BLOB]
+        for p, _sha in want:
+            if self._tree[p][2] > self.MAX_BLOB:
+                self._lines[p] = None
+        if not small:
+            return
+        done = subprocess.run(["git", "-c", "safe.directory=*", "-C", self.path, "cat-file", "--batch"],
+                              input="".join(sha + "\n" for _p, sha in small).encode(),
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        data, pos = done.stdout, 0
+        for p, _sha in small:
+            nl = data.find(b"\n", pos)
+            header = data[pos:nl].split()
+            if len(header) < 3:
+                self._lines[p] = None
+                pos = nl + 1
+                continue
+            size = int(header[2])
+            blob = data[nl + 1: nl + 1 + size]
+            pos = nl + 1 + size + 1
+            if b"\0" in blob[:8000]:
+                self._lines[p] = None          # binary
+                continue
+            lines = blob.decode("utf-8", "replace").split("\n")
+            if lines and lines[-1] == "":
+                lines.pop()
+            self._lines[p] = lines
 
 
 class Sources(object):

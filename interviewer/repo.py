@@ -38,6 +38,7 @@ class RepoFacts(object):
         self.name = repo.name
         self.commits = self._commits()          # oldest first
         self.files = self._files()              # sorted list of paths on main
+        repo.preload()
         self.lang = self._languages()
         self.tests = self._tests()              # list of (path, line, name)
         self.deps = self._deps()

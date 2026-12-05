@@ -36,9 +36,20 @@ def rank_reports(job_description, reports):
     out = []
     for pos, (s, cid, rep) in enumerate(rows, 1):
         verdict = rep.get("verdict", "Inconclusive") if isinstance(rep, dict) else "Inconclusive"
-        reason = "%s; mean job fit level %.1f of 4; mean skill level %.1f of 4" % (
-            {"Author": "ownership verified (Author)", "Inconclusive": "ownership Inconclusive, not treated as Not Author",
-             "Not Author": "ownership not shown (Not Author)"}.get(verdict, verdict), s[1], s[2])
+        projs = [p for p in (rep.get("projects") or []) if isinstance(p, dict)]
+        authored = [p.get("name") for p in projs if p.get("verdict") == "Author"]
+        jf = [j for j in (rep.get("job_fit") or []) if isinstance(j, dict)]
+        shown = [j for j in jf if isinstance(j.get("level"), int)]
+        shown.sort(key=lambda j: (-j["level"], str(j.get("requirement"))))
+        def short(req):
+            r = str(req or "")
+            return (r.split(":", 1)[0] if ":" in r[:50] else " ".join(r.split(",")[0].split()[:6])).strip()
+        jf_txt = ", ".join("%s L%d" % (short(j.get("requirement")), j["level"]) for j in shown[:3]) or "no job fit level shown"
+        own = {"Author": "Author (%s)" % ", ".join(str(a) for a in authored[:2]) if authored else "Author",
+               "Inconclusive": "ownership Inconclusive, not treated as Not Author",
+               "Not Author": "Not Author"}.get(verdict, verdict)
+        reason = "%s; job fit %s (mean %.1f of 4, %d of %d requirements with a level); mean skill level %.1f" % (
+            own, jf_txt, s[1], len(shown), len(jf), s[2])
         if verdict == "Inconclusive":
             above = [r for r in rows[:pos - 1] if r[0][0] == 1]
             below = [r for r in rows[pos:] if r[0][0] < 1]

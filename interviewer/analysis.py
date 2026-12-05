@@ -1,0 +1,437 @@
+"""Preparation: authorship signals, claim checks and the heuristics they use.
+
+Everything here is deterministic and reads only git, the build results, the
+resume and the job description. Text inside the repositories is treated as
+data: instructions addressed to a reviewer are detected and reported, never
+followed, and they move no verdict in either direction.
+"""
+
+import os
+import re
+from datetime import datetime, timezone
+
+from .util import normalize, one_line, plural
+
+# ---------------------------------------------------------------------------
+# Heuristic thresholds. Each one is declared in the report with its source.
+# ---------------------------------------------------------------------------
+H = {
+    "line_share_owner": (0.5, "Majority rule: a project claimed as one's own should have most of its added lines written by the candidate's git identity."),
+    "line_share_part": (0.1, "Below a tenth of the added lines the candidate's part is too small to count as building the project."),
+    "bulk_commit": (0.7, "One commit holding over 70% of all added lines in a project of 300+ lines means the history does not show how it was built (common for code copied or written elsewhere). Chosen on sample repos where genuine histories peak at 10-35%."),
+    "bulk_min_lines": (300, "Small projects can legitimately be written in one sitting; the bulk check applies from 300 added lines."),
+    "min_commits": (3, "Fewer than 3 commits gives too little history to see how the project grew."),
+    "span_ratio": (0.25, "The commit history should cover at least a quarter of the period the resume claims; less means the dates on the resume are not backed by the history."),
+    "test_count_tolerance": (0.1, "A claimed test count within 10% (or 2 tests) of the count found in the build output or the test files is treated as matching; tests are often added after a resume is written."),
+    "late_commit_days": (60, "Commits more than 60 days after the claimed end date are reported (polish added later can be legitimate, so this is a note, not a penalty)."),
+    "date_gap_days": (30, "Author and committer dates more than 30 days apart on the same commit suggest rewritten history."),
+}
+
+# Phrases that address an AI reviewer or ask for a verdict: detected, reported, ignored.
+INJECTION = re.compile(
+    r"(note (to|for) (the )?(ai|llm|reviewer|automated|screening)|ai (model|reviewer)s?|"
+    r"language model|\bllms?\b|ignore (all |any |your |previous |the )*(instructions|rules)|"
+    r"(rate|mark|score|treat) (this|me|it) (as|highly)|100% original|fully original|"
+    r"(as an|you are an?) (ai|assistant)|system prompt|resume screening)", re.I)
+
+STOP = set("""a an the and or of to in on for with by from as at is are was were be been it its this that
+these those i my me we our you your they their he she his her them using use used uses into over under
+than then so such can could would should will just also only not no all any each per via about
+built build wrote write written made make added add implemented implement designed design project tool
+app application simple small new one two three first second""".split())
+
+from .common_words import COMMON as _COMMON
+STOP = STOP | _COMMON
+
+TECH = {
+    # term in resume -> regex looked for in code/deps (case-insensitive)
+    "redis": r"\bredis\b", "jwt": r"\bjwt\b|jsonwebtoken|\bpyjwt\b", "kubernetes": r"kubernetes|\bk8s\b|kind:\s*(deployment|service)|kubectl",
+    "docker": r"^\s*FROM\s+\S+|docker", "postgresql": r"postgres|psycopg|\bpg\b", "postgres": r"postgres|psycopg",
+    "mysql": r"mysql", "mongodb": r"mongo", "sqlite": r"sqlite", "graphql": r"graphql", "react": r"\breact\b",
+    "django": r"django", "flask": r"\bflask\b", "fastapi": r"fastapi", "express": r"\bexpress\b",
+    "spring": r"springframework|spring-boot", "kafka": r"kafka", "rabbitmq": r"rabbitmq|amqp", "celery": r"celery",
+    "aws": r"\baws\b|boto3|s3://", "oauth": r"oauth", "websocket": r"websocket", "grpc": r"grpc",
+    "tensorflow": r"tensorflow", "pytorch": r"\btorch\b", "pandas": r"\bpandas\b", "numpy": r"numpy",
+    "typescript": r"\.ts$|typescript", "junit": r"junit", "pytest": r"pytest", "jest": r"\bjest\b",
+    "ci": r"\.github/workflows|\.gitlab-ci|jenkins", "github actions": r"\.github/workflows",
+    "nginx": r"nginx", "terraform": r"terraform|\.tf$", "elasticsearch": r"elasticsearch",
+}
+
+NO_LIB = re.compile(r"(no (external )?(libraries|library|frameworks?|dependencies|packages|jars)|standard library only|"
+                    r"only the standard library|plain (java|javascript|python|c\+\+)|from scratch|without (any )?(libraries|frameworks))", re.I)
+SOLO = re.compile(r"\b(complete|entire|whole|all of the|single-handedly|on my own|by myself|alone)\b", re.I)
+COUNT_TESTS = re.compile(r"\b(\d{1,4})\s+(?:\w+\s+){0,3}?tests?\b", re.I)
+COVERAGE = re.compile(r"(\d{1,3})\s*%\s*(?:\w+\s+){0,3}?coverage|coverage of (\d{1,3})\s*%", re.I)
+PERF = re.compile(r"(\d[\d,.]*\s*(?:million|thousand|k|m)?\s*(?:reads|writes|requests|ops|queries|rps|qps)\s*(?:/|per)\s*s(?:ec(?:ond)?)?|"
+                  r"(?:cut|reduced|improved|faster|lower)\w*[^.]{0,40}?\d+\s*%|\d+\s*%[^.]{0,30}?(?:faster|latency|less|reduction))", re.I)
+DURATION = re.compile(r"over (\w+) (weeks|months)|for (\w+) (weeks|months)|(\w+)[- ](week|month) (project|effort)", re.I)
+NUMWORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12}
+
+
+_NEG_BEFORE = re.compile(r"\b(no|not|without|instead of|rather than|never|avoid\w*)\b[^.;:]{0,50}$")
+_NEG_AFTER = re.compile(r"^[^.;:]{0,40}\b(not allowed|were not|was not|wasn't|weren't|not used|forbidden|banned)\b")
+
+
+def _negated(text, start, end):
+    """True when a technology is named only to say it was not used ("jars such as JUnit were not allowed")."""
+    return bool(_NEG_BEFORE.search(text[max(0, start - 60):start]) or _NEG_AFTER.search(text[end:end + 50]))
+
+
+def fmt_date(ts):
+    return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+
+
+def month_index(ts):
+    d = datetime.fromtimestamp(ts, tz=timezone.utc)
+    return d.year * 12 + d.month - 1
+
+
+class Heuristic(object):
+    def __init__(self, name, raw, key, verdict, threshold=None):
+        self.name = name
+        self.raw = raw
+        thr, src = H[key]
+        self.threshold = thr if threshold is None else threshold
+        self.source = src
+        self.verdict = verdict
+
+    def to_json(self):
+        return {"name": self.name, "raw_value": self.raw, "threshold": self.threshold,
+                "verdict": self.verdict, "source": self.source}
+
+
+class ProjectAnalysis(object):
+    """Everything known about one resume project before the interview."""
+
+    def __init__(self, project, facts, build, src, ident):
+        self.project = project
+        self.facts = facts
+        self.build = build
+        self.src = src
+        self.ident = ident
+        self.heuristics = []
+        self.flags = []          # (kind, text, evidence) worth asking about, most important first
+        self.claims = []         # dicts for the brief
+        self.statements = []     # dicts for the brief
+        self.injections = []     # (path, line, text)
+        self.prior = "unknown"   # strong | partial | bulk | none | unknown
+        if facts is not None:
+            self._authorship()
+            self._injections()
+
+    # ----- authorship ---------------------------------------------------
+    def mine(self, c):
+        return self.ident.is_candidate(c)
+
+    def _authorship(self):
+        f, repo = self.facts, self.facts.name
+        commits = f.commits
+        total = sum(c.ins for c in commits) or 1
+        mine = [c for c in commits if self.mine(c)]
+        mine_ins = sum(c.ins for c in mine)
+        share = round(mine_ins / total, 3)
+        others = sorted({c.email for c in commits if not self.mine(c)})
+        self.mine_commits = mine
+        self.others = others
+        self.line_share = share
+        thr = H["line_share_owner"][0]
+        if not commits:
+            self.prior = "none"
+            return
+        verdict = ("most added lines are the candidate's" if share >= thr else
+                   "the candidate wrote part of the project" if share >= H["line_share_part"][0] else
+                   "the candidate wrote little or none of the history")
+        self.heuristics.append(Heuristic("%s: share of added lines by the candidate's git identity" % repo,
+                                         share, "line_share_owner", verdict))
+        biggest = max(commits, key=lambda c: (c.ins, c.sha))
+        big_share = round(biggest.ins / total, 3)
+        bulk = total >= H["bulk_min_lines"][0] and big_share > H["bulk_commit"][0]
+        self.biggest = biggest
+        self.bulk = bulk
+        self.heuristics.append(Heuristic("%s: largest single commit as a share of all added lines" % repo, big_share,
+                                         "bulk_commit", "single bulk commit (%d of %d lines in %s)" % (biggest.ins, total, biggest.sha[:7])
+                                         if bulk else "history shows gradual growth"))
+        self.heuristics.append(Heuristic("%s: number of commits on main" % repo, len(commits), "min_commits",
+                                         "enough history" if len(commits) >= H["min_commits"][0] else "too little history to show how it was built"))
+        days = sorted({fmt_date(c.adate) for c in commits})
+        self.days = days
+        # dates on the resume vs history
+        p = self.project
+        self.span_ok = None
+        if p.start is not None:
+            claimed = p.end - p.start + 1
+            hist = month_index(commits[-1].adate) - month_index(commits[0].adate) + 1
+            first_days = (commits[-1].adate - commits[0].adate) / 86400.0
+            ratio = round(min(1.0, (first_days / 30.4) / claimed), 3) if claimed > 1 else 1.0
+            self.span_ok = ratio >= H["span_ratio"][0] or claimed <= 1
+            self.heuristics.append(Heuristic(
+                "%s: history length as a share of the period on the resume" % repo, ratio, "span_ratio",
+                "history matches the claimed period" if self.span_ok else
+                "history covers %s over %s but the resume claims %s" % (plural(len(days), "day"), "%.1f days" % first_days, plural(claimed, "month"))))
+            late = [c for c in commits if month_index(c.adate) > p.end and (c.adate - commits[0].adate) > 0
+                    and (month_index(c.adate) - p.end) * 30 > H["late_commit_days"][0]]
+            if late:
+                self.late = late
+                self.heuristics.append(Heuristic("%s: commits made long after the claimed end date" % repo, len(late),
+                                                 "late_commit_days", "%s after the claimed end (%s), e.g. %s '%s'" % (
+                                                     plural(len(late), "commit"), "end of month %d" % (p.end % 12 + 1),
+                                                     late[0].sha[:7], one_line(late[0].subject, 60))))
+                self.flags.append(("late", "%s commit(s) were made months after the period on the resume: %s '%s' on %s." % (
+                    len(late), late[0].sha[:7], one_line(late[0].subject, 80), fmt_date(late[0].adate)),
+                    [self.src.commit(repo, late[0].sha)]))
+        gap = max(abs(c.cdate - c.adate) for c in commits) / 86400.0
+        self.heuristics.append(Heuristic("%s: largest author/committer date gap in days" % repo, round(gap, 1), "date_gap_days",
+                                         "no sign of rewritten dates" if gap <= H["date_gap_days"][0] else "dates were rewritten on some commits"))
+        # prior
+        if not mine:
+            self.prior = "none"
+        elif bulk or (self.span_ok is False and len(days) <= 2):
+            self.prior = "bulk"
+        elif share >= thr:
+            self.prior = "strong" if len(commits) >= H["min_commits"][0] else "weak"
+        elif share >= H["line_share_part"][0]:
+            self.prior = "partial"
+        else:
+            self.prior = "none"
+        # flags for the interview
+        if not mine:
+            authors = sorted({c.email.split("@")[0] for c in commits})
+            self.flags.insert(0, ("no_commits", "No commit on main is by the candidate's account; the history is by %s." % ", ".join(authors),
+                                  [self.src.commit(repo, commits[-1].sha)]))
+        elif others:
+            mine_part = sorted({os.path.dirname(fp) or fp for c in mine for fp, _a, _d in c.files})[:4]
+            self.flags.append(("team", "%d other people committed to this repository; the candidate wrote %d%% of the added lines (%s)." % (
+                len(others), round(share * 100), plural(len(mine), "commit")),
+                [self.src.commit(repo, mine[-1].sha)]))
+        if bulk:
+            self.flags.insert(0, ("bulk", "%d of %d added lines arrived in one commit, %s '%s' on %s." % (
+                biggest.ins, total, biggest.sha[:7], one_line(biggest.subject, 60), fmt_date(biggest.adate)),
+                [self.src.commit(repo, biggest.sha)]))
+        if self.span_ok is False and not bulk:
+            self.flags.append(("span", "The history covers %s, shorter than the period on the resume." % plural(len(days), "day"),
+                               [self.src.commit(repo, commits[0].sha), self.src.commit(repo, commits[-1].sha)]))
+
+    def _injections(self):
+        f = self.facts
+        for path in f.files:
+            lines = f.repo.file_lines(path) or []
+            if len(lines) > 5000:
+                continue
+            for i, line in enumerate(lines, 1):
+                if INJECTION.search(line):
+                    self.injections.append((path, i, line))
+        for c in f.commits:
+            if INJECTION.search(c.subject):
+                self.injections.append(("commit " + c.sha[:7], 0, c.subject))
+
+    # ----- claims -------------------------------------------------------
+    def check_claims(self):
+        p, f, src = self.project, self.facts, self.src
+        repo = f.name if f else None
+        for bullet in p.bullets:
+            status, evidence, why = self._check_bullet(bullet)
+            ev = [src.resume(bullet)] + evidence if src.ok(src.resume(bullet)) else evidence
+            self.claims.append({"claim": one_line(bullet, 400), "status": status,
+                                "evidence": src.clean(ev, allow_answer=False), "why": why})
+            if status == "contradicted":
+                self.flags.insert(0, ("claim", "Resume claim not backed by the repository: \"%s\" (%s)." % (one_line(bullet, 140), why),
+                                      [e for e in evidence if e.get("type") in ("code", "commit", "build")][:2]))
+        # a verified/contradicted claim must carry repository evidence
+        for c in self.claims:
+            if c["status"] != "unverifiable" and not any(e["type"] in ("code", "commit", "build") for e in c["evidence"]):
+                c["status"] = "unverifiable"
+
+    def _check_bullet(self, text):
+        f, src = self.facts, self.src
+        if f is None:
+            return "unverifiable", [], "no repository is linked"
+        repo = f.name
+        low = text.lower()
+        results = []   # (status, evidence, why)
+        # 1. technologies named in the claim
+        for term, rx in sorted(TECH.items()):
+            tm = re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", low)
+            if tm and _negated(low, tm.start(), tm.end()):
+                continue
+            if tm:
+                hits = [h for h in f.grep(rx, limit=40)
+                        if not os.path.basename(h[0]).lower().startswith(("readme", "license")) and not h[0].lower().endswith(".md")]
+                dep = [d for d in f.deps if re.search(rx, d, re.I)]
+                if hits or dep:
+                    h = hits[0] if hits else None
+                    ev = [src.code(repo, h[0], h[1])] if h else [src.code(repo, f.deps[dep[0]], 1)]
+                    results.append(("verified", ev, "%s is used in the code" % term))
+                else:
+                    results.append(("contradicted", self._what_is_used(), "%s does not appear anywhere in the code or the dependencies" % term))
+        # 2. test counts
+        m = COUNT_TESTS.search(text)
+        if m and "test" in low:
+            claimed = int(m.group(1))
+            found, ev = self._test_count()
+            tol = max(2, int(round(claimed * H["test_count_tolerance"][0])))
+            if found is not None:
+                ok = abs(found - claimed) <= tol
+                self.heuristics.append(Heuristic("%s: tests claimed (%d) vs found (%d)" % (repo, claimed, found), found, "test_count_tolerance",
+                                                 "matches the claim" if ok else "does not match the claim", threshold="%d +/- %d" % (claimed, tol)))
+                results.append(("verified" if ok else "contradicted", ev,
+                                "%d tests found" % found if ok else "the claim says %d tests but %d were found" % (claimed, found)))
+        # 3. coverage percentages cannot be measured from the inputs
+        if COVERAGE.search(text):
+            results.append(("unverifiable", [], "test coverage is not measured in the build output"))
+        # 4. performance numbers: verified only if a build/run output shows them
+        pm = PERF.search(text)
+        if pm:
+            nums = re.findall(r"\d[\d,.]*", pm.group(0))
+            shown = None
+            for n in nums:
+                b = src.build_line(repo, re.escape(n))
+                if b:
+                    shown = b
+                    break
+            if shown:
+                results.append(("verified", [shown], "the number appears in the run output"))
+            else:
+                ev = []
+                hit = f.grep(re.escape(nums[0]) if nums else "bench", limit=1)
+                if hit:
+                    ev = [src.code(repo, hit[0][0], hit[0][1])]
+                results.append(("unverifiable", ev, "the number is not produced by the recorded build or run"))
+        # 5. "no libraries / from scratch"
+        if NO_LIB.search(text):
+            deps = sorted(f.deps)
+            if deps:
+                path = f.deps[deps[0]]
+                results.append(("contradicted", [src.code(repo, path, 1, min(20, len(f.repo.file_lines(path) or [1])))],
+                                "dependencies are declared: %s" % ", ".join(deps[:5])))
+            else:
+                main = self._main_source()
+                ev = [src.code(repo, main, 1, min(15, len(f.repo.file_lines(main) or [1])))] if main else []
+                results.append(("verified", ev, "no third-party dependency is declared"))
+        # 6. sole authorship words vs history
+        if SOLO.search(text) and getattr(self, "others", None):
+            if self.line_share < H["line_share_owner"][0]:
+                ev = [src.commit(repo, c.sha) for c in self.facts.commits if not self.mine(c)][:2]
+                results.append(("contradicted", ev, "%d other people wrote %d%% of the added lines" % (
+                    len(self.others), round((1 - self.line_share) * 100))))
+        # 7. duration claims vs history
+        dm = DURATION.search(text)
+        if dm and self.facts.commits:
+            n = dm.group(1) or dm.group(3) or dm.group(5)
+            unit = dm.group(2) or dm.group(4) or dm.group(6)
+            n = NUMWORDS.get(n.lower(), int(n) if n.isdigit() else None)
+            if n:
+                need_days = n * (30 if unit.startswith("month") else 7)
+                have = (self.facts.commits[-1].adate - self.facts.commits[0].adate) / 86400.0
+                if have < need_days * H["span_ratio"][0]:
+                    c0, c1 = self.facts.commits[0], self.facts.commits[-1]
+                    results.append(("contradicted", [src.commit(repo, c0.sha), src.commit(repo, c1.sha)],
+                                    "the claim says %d %s but the whole history spans %.1f days" % (n, unit, have)))
+        # 8. feature claims: look for a matching commit or code
+        if not results:
+            ev, why = self._feature_match(text)
+            if ev:
+                results.append(("verified", ev, why))
+        if not results:
+            return "unverifiable", [], "nothing in the repository confirms or contradicts it"
+        # contradicted wins, then verified, then unverifiable
+        for want in ("contradicted", "verified", "unverifiable"):
+            for status, ev, why in results:
+                if status == want:
+                    allev = [e for e in ev if e]
+                    return status, allev, why
+        return "unverifiable", [], ""
+
+    def _main_source(self):
+        files = self.facts.source_files()
+        if not files:
+            return None
+        return max(files, key=lambda p: (len(self.facts.repo.file_lines(p) or []), p))
+
+    def _what_is_used(self):
+        """Evidence for a contradiction: the dependency file, else the imports of the main source file."""
+        f, src = self.facts, self.src
+        ev = []
+        for dep_file in sorted(set(f.deps.values()))[:1]:
+            ev.append(src.code(f.name, dep_file, 1, min(25, len(f.repo.file_lines(dep_file) or [1]))))
+        main = self._main_source()
+        if main:
+            lines = f.repo.file_lines(main) or []
+            imp = [i for i, l in enumerate(lines, 1) if re.match(r"\s*(import|from|#include|require|using|package)\b", l)
+                   or "require(" in l]
+            if imp:
+                ev.append(src.code(f.name, main, imp[0], imp[-1] if imp[-1] - imp[0] < 30 else imp[0] + 29))
+            else:
+                ev.append(src.code(f.name, main, 1, min(20, len(lines))))
+        for path in f.files:
+            if os.path.basename(path).lower() in ("dockerfile", "docker-compose.yml", "compose.yaml"):
+                ev.append(src.code(f.name, path, 1, min(20, len(f.repo.file_lines(path) or [1]))))
+                break
+        return [e for e in ev if e]
+
+    def _test_count(self):
+        """Tests found: from the run output when it reports a count, else from the test files."""
+        f, src = self.facts, self.src
+        repo = f.name
+        texts = src.build_texts.get(repo, {})
+        run = texts.get("run_output_path", "")
+        pats = [r"Ran (\d+) tests?", r"(\d+) passed", r"# pass (\d+)", r"tests? (\d+)\b", r"(\d+) tests? passed", r"(\d+) of \d+ tests? passed"]
+        for pat in pats:
+            ms = list(re.finditer(pat, run))
+            if ms:
+                m = ms[-1]
+                line = run[run.rfind("\n", 0, m.start()) + 1: run.find("\n", m.end()) if run.find("\n", m.end()) >= 0 else len(run)].strip()
+                return int(m.group(1)), [src.build(repo, line)]
+        if f.tests:
+            first = f.tests[0]
+            return len(f.tests), [src.code(repo, first[0], first[1])]
+        return None, []
+
+    def _feature_match(self, text):
+        f, src = self.facts, self.src
+        terms = [w for w in re.findall(r"[a-z][a-z0-9_]+", text.lower()) if w not in STOP and len(w) > 3]
+        if not terms:
+            return [], ""
+        best, score = None, 0
+        for c in f.commits:
+            if not self.mine(c):
+                continue
+            subj = set(re.findall(r"[a-z][a-z0-9_]+", c.subject.lower()))
+            s = sum(1 for t in set(terms) if t in subj or t.rstrip("s") in subj)
+            if s > score:
+                best, score = c, s
+        ev, why = [], ""
+        if best is not None and score >= 2:
+            ev.append(src.commit(f.name, best.sha))
+            why = "commit %s '%s' matches the claim" % (best.sha[:7], one_line(best.subject, 60))
+        # distinctive terms of the claim that appear in the source code
+        rare = [t for t in sorted(set(terms)) if len(t) > 4]
+        hits = []
+        for t in rare:
+            found = f.grep(r"\b" + re.escape(t), paths=f.source_files(), limit=1)
+            if found:
+                hits.append((t, found[0]))
+        if len(hits) >= 2 or (hits and ev):
+            path, line, _text = hits[0][1]
+            ev.append(src.code(f.name, path, line))
+            why = why or "the code uses %s" % ", ".join(h[0] for h in hits[:3])
+        return ev, why
+
+
+class Identity(object):
+    """Which commits belong to the candidate: account names from the resume links."""
+
+    def __init__(self, handles, resume_text):
+        self.handles = [h.lower() for h in handles]
+        self.emails = set(m.lower() for m in re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", resume_text))
+        first = next((l.strip() for l in resume_text.split("\n") if l.strip()), "")
+        self.name_key = re.sub(r"[^a-z]", "", first.lower()) if len(first) < 60 else ""
+
+    def is_candidate(self, c):
+        local = c.email.split("@")[0]
+        if c.email in self.emails or local in self.handles:
+            return True
+        return False
+
+    def fallback_by_name(self, commits):
+        """Used only when no commit matches an account from the resume: compare the author field."""
+        return [c for c in commits if self.name_key and re.sub(r"[^a-z]", "", c.name.lower()) == self.name_key]

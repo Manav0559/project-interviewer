@@ -1,0 +1,22 @@
+"""Common English words. They never count as facts from the code when judging an answer."""
+
+COMMON = set("""
+a about above across after again against all almost alone along already also although always am among an and another any
+anyone anything anyway are around as ask asked at away back be became because become been before began begin behind being
+below best better between both but by call called came can cannot case certain change changed changes clear come comes
+could day days did different do does doing done down during each early either else end enough even ever every example
+fact far few find first five for found four from full gave get gets getting give given go goes going gone good got great
+had has have having he help her here him his how however i idea if important in instead into is it its itself just keep
+kind knew know known large last later least left less let like line lines little long look looking lot lots made main
+make makes making many may me mean means might more most much must my need needed needs never new next no not nothing
+now number of off often old on once one only open or order other others our out over own part parts people place placeholder
+point put quite rather really replace right said same say says see seem seemed set several she should show showed shown
+side simple since small so some something sometimes soon start started still such sure take taken tell than that the
+their them then there these they thing things think this those though three through time times to together too took
+try trying turn two under until up upon us use used uses using usually very want wanted was way ways we well went were
+what when where whether which while who whole why will with within without word words work worked working works would
+write writing wrote yes yet you your yours answer answers candidate said question questions thanks thank okay ok yeah
+hello hi sorry please also basically actually really just like stuff thing things maybe probably think thought guess
+know mean pretty quite lot bit little sure fine good bad nice project projects code coding program programs file files
+built build building wrote written make made create created simple feature features part done first second third
+""".split())

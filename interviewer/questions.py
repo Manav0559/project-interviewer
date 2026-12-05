@@ -1,0 +1,225 @@
+"""The question bank, built in start() from the code, the history and the flags.
+
+Each question carries the facts a knowledgeable answer is expected to touch
+(taken from the code or the commit diff), the area and the target level of
+the skill scale. Questions about why a specific commit was made, or how a
+bug was found, are preferred: someone who only read the final code, or asked
+an AI about it, cannot answer them well.
+"""
+
+import os
+import re
+from collections import Counter
+
+from .analysis import STOP, fmt_date
+from .util import git, one_line
+
+KEYWORDS = set("""def class return import from if else elif for while try except finally with as pass break continue
+lambda yield none true false self this new var let const function public private protected static void int long
+float double char bool boolean string str list dict set map vector auto struct enum case switch default
+include define ifndef endif pragma namespace using template typename throw throws catch extends implements
+package interface null undefined async await export require module exports println printf print len range
+assert equal equals ok test tests expect should describe todo fixme""".split())
+IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]{3,}")
+FIX = re.compile(r"\b(fix|bug|crash|hang|wrong|broke|broken|leak|race|overflow|off by|lost|error)\w*", re.I)
+WHY = re.compile(r"\b(instead of|rather than|switch(ed)? to|replace[ds]?|move[ds]? to|so that|so the|refactor|keep .* as|use .* for)\b", re.I)
+
+
+class Question(object):
+    def __init__(self, qid, area, text, reason, project, repo, evidence, expected, level, kind, priority, followup=None):
+        self.id = qid
+        self.area = area
+        self.text = one_line(text, 280)
+        self.reason = one_line(reason, 240)
+        self.project = project
+        self.repo = repo
+        self.evidence = evidence
+        self.expected = expected          # list of lowercase terms
+        self.level = level                # target level 1-4
+        self.kind = kind
+        self.priority = priority          # lower = earlier
+        self.followup = followup          # deeper question text on the same topic
+
+    def to_suggestion(self):
+        out = {"question": self.text, "reason": self.reason, "area": self.area, "project": self.project}
+        if self.evidence:
+            out["evidence"] = self.evidence
+        return out
+
+
+def diff_terms(repo_path, sha, limit=8):
+    """Distinctive identifiers added by a commit (from + lines of its diff)."""
+    out = git(repo_path, "show", "--format=", "--unified=0", "--no-color", sha, check=False)
+    count = Counter()
+    for line in out.split("\n"):
+        if line.startswith("+") and not line.startswith("+++"):
+            for tok in IDENT.findall(line):
+                low = tok.lower()
+                if low not in KEYWORDS and low not in STOP:
+                    count[low] += 1
+    return [t for t, _n in sorted(count.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]]
+
+
+def subject_terms(subject):
+    return [w for w in re.findall(r"[a-z][a-z0-9_]+", subject.lower()) if w not in STOP and len(w) > 2]
+
+
+def readme_terms(facts, limit=10):
+    path = facts.readme()
+    if not path:
+        return []
+    text = " ".join((facts.repo.file_lines(path) or [])[:30])
+    count = Counter(w for w in re.findall(r"[a-z][a-z0-9_]{3,}", text.lower()) if w not in STOP and w not in KEYWORDS)
+    return [t for t, _n in sorted(count.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]]
+
+
+def key_function(facts):
+    """(path, line, name, body_terms) of a substantial function in the main source files."""
+    best = None
+    defn = re.compile(r"^\s*(?:def|function|func|fn|(?:public|private|protected|static|\w+(?:<[^>]*>)?[\s*&]+)+)\s*([A-Za-z_]\w{3,})\s*\(")
+    for path in facts.source_files():
+        lines = facts.repo.file_lines(path) or []
+        for i, line in enumerate(lines, 1):
+            m = defn.match(line)
+            if not m or m.group(1).lower() in KEYWORDS or m.group(1).startswith("test"):
+                continue
+            body = lines[i:i + 40]
+            indent = len(line) - len(line.lstrip())
+            size = 0
+            for b in body:
+                if b.strip() and (len(b) - len(b.lstrip())) <= indent and not b.strip().startswith(("}", ")", "#", "//")) and size > 0:
+                    break
+                size += 1
+            terms = Counter(t.lower() for b in body[:size] for t in IDENT.findall(b) if t.lower() not in KEYWORDS)
+            score = (min(size, 40), -i, path)
+            if size >= 6 and (best is None or score > best[0]):
+                best = (score, path, i, m.group(1), [t for t, _ in terms.most_common(6)], size)
+    if best is None:
+        return None
+    return best[1], best[2], best[3], best[4], best[5]
+
+
+def build_bank(analyses, ranked, requirements, src, req_evidence):
+    """All candidate questions for the interview, sorted by priority."""
+    bank = []
+    n = [0]
+
+    def add(*args, **kw):
+        n[0] += 1
+        bank.append(Question("q%02d" % n[0], *args, **kw))
+
+    top = ranked[0] if ranked else None
+    for rank_i, pa in enumerate(ranked):
+        p, f = pa.project, pa.facts
+        name = p.name
+        base = rank_i * 10
+        if f is None:
+            add("ownership", "Your resume lists %s but no repository is linked for it. What did you build in it, and how could someone check that?" % name,
+                "No repository: ownership can only come from the conversation.", name, None,
+                [src.resume(p.bullets[0])] if p.bullets and src.ok(src.resume(p.bullets[0])) else [],
+                [w for b in p.bullets for w in re.findall(r"[a-z]{5,}", b.lower())][:8], 2, "norepo", 40 + base)
+            continue
+        repo = f.name
+        readme = f.readme()
+        rev = [src.code(repo, readme, 1, min(8, len(f.repo.file_lines(readme) or [1])))] if readme else []
+        # L1 opener for the most relevant project only
+        if pa is top:
+            add("understanding", "In a few sentences, what does %s do, and what does a user give it and get back?" % name,
+                "Opening question on the most relevant project: level 1 of the skill scale is what the project does.",
+                name, repo, rev + [src.commit(repo, f.commits[-1].sha)], readme_terms(f), 1, "overview", 0)
+        # flags: authorship questions
+        for kind, text, ev in pa.flags:
+            if kind == "no_commits":
+                add("ownership", "The history of %s shows no commit from your account. Which parts did you write, and how did your code get into the repository?" % name,
+                    "Ownership check: " + text, name, repo, ev, [], 2, "no_commits", 5 + base)
+            elif kind == "bulk":
+                c = pa.biggest
+                add("ownership", "Almost all of %s arrived in one commit (%s, '%s'). How did the project develop before that commit, and what was the first part that worked?" % (
+                    name, c.sha[:7], one_line(c.subject, 50)),
+                    "Ownership check: " + text, name, repo, ev, readme_terms(f, 6), 2, "bulk", 4 + base,
+                    followup="Which file of %s did you write first, and what did its first version do?" % name)
+            elif kind == "team":
+                mine_files = Counter(fp for c in pa.mine_commits for fp, _a, _d in c.files)
+                top_files = [fp for fp, _ in mine_files.most_common(3)]
+                exp = sorted({t for c in pa.mine_commits for t in subject_terms(c.subject)})[:12]
+                add("ownership", "Several people committed to %s. Which parts did you write yourself, and how did your part connect to the rest?" % name,
+                    "Ownership check: " + text, name, repo, ev, exp, 2, "team", 6 + base,
+                    followup="In your part of %s, what does %s do?" % (name, top_files[0] if top_files else "your main file"))
+            elif kind == "span":
+                add("ownership", "The history of %s covers only a few days but the resume gives a longer period. How was the work spread over that time?" % name,
+                    "Ownership check: " + text, name, repo, ev, [], 2, "span", 12 + base)
+        # contradicted claims
+        for c in pa.claims:
+            if c["status"] == "contradicted":
+                ev = [e for e in c["evidence"] if e["type"] in ("code", "commit", "build", "resume")]
+                add("ownership", "Your resume says: \"%s\" Where is this in the %s repository, and how does it work?" % (one_line(c["claim"], 150), repo),
+                    "Claim check: %s." % c["why"], name, repo, ev, [], 2, "claim", 2 + base)
+        # commit-level why / bug questions on the candidate's own commits
+        mine = [c for c in pa.mine_commits if c.ins > 0 and c is not getattr(pa, "biggest", None) or (c.ins > 0 and not getattr(pa, "bulk", False))]
+        mine = [c for c in mine if c.ins < 0.6 * max(1, f.total_ins())]
+        fixes = [c for c in mine if FIX.search(c.subject)]
+        whys = [c for c in mine if WHY.search(c.subject) and c not in fixes]
+        for c in fixes[:2]:
+            terms = diff_terms(f.repo.path, c.sha) + subject_terms(c.subject)
+            add("ownership", "In %s, commit %s says '%s'. How did you notice that problem, and what was the cause?" % (name, c.sha[:7], one_line(c.subject, 80)),
+                "A debugging story is hard to reconstruct from the final code alone.", name, repo, [src.commit(repo, c.sha)] + _diff_ev(src, f, c),
+                terms[:10], 3, "fix", 8 + base,
+                followup="What would have gone wrong for a user before commit %s, with a concrete example?" % c.sha[:7])
+        for c in whys[:2]:
+            terms = diff_terms(f.repo.path, c.sha) + subject_terms(c.subject)
+            add("design_reasoning", "In %s, commit %s says '%s'. Why did you make that change, and what did it cost?" % (name, c.sha[:7], one_line(c.subject, 80)),
+                "Level 3 of the skill scale is why a trade-off was made; this one is recorded in the history.", name, repo,
+                [src.commit(repo, c.sha)] + _diff_ev(src, f, c), terms[:10], 3, "why", 9 + base,
+                followup="What was the other option you considered before commit %s, and why did you not take it?" % c.sha[:7])
+        # how it works: a key function
+        kf = key_function(f)
+        if kf:
+            path, line, fname, terms, size = kf
+            add("understanding", "In %s, what does %s in %s do, step by step, and what calls it?" % (name, fname, path),
+                "Level 2 of the skill scale is how the project works; this is one of its largest functions.", name, repo,
+                [src.code(repo, path, line, line + max(0, min(size, 40) - 1))], [fname.lower()] + terms, 2, "how", 10 + base,
+                followup="What happens in %s when its input is empty or invalid?" % fname)
+        # extend / adapt
+        add("design_reasoning", _extend_question(name, f, requirements),
+            "Level 4 of the skill scale is adapting the project to a new constraint.", name, repo,
+            rev or [src.commit(repo, f.commits[-1].sha)], readme_terms(f, 6), 4, "extend", 14 + base)
+        # build failure
+        if pa.build and pa.build.get("status") == "failure":
+            b = src.build_line(repo, r"error|Error|fatal|failed") or src.build(repo)
+            add("understanding", "The recorded build of %s failed (%s). Why does it fail, and how would you fix it?" % (
+                name, one_line(b.get("quote", "build failed"), 90)),
+                "The build result is part of the evidence; an author can usually explain a broken build quickly.", name, repo, [b],
+                [w.lower() for w in IDENT.findall(b.get("quote", ""))][:6], 2, "build", 7 + base)
+    # job fit: must-have requirements with weak repository evidence first
+    for i, req in enumerate(requirements):
+        ev = req_evidence.get(i) or []
+        proj = top.project.name if top else None
+        repo = top.facts.name if top and top.facts else None
+        jd_ev = [src.jd(req.text)] if src.ok(src.jd(req.text)) else []
+        add("job_fit", "The job asks for this: \"%s\" Where have you done that in your projects, and what would you do differently now?" % one_line(req.text, 150),
+            "Job fit: one level per concrete requirement; %s." % ("the repositories show related code" if ev else "the repositories show little for it"),
+            proj, repo, jd_ev + ev[:1], [w for w in re.findall(r"[a-z]{4,}", req.label.lower()) if w not in STOP], 2,
+            "jobfit:%d" % i, (16 if req.must else 30) + (0 if not ev else 6) + i)
+    bank.sort(key=lambda q: (q.priority, q.id))
+    return bank
+
+
+def _diff_ev(src, f, c):
+    """A code evidence for the biggest file the commit touched that still exists on main."""
+    for path, a, _d in sorted(c.files, key=lambda x: (-x[1], x[0])):
+        lines = f.repo.file_lines(path)
+        if lines:
+            return [src.code(f.name, path, 1, min(len(lines), 30))]
+    return []
+
+
+def _extend_question(name, f, requirements):
+    text = " ".join(r.text.lower() for r in requirements)
+    langs = [l for l, _n in f.lang]
+    if "cache" in text or "redis" in text:
+        return "If reads in %s became 100 times more frequent than writes, where would you add a cache, and how would you keep it from serving stale data?" % name
+    if any(w in text for w in ("concurren", "thread", "scale", "load")):
+        return "If %s had to serve many users at the same time, what would break first in the current code, and what would you change?" % name
+    if any(w in text for w in ("database", "sql", "storage", "data")):
+        return "If the data in %s grew a hundred times and had to survive a crash mid-write, what would you change in how it is stored?" % name
+    return "If %s had to handle input a hundred times larger, what would break first in the current code, and how would you change it?" % name

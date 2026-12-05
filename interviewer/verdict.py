@@ -1,0 +1,173 @@
+"""The final report: verdicts, levels and the evidence behind each.
+
+Rules, in order of importance:
+- Inconclusive is the default. A verdict needs both the repository and the conversation.
+- Not Author needs two things: the history does not show the candidate building the project
+  (no commits of theirs, or one bulk commit), and the candidate could not answer about it
+  (at least two answers with nothing specific). A nervous or brief genuine author with a real
+  history is never marked Not Author: false accusations cost more than missed cheaters.
+- Author needs a history that shows the candidate's work and at least one specific answer.
+"""
+
+from .analysis import H
+from .util import one_line, plural
+
+AREAS3 = ("ownership", "understanding", "design_reasoning")
+JUDGE_HEURISTICS = [
+    ("answer judge: expected facts named for a specific answer", "2 (1 when the question expects fewer than 4 facts)",
+     "An answer counts as specific when it names at least this many facts taken from the code or the commit diff of the question; "
+     "length, grammar and fluency are not counted. Chosen so that one precise sentence is enough."),
+    ("verdict: specific answers needed for Author", 1,
+     "Author needs at least one specific answer about the project on top of a history that shows the candidate's work."),
+    ("verdict: answers with nothing specific needed for Not Author", 2,
+     "Not Author needs two answers about the project with nothing specific, on top of a history that does not show the candidate's work; one bad answer can be nerves."),
+]
+
+
+def _turns_for(cp, project):
+    return [t for t in cp.turns if t["j"] is not None and t["q"] is not None and t["q"].project == project]
+
+
+def _answer_ev(cp, t):
+    ev = []
+    if t["j"].quote:
+        ev.append(cp.src.answer(t["turn"], t["j"].quote))
+    ev += t["q"].evidence[:1] if t["q"] is not None else []
+    return ev
+
+
+def project_verdict(cp, pa):
+    name = pa.project.name
+    turns = _turns_for(cp, name)
+    good = [t for t in turns if t["j"].quality == "strong"]
+    part = [t for t in turns if t["j"].quality == "partial"]
+    bad = [t for t in turns if t["j"].quality in ("vague", "none", "dodge")]
+    dodge = [t for t in turns if t["j"].quality == "dodge"]
+    repo_ev = []
+    f = pa.facts
+    src = cp.src
+    if f is not None and f.commits:
+        mine = getattr(pa, "mine_commits", [])
+        repo_ev.append(src.commit(f.name, (mine[-1] if mine else f.commits[-1]).sha))
+        for _k, _t, ev in pa.flags[:1]:
+            repo_ev += ev[:1]
+    prior = pa.prior
+    verdict, why = "Inconclusive", ""
+    if f is None:
+        why = "no repository is linked, so ownership cannot be checked against code"
+    elif not turns:
+        why = "the project was not discussed in the interview"
+    elif prior in ("strong", "weak", "partial"):
+        if good and len(bad) <= len(good) + len(part):
+            verdict = "Author"
+            why = "the history shows the candidate's commits%s and %s about it named details of the code" % (
+                " (their part of a team project)" if prior == "partial" else "", plural(len(good), "answer"))
+        elif len(part) >= 2 and not bad:
+            verdict = "Author"
+            why = "the history shows the candidate's commits and the answers were partly specific"
+        else:
+            why = "the history shows the candidate's commits, but the answers did not show specific knowledge (this can be nerves, so no accusation is made)"
+    else:  # bulk / none
+        if len(bad) >= 2 and not good:
+            verdict = "Not Author"
+            why = ("the history does not show the candidate building it (%s) and %s about it had nothing specific" % (
+                "single bulk commit" if prior == "bulk" else "no commits by the candidate", plural(len(bad), "answer")))
+        elif dodge and not good and prior == "none":
+            verdict = "Not Author"
+            why = "no commits by the candidate and the candidate said the work was not their own"
+        elif len(good) >= 3 and not dodge:
+            verdict = "Author"
+            why = "the history is thin, but %s named specific details of the code" % plural(len(good), "answer")
+        else:
+            why = "the history does not show how the project was built and the answers were not enough to decide"
+    ev = repo_ev[:]
+    for t in (good + part + bad)[:3]:
+        ev += _answer_ev(cp, t)
+    ev = src.clean(ev)
+    if verdict != "Inconclusive" and not ev:
+        verdict = "Inconclusive"
+    return verdict, ev, why
+
+
+def build_report(cp):
+    src = cp.src
+    projects, reasons = [], []
+    verdicts = []
+    for pa in cp.ranked:
+        v, ev, why = project_verdict(cp, pa)
+        verdicts.append((pa, v, ev, why))
+        projects.append({"name": pa.project.name, "repo": pa.facts.name if pa.facts else None, "verdict": v, "evidence": ev})
+        reasons.append("%s: %s, because %s." % (pa.project.name, v, why))
+    # overall
+    vs = [v for _pa, v, _e, _w in verdicts]
+    if "Not Author" in vs:
+        overall = "Not Author"
+    elif "Author" in vs:
+        overall = "Author"
+    else:
+        overall = "Inconclusive"
+    oev = []
+    for pa, v, ev, _w in verdicts:
+        if v == overall:
+            oev += ev[:3]
+    oev = src.clean(oev)
+    if overall != "Inconclusive" and not oev:
+        overall = "Inconclusive"
+    # skills
+    skills, gaps = {}, []
+    for area in AREAS3:
+        ts = [t for t in cp.turns if t["j"] is not None and t["q"] is not None and t["q"].area == area]
+        lv = [t for t in ts if t["j"].level]
+        if lv:
+            best = max(lv, key=lambda t: (t["j"].level, -t["turn"]))
+            ev = src.clean(_answer_ev(cp, best) + [e for t in lv if t is not best for e in _answer_ev(cp, t)][:2])
+            skills[area] = {"level": best["j"].level, "evidence": ev} if ev else {"level": None, "evidence": []}
+        else:
+            skills[area] = {"level": None, "evidence": src.clean([e for t in ts for e in _answer_ev(cp, t)][:2])}
+            gaps.append("%s: %s" % (area.replace("_", " "), "asked, but no answer reached level 1" if ts else "not covered in the interview"))
+    # job fit
+    job_fit = []
+    und = skills["understanding"]["level"] or 0
+    for i, req in enumerate(cp.requirements):
+        ts = [t for t in cp.turns if t["j"] is not None and t["q"] is not None and t["q"].kind.startswith("jobfit:%d" % i)]
+        rev = cp.req_ev.get(i, [])
+        level, ev = None, []
+        if ts and ts[-1]["j"].level:
+            level = ts[-1]["j"].level
+            ev = _answer_ev(cp, ts[-1]) + rev[:1]
+        elif rev:
+            # shown in code; the level comes from answers about a project that shows it
+            proj_turns = [t for t in cp.turns if t["j"] is not None and t["j"].level and t["q"] is not None
+                          and any(e.get("repo") == t["q"].repo for e in rev)]
+            if proj_turns:
+                best = max(proj_turns, key=lambda t: (t["j"].level, -t["turn"]))
+                level = min(best["j"].level, max(1, und))
+                ev = rev[:1] + _answer_ev(cp, best)
+        jd = src.jd(req.text)
+        ev = src.clean(([jd] if src.ok(jd) else []) + ev)
+        if level is not None and not any(e["type"] != "job_definition" and e["type"] != "job_description" for e in ev):
+            level = None
+        job_fit.append({"requirement": one_line(req.text, 300), "level": level, "evidence": ev if level else src.clean([jd] if src.ok(jd) else [])})
+    # heuristics
+    heur = []
+    for pa in cp.ranked:
+        heur += [h.to_json() for h in pa.heuristics]
+    for name, thr, source in JUDGE_HEURISTICS:
+        n = sum(1 for t in cp.turns if t["j"] is not None and t["j"].quality == "strong") if "specific answer" in name else (
+            len(cp.turns))
+        heur.append({"name": name, "raw_value": n, "threshold": thr,
+                     "verdict": "%s in this interview" % plural(n, "specific answer" if "specific answer" in name else "question"),
+                     "source": source})
+    # summary
+    contra = [c for pa in cp.ranked for c in pa.claims if c["status"] == "contradicted"]
+    inj = [t["turn"] for t in cp.turns if t["j"] is not None and t["j"].injection]
+    parts = ["Verdict %s." % overall] + reasons
+    if contra:
+        parts.append("%s contradicted by the repositories (see the brief); this concerns what was claimed, not who wrote the code." % plural(len(contra), "resume claim"))
+    if gaps:
+        parts.append("No level for " + "; ".join(gaps) + ".")
+    if inj:
+        parts.append("Answers in turns %s contained text addressed to the system; it was ignored." % ", ".join(map(str, inj)))
+    parts.append("%s asked." % plural(len(cp.turns), "question"))
+    return {"verdict": overall, "evidence": oev, "summary": one_line(" ".join(parts), 3000), "projects": projects,
+            "skills": skills, "job_fit": job_fit, "heuristics": heur}

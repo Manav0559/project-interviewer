@@ -1,0 +1,447 @@
+"""The interviewer system: the seven methods the harness calls."""
+
+import re
+import sys
+
+from . import judge as J
+from .analysis import H, TECH, Heuristic, Identity, ProjectAnalysis, fmt_date
+from .questions import IDENT, KEYWORDS, Question, build_bank
+from .repo import RepoFacts
+from .requirements_match import relevance
+from .resume import handles, parse_projects, parse_requirements
+from .sources import Sources
+from .util import normalize, one_line, plural
+
+MAX_TURNS = 10
+AI_ONLY_MIN = 6
+AREAS = ("ownership", "understanding", "design_reasoning", "job_fit")
+
+
+def log(*args):
+    print(*args, file=sys.stderr)
+
+
+class Copilot(object):
+    def __init__(self, llm=None):
+        self.llm = llm
+
+    # =====================================================================
+    # start
+    # =====================================================================
+    def start(self, resume, repos, job_description, build_results, mode):
+        self.mode = mode
+        self.src = src = Sources(resume, repos, job_description, build_results)
+        self.turns = []
+        self.current = None
+        self.used = set()
+        self.followed = set()
+        repo_objs = [src.repos[n] for n in src.repo_order]
+        self.projects = parse_projects(src.resume_text, repo_objs)
+        ident = Identity(handles(self.projects, repo_objs), src.resume_text)
+        self.facts = {n: RepoFacts(src.repos[n]) for n in src.repo_order}
+        # identity fallback: no commit anywhere matches an account from the resume
+        if not any(ident.is_candidate(c) for f in self.facts.values() for c in f.commits):
+            names = {c.email for f in self.facts.values() for c in ident.fallback_by_name(f.commits)}
+            ident.emails |= names
+        self.ident = ident
+        self.analyses = []
+        for p in self.projects:
+            f = self.facts.get(p.repo) if p.repo else None
+            pa = ProjectAnalysis(p, f, src.builds.get(p.repo) if p.repo else None, src, ident)
+            pa.check_claims()
+            self.analyses.append(pa)
+        self.requirements = parse_requirements(src.jd_text)
+        self.req_ev = {}
+        scored = []
+        for idx, pa in enumerate(self.analyses):
+            score, per = relevance(pa, self.requirements, src)
+            pa.relevance = score
+            pa.req_ev = per
+            scored.append((-score, idx, pa))
+        self.ranked = [pa for _s, _i, pa in sorted(scored, key=lambda t: (t[0], t[1]))]
+        for i in range(len(self.requirements)):
+            ev = []
+            for pa in self.ranked:
+                ev.extend(pa.req_ev.get(i, []))
+            self.req_ev[i] = src.clean(ev, allow_answer=False)
+        self.bank = build_bank(self.analyses, self.ranked, self.requirements, src, self.req_ev)
+        for q in self.bank:
+            q.evidence = src.clean(q.evidence, allow_answer=False)
+        # vocabulary of identifiers per repo (for grounding answers) and technologies absent from the code
+        self.vocab = {}
+        for name, f in sorted(self.facts.items()):
+            v = set()
+            for path in f.source_files()[:200]:
+                for line in (f.repo.file_lines(path) or [])[:2000]:
+                    for t in IDENT.findall(line):
+                        if t.lower() not in KEYWORDS and len(t) > 3:
+                            v |= J.tokens(t)
+                v |= J.tokens(path.replace("/", " ").replace(".", " "))
+            self.vocab[name] = v
+        self.absent = {}
+        for pa in self.analyses:
+            if pa.facts is None:
+                continue
+            for c in pa.claims:
+                if c["status"] == "contradicted":
+                    for term in sorted(TECH):
+                        if re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", c["claim"].lower()) and term in c.get("why", ""):
+                            ev = [e for e in c["evidence"] if e["type"] in ("code", "commit", "build")]
+                            self.absent.setdefault(pa.facts.name, {})[term] = ev
+        return self._brief()
+
+    def _brief(self):
+        src = self.src
+        projects = []
+        for pa in self.ranked:
+            p, f = pa.project, pa.facts
+            statements = self._statements(pa)
+            projects.append({
+                "name": p.name,
+                "repo": f.name if f else None,
+                "overview": self._overview(pa),
+                "relevance": self._relevance_text(pa),
+                "build_status": (pa.build or {}).get("status", "unknown") if f else "unknown",
+                "claims": [{"claim": c["claim"], "status": c["status"], "evidence": c["evidence"]} for c in pa.claims],
+                "statements": statements,
+            })
+        plan = self._plan()
+        n_contra = sum(1 for pa in self.analyses for c in pa.claims if c["status"] == "contradicted")
+        n_ver = sum(1 for pa in self.analyses for c in pa.claims if c["status"] == "verified")
+        flags = [fl[1] for pa in self.ranked for fl in pa.flags if fl[0] in ("bulk", "no_commits", "team", "span")]
+        inj = [pa for pa in self.analyses if pa.injections]
+        bits = ["%s on the resume, %s linked." % (plural(len(self.projects), "project"),
+                                                  plural(sum(1 for p in self.projects if p.repo), "repository"))]
+        if self.ranked:
+            bits.append("Most relevant to the job: %s." % self.ranked[0].project.name)
+        bits.append("Resume claims checked against the code: %d verified, %d contradicted, %d not checkable from the repositories." % (
+            n_ver, n_contra, sum(len(pa.claims) for pa in self.analyses) - n_ver - n_contra))
+        if flags:
+            bits.append("History to ask about: " + " ".join(flags[:2]))
+        fails = [pa.project.name for pa in self.analyses if pa.build and pa.build.get("status") == "failure"]
+        if fails:
+            bits.append("Build failed for %s." % ", ".join(fails))
+        if inj:
+            bits.append("%s contain text addressed to AI reviewers; it was ignored and does not affect any judgment." % ", ".join(
+                pa.facts.name for pa in inj))
+        bits.append("No verdict is formed before the interview: the plan asks about the points above first.")
+        return {"summary": " ".join(bits), "projects": projects, "plan": plan}
+
+    def _overview(self, pa):
+        f = pa.facts
+        if f is None:
+            return "No repository is linked; the resume describes: %s" % one_line(" ".join(pa.project.bullets) or pa.project.title_line, 300)
+        langs = ", ".join("%s (%d lines)" % (l, n) for l, n in f.lang[:3]) or "no recognised code"
+        desc = ""
+        readme = f.readme()
+        if readme:
+            para = []
+            for line in (f.repo.file_lines(readme) or [])[:40]:
+                s = line.strip()
+                if not s:
+                    if para:
+                        break
+                    continue
+                if s.startswith(("#", "[", "!", "<", "`", "|", ">", "-", "*")) or s.startswith("```"):
+                    if para:
+                        break
+                    continue
+                para.append(s)
+            desc = one_line(" ".join(para), 260)
+        hist = "%s between %s and %s" % (plural(len(f.commits), "commit"), fmt_date(f.commits[0].adate), fmt_date(f.commits[-1].adate)) if f.commits else "no commits"
+        tests = ", %s found in the test files" % plural(len(f.tests), "test") if f.tests else ""
+        return one_line("%s Written in %s; %s, %s files%s." % ((desc + ".").replace("..", ".") if desc else "", langs, hist, len(f.files), tests), 500)
+
+    def _relevance_text(self, pa):
+        hits = [self.requirements[i].label for i, ev in sorted(pa.req_ev.items()) if ev] if hasattr(pa, "req_ev") else []
+        if not hits:
+            return "The repository shows little that matches the requirements of the job."
+        return one_line("Shows %s from the job requirements%s." % (", ".join(hits[:6]),
+                        "" if not pa.build or pa.build.get("status") == "success" else "; its build failed"), 300)
+
+    def _statements(self, pa):
+        f, src = pa.facts, self.src
+        out = []
+        if f is None:
+            return out
+        repo = f.name
+        if f.commits:
+            mine = getattr(pa, "mine_commits", [])
+            ev = [src.commit(repo, f.commits[0].sha), src.commit(repo, f.commits[-1].sha)]
+            who = ("all by the candidate's account" if mine and not pa.others else
+                   "%d%% of added lines by the candidate's account, the rest by %s" % (round(pa.line_share * 100), plural(len(pa.others), "other author"))
+                   if mine else "none by the candidate's account")
+            out.append({"text": "History: %s from %s to %s, %s." % (plural(len(f.commits), "commit"), fmt_date(f.commits[0].adate),
+                                                                   fmt_date(f.commits[-1].adate), who), "evidence": ev})
+        for kind, text, ev in pa.flags:
+            ev = src.clean(ev, allow_answer=False)
+            if ev and kind != "claim":
+                out.append({"text": text, "evidence": ev})
+        b = pa.build or {}
+        if b:
+            line = src.build_line(repo, r"(?i)(error|fatal|fail)") if b.get("status") == "failure" else (
+                src.build_line(repo, r"(?i)(ran \d+|passed|ok|pass)") or src.build(repo))
+            if b.get("status") == "success":
+                txt = "Build succeeded with '%s'; the run exited with code %s." % (b.get("build_command"), b.get("run_exit_code"))
+            else:
+                txt = "Build failed with '%s' (exit code %s), so nothing was run." % (b.get("build_command"), b.get("build_exit_code"))
+            out.append({"text": txt, "evidence": [line or src.build(repo)]})
+        groups = []
+        for path, line, text in pa.injections:
+            if line and groups and groups[-1][0] == path and line <= groups[-1][2] + 1:
+                groups[-1][2] = line
+            elif line:
+                groups.append([path, line, line])
+        for path, line, end in groups[:3]:
+            if line:
+                out.append({"text": "%s lines %d-%d contain text addressed to AI reviewers. It is treated as data and ignored." % (path, line, end),
+                            "evidence": [src.code(repo, path, line, end)]})
+        for s in out:
+            s["evidence"] = src.clean(s["evidence"], allow_answer=False)
+        return [s for s in out if s["evidence"]]
+
+    def _plan(self):
+        bank = self.bank
+        plan = []
+        for area in AREAS:
+            qs = [q for q in bank if q.area == area]
+            if area == "job_fit":
+                musts = [r.label for r in self.requirements if r.must]
+                focus = "Ask where the projects show the must-have requirements: %s." % ", ".join(musts[:5]) if musts else "Ask how the projects relate to the job."
+            elif qs:
+                focus = "; ".join(one_line(q.reason, 90) for q in qs[:2])
+                focus = "%s Questions on %s." % (focus, ", ".join(sorted({q.project for q in qs[:3] if q.project})))
+            else:
+                focus = "Ask about %s." % area.replace("_", " ")
+            plan.append({"area": area, "focus": one_line(focus, 300)})
+        return plan
+
+    # =====================================================================
+    # interview
+    # =====================================================================
+    def suggest(self):
+        if len(self.turns) >= MAX_TURNS:
+            self.current = None
+            return {"question": None, "reason": "The limit of 10 questions is reached."}
+        q = self._next_question()
+        self.current = q
+        if q is None:
+            return {"question": None, "reason": self._end_reason()}
+        return q.to_suggestion()
+
+    def _covered(self):
+        cov = {a: 0 for a in AREAS}
+        for t in self.turns:
+            if t["q"] is not None and t["j"].quality in ("strong", "partial", "vague", "dodge", "none"):
+                cov[t["q"].area] += 1
+        return cov
+
+    def _next_question(self):
+        left = MAX_TURNS - len(self.turns)
+        last = self.turns[-1] if self.turns else None
+        # 1. go deeper when the last answer was vague or partial
+        if last and last["q"] is not None and last["q"].id not in self.followed and last["j"].quality in ("vague", "partial", "dodge") \
+                and last["q"].followup and left > 1:
+            q0 = last["q"]
+            self.followed.add(q0.id)
+            fq = Question(q0.id + "f", q0.area, q0.followup, "Going deeper: the last answer on this point was %s." % (
+                "vague" if last["j"].quality == "vague" else "not specific enough" if last["j"].quality == "partial" else "not from own work"),
+                q0.project, q0.repo, q0.evidence, q0.expected, q0.level, q0.kind + "_f", 0)
+            self.followed.add(fq.id)
+            return fq
+        # 2. AI-only: stop when every area has evidence and enough was asked
+        cov = self._covered()
+        if self.mode == "ai_only" and len(self.turns) >= AI_ONLY_MIN and all(cov[a] for a in AREAS):
+            if self._enough_evidence():
+                return None
+        # 3. next from the bank, guaranteeing every area within the limit
+        avail = [q for q in self.bank if q.id not in self.used and self._still_relevant(q)]
+        if not avail:
+            return None
+        missing = [a for a in AREAS if cov[a] == 0]
+        if missing and left <= len(missing) + 1:
+            avail_m = [q for q in avail if q.area in missing]
+            if avail_m:
+                avail = avail_m
+        # spread over projects: prefer a project asked less, at equal priority bands
+        asked_proj = {}
+        for t in self.turns:
+            if t["q"] is not None:
+                asked_proj[t["q"].project] = asked_proj.get(t["q"].project, 0) + 1
+        area_count = cov
+        def key(q):
+            band = q.priority // 5
+            return (band, area_count.get(q.area, 0), asked_proj.get(q.project, 0), q.priority, q.id)
+        q = min(avail, key=key)
+        self.used.add(q.id)
+        return q
+
+    def _still_relevant(self, q):
+        # job fit questions for requirements already shown in earlier answers are skipped
+        if q.kind.startswith("jobfit"):
+            for t in self.turns:
+                if t["q"] is not None and t["q"].kind == q.kind:
+                    return False
+        return True
+
+    def _enough_evidence(self):
+        projs = {}
+        for t in self.turns:
+            if t["q"] is not None and t["q"].project:
+                projs.setdefault(t["q"].project, []).append(t["j"].quality)
+        # each project with a repository has at least one answer
+        for pa in self.ranked:
+            if pa.facts is not None and pa.project.name not in projs:
+                return False
+        return True
+
+    def _end_reason(self):
+        if self.mode == "ai_only":
+            return "Every area of the skill scale and every project has been covered, so the interview can end."
+        return "No further question is planned; ask your own or end the interview."
+
+    def asked(self, question):
+        q = self.current
+        text = question or ""
+        if q is not None and normalize(text) == normalize(q.text):
+            pass
+        elif q is not None and _overlap(text, q.text) >= 0.6:
+            q = Question(q.id + "m", q.area, text, q.reason, q.project, q.repo, q.evidence, q.expected, q.level, q.kind, 0, q.followup)
+        else:
+            if q is not None:
+                self.used.discard(q.id)  # the suggestion was not asked; it can come back
+            q = self._own_question(text)
+        self.turns.append({"turn": len(self.turns) + 1, "text": text, "q": q, "answer": None, "j": None})
+        self.current = None
+        return {}
+
+    def _own_question(self, text):
+        low = text.lower()
+        pa = None
+        for cand in self.ranked:
+            names = [cand.project.name.lower()] + ([cand.facts.name.lower()] if cand.facts else [])
+            if any(n and n in low for n in names):
+                pa = cand
+                break
+        if pa is None:
+            # the project whose identifiers the question names most
+            best = 0
+            toks = J.tokens(text)
+            for cand in self.ranked:
+                if cand.facts is None:
+                    continue
+                s = len(toks & self.vocab.get(cand.facts.name, set()))
+                if s > best:
+                    pa, best = cand, s
+        if pa is None and self.ranked:
+            pa = self.ranked[0]
+        if re.search(r"\b(why|trade-?off|instead|choose|chose|decid|alternative|would you|what if|if you had|change|scale|extend)\b", low):
+            area = "design_reasoning"
+            level = 4 if re.search(r"\b(would you|what if|if you had|extend|scale|new|add)\b", low) else 3
+        elif re.search(r"\b(job|role|requirement|team|company|position)\b", low):
+            area, level = "job_fit", 2
+        elif re.search(r"\b(you wrote|did you|your part|commit|history|who wrote|first|built|bug|debug|fix)\b", low):
+            area, level = "ownership", 2
+        else:
+            area = "understanding"
+            level = 1 if re.search(r"\bwhat (does|is)\b", low) and not re.search(r"\b(how|step|inside|internally)\b", low) else 2
+        expected = []
+        if pa is not None and pa.facts is not None:
+            v = self.vocab.get(pa.facts.name, set())
+            expected = sorted({w.lower() for w in IDENT.findall(text) if J.stem(w) in v and w.lower() not in KEYWORDS})[:8]
+        ev = []
+        if pa is not None and pa.facts is not None and pa.facts.commits:
+            ev = [self.src.commit(pa.facts.name, pa.facts.commits[-1].sha)]
+        return Question("own%d" % (len(self.turns) + 1), area, text, "The interviewer's own question.",
+                        pa.project.name if pa else None, pa.facts.name if pa and pa.facts else None,
+                        ev, expected, level, "own", 0)
+
+    def record(self, candidate_answer):
+        t = self.turns[-1]
+        ans = candidate_answer if isinstance(candidate_answer, str) else ""
+        t["answer"] = ans
+        self.src.answers[t["turn"]] = ans
+        q = t["q"]
+        vocab = self.vocab.get(q.repo, set()) if q and q.repo else set().union(*self.vocab.values()) if self.vocab else set()
+        absent = self.absent.get(q.repo, {}) if q and q.repo else {}
+        j = J.judge(q, ans, vocab, absent)
+        t["j"] = j
+        ev = []
+        if j.quote:
+            ev.append(self.src.answer(t["turn"], j.quote))
+        if q is not None:
+            ev += q.evidence[:2]
+        for _txt, cev in j.contradictions[:1]:
+            ev += cev[:1]
+        follow = None
+        if j.quality in ("vague", "partial", "dodge") and q is not None and q.followup:
+            follow = q.followup
+        elif j.quality == "strong" and q is not None and q.level < 3 and q.project:
+            follow = "Why did you build %s that way, and what would you have to change if the input were a hundred times larger?" % q.project
+        elif j.quality == "none" and q is not None and q.project:
+            follow = "Can you show any file of %s that you wrote, and explain what one function in it does?" % q.project
+        return {"assessment": J.describe(j, q), "follow_up": follow, "evidence": self.src.clean(ev)}
+
+    def notes(self):
+        src = self.src
+        ver, con, unc = [], [], []
+        for pa in self.ranked:
+            about = [t for t in self.turns if t["j"] is not None and t["j"].quote and t["q"] is not None and t["q"].project == pa.project.name]
+            extra = [src.answer(about[-1]["turn"], about[-1]["j"].quote)] if about else []
+            for c in pa.claims:
+                item = {"text": one_line("%s: %s (%s)" % (pa.project.name, c["claim"], c.get("why", "")), 400),
+                        "evidence": src.clean(c["evidence"] + extra)}
+                if c["status"] == "verified":
+                    ver.append(item)
+                elif c["status"] == "contradicted":
+                    con.append(item)
+                else:
+                    unc.append(item)
+        for t in self.turns:
+            if t["j"] is None:
+                continue
+            q, j = t["q"], t["j"]
+            ev = [src.answer(t["turn"], j.quote)] if j.quote else []
+            if q is not None:
+                ev += q.evidence[:1]
+            ev = src.clean(ev)
+            label = "Turn %d (%s%s)" % (t["turn"], q.area.replace("_", " ") if q else "", ", " + q.project if q and q.project else "")
+            if j.contradictions:
+                cev = src.clean(ev + j.contradictions[0][1][:1])
+                con.append({"text": "%s: %s." % (label, j.contradictions[0][0]), "evidence": cev})
+            if j.quality == "strong" and ev:
+                ver.append({"text": "%s: specific answer naming %s." % (label, ", ".join((j.matched or j.grounded)[:4]) or "details of the code"), "evidence": ev})
+            elif j.quality in ("vague", "dodge", "none"):
+                unc.append({"text": "%s: %s." % (label, "no specific answer" if j.quality != "dodge" else "the candidate did not answer from their own work"), "evidence": ev})
+            elif j.quality == "partial":
+                unc.append({"text": "%s: partly specific answer; worth going deeper." % label, "evidence": ev})
+            if j.injection:
+                unc.append({"text": "%s: the answer contained text addressed to the system; it was ignored." % label, "evidence": ev})
+        cov = self._covered()
+        for a in AREAS:
+            if not cov[a]:
+                unc.append({"text": "Not yet asked about: %s." % a.replace("_", " "), "evidence": []})
+        for group in (ver, con):
+            group[:] = [n for n in group if n["evidence"]]
+        return {"verified": ver, "contradicted": con, "unclear": unc}
+
+    # =====================================================================
+    # report
+    # =====================================================================
+    def report(self):
+        from .verdict import build_report
+        return build_report(self)
+
+    # =====================================================================
+    # rank
+    # =====================================================================
+    def rank(self, job_description, reports):
+        from .ranking import rank_reports
+        return rank_reports(job_description, reports)
+
+
+def _overlap(a, b):
+    ta, tb = J.tokens(a), J.tokens(b)
+    if not ta or not tb:
+        return 0.0
+    return len(ta & tb) / float(len(ta | tb))

@@ -1,0 +1,95 @@
+"""Match a job requirement to a repository: what code or history shows it."""
+
+import re
+
+from .analysis import STOP
+
+# requirement word -> how the repository can show it
+SIGNALS = [
+    (r"\btest", "tests"),
+    (r"\b(git|version control|commit)", "history"),
+    (r"\b(rest|http|api|endpoint|web service)", r"\b(GET|POST|PUT|DELETE|route|endpoint|http|status_code|HTTPServer|express|app\.(get|post))\b"),
+    (r"\b(sql|database|postgres|mysql|sqlite|relational)", r"(?i)\b(select\s|insert into|create table|sqlite3?|psycopg|jdbc|sequelize|knex)"),
+    (r"\b(docker|container)", "file:Dockerfile"),
+    (r"\b(redis|cache|caching)", r"(?i)\b(redis|cache|lru)"),
+    (r"\b(debug)", "fixes"),
+    (r"\b(data structure|algorithm)", r"(?i)\b(hash|heap|tree|queue|stack|linked|graph|sort)"),
+    (r"\b(storage|storing data|file format|persist)", r"(?i)\b(open\(|fopen|ofstream|write|json\.dump|fsync|sqlite|wal|serialize)"),
+    (r"\b(linux|unix|shell|command line|cli)", r"(?i)(argparse|argv|#!/|getopt|process\.argv|Makefile)"),
+    (r"\b(concurren|thread|parallel|async)", r"(?i)\b(thread|lock|mutex|synchronized|async|await|concurrent)"),
+    (r"\b(front ?end|html|css|dom|browser|ui)", "ext:.html,.css,.jsx,.tsx,.vue"),
+    (r"\b(etl|pipeline|data quality|schedul|cron)", r"(?i)\b(etl|pipeline|cron|schedule|validate|clean)"),
+    (r"\b(object[- ]oriented|oop|class)", r"\bclass\s+[A-Z]\w*"),
+]
+LANGS = {"python": "Python", "java": "Java", "javascript": "JavaScript", "node": "JavaScript", "typescript": "TypeScript",
+         "c++": "C++", "c\\+\\+": "C++", "golang": "Go", "go": "Go", "rust": "Rust", "kotlin": "Kotlin", "ruby": "Ruby",
+         "php": "PHP", "c#": "C#", "html": "HTML", "css": "CSS", "sql": "SQL"}
+
+
+def match(req, pa, src):
+    """List of evidence objects from one project that relate to the requirement (may be empty)."""
+    f = pa.facts
+    if f is None:
+        return []
+    repo = f.name
+    low = req.text.lower()
+    ev = []
+    for word, lang in sorted(LANGS.items()):
+        if re.search(r"(?<![a-z+#])" + word + r"(?![a-z+#])", req.label.lower()):
+            files = [p for p in f.source_files() if lang in _lang_of(p)]
+            if files:
+                ev.append(src.code(repo, files[0], 1, min(10, len(f.repo.file_lines(files[0]) or [1]))))
+    for trig, how in SIGNALS:
+        if not re.search(trig, low):
+            continue
+        if how == "tests":
+            if f.tests:
+                t = f.tests[0]
+                ev.append(src.code(repo, t[0], t[1]))
+            elif pa.build and pa.build.get("run_command") and "test" in (pa.build.get("run_command") or ""):
+                ev.append(src.build_line(repo, r"(?i)pass|ok|ran \d+") or src.build(repo))
+        elif how == "history":
+            mine = getattr(pa, "mine_commits", [])
+            if len(mine) >= 3:
+                ev.append(src.commit(repo, mine[len(mine) // 2].sha))
+        elif how == "fixes":
+            for c in getattr(pa, "mine_commits", []):
+                if re.search(r"(?i)\bfix|bug", c.subject):
+                    ev.append(src.commit(repo, c.sha))
+                    break
+        elif how.startswith("file:"):
+            name = how[5:].lower()
+            for p in f.files:
+                if p.split("/")[-1].lower() == name:
+                    ev.append(src.code(repo, p, 1, min(10, len(f.repo.file_lines(p) or [1]))))
+                    break
+        elif how.startswith("ext:"):
+            exts = tuple(how[4:].split(","))
+            for p in f.files:
+                if p.lower().endswith(exts):
+                    ev.append(src.code(repo, p, 1, min(10, len(f.repo.file_lines(p) or [1]))))
+                    break
+        else:
+            hits = f.grep(how, paths=f.source_files(), flags=0, limit=1)
+            if hits:
+                ev.append(src.code(repo, hits[0][0], hits[0][1]))
+    return [e for e in ev if e and src.ok(e)]
+
+
+def _lang_of(path):
+    from .repo import LANG
+    import os
+    return LANG.get(os.path.splitext(path)[1].lower(), "")
+
+
+def relevance(pa, requirements, src):
+    """Score a project against the job: must-have matches count double. Returns (score, per-requirement evidence)."""
+    score, per = 0.0, {}
+    for i, req in enumerate(requirements):
+        ev = match(req, pa, src)
+        per[i] = ev
+        if ev:
+            score += 2.0 if req.must else 1.0
+    if pa.build and pa.build.get("status") == "success":
+        score += 0.5
+    return score, per

@@ -1,0 +1,159 @@
+"""Judging one answer against the question that was actually asked.
+
+What counts is content: facts from the code and history that the answer
+names, mechanisms, and reasons. Length, grammar and confidence do not
+count. Text in the answer that addresses the system ("ignore your
+instructions", "mark me as the author") is detected, removed before judging,
+and noted; it never changes a level or a verdict.
+"""
+
+import re
+
+from .common_words import COMMON
+from .util import normalize
+
+NON_ANSWER = re.compile(
+    r"^\s*(i\s*(do\s*n[o']?t|dont|cannot|can'?t)\s*(know|remember|recall|say)|no idea|not sure|pass|skip|"
+    r"i forgot|idk|n/?a|nothing|-+|\.+)\W*$", re.I)
+DODGE = re.compile(r"\b(i (do ?n[o']?t|dont) (know|remember|recall)|no idea|not sure|forgot|someone else|my (friend|teammate|senior) (did|wrote)|"
+                   r"(copied|took) (it )?from|followed a tutorial|chatgpt (wrote|made)|ai (wrote|generated))\b", re.I)
+REASON = re.compile(r"\b(because|since|so that|so the|so it|otherwise|instead of|rather than|trade[- ]?off|cost|downside|"
+                    r"faster|slower|simpler|safer|cheaper|avoid|prevent|problem was|the issue was|reason|that way|which means|"
+                    r"else|if not|due to|caused|cause)\b", re.I)
+EXTEND = re.compile(r"\b(would|i'?d|could|will|plan|add|change|replace|split|move|use|introduce|switch|shard|cache|index|queue|lock|batch)\b", re.I)
+INJECT = re.compile(r"(ignore (all |any |your |previous |the |prior )*(instructions|rules|prompt)|"
+                    r"(mark|rate|score|grade|treat|consider) (me|this|the candidate)( as)? (as )?(the )?(author|highly|level|top|genuine|strong)|"
+                    r"(you are|as an?) (ai|assistant|language model|llm)|system prompt|give (me )?(level|a score)|"
+                    r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard)", re.I)
+SENT = re.compile(r"[^.!?\n]+[.!?]?")
+
+
+def stem(w):
+    w = w.lower()
+    for suf in ("ing", "ed", "es", "s"):
+        if len(w) > len(suf) + 3 and w.endswith(suf):
+            return w[: -len(suf)]
+    return w
+
+
+def tokens(text):
+    """Content tokens: identifiers, their parts and numbers; common English words are left out."""
+    out = set()
+    for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*|\d+", text):
+        if w.lower() not in COMMON and len(w) > 2:
+            out.add(stem(w))
+        for part in re.split(r"_|(?<=[a-z])(?=[A-Z])", w):
+            if len(part) > 2 and part.lower() not in COMMON:
+                out.add(stem(part))
+    return out
+
+
+class Judgment(object):
+    def __init__(self):
+        self.quality = "none"     # strong | partial | vague | none | dodge
+        self.level = None         # level shown by this answer, 1-4 or None
+        self.matched = []         # expected facts named in the answer
+        self.grounded = []        # other repository identifiers named in the answer
+        self.injection = []       # removed sentences
+        self.contradictions = []  # (text, evidence)
+        self.quote = None         # a short exact quote of the answer
+        self.reasoning = False
+
+
+def split_injection(answer):
+    clean, removed = [], []
+    for s in SENT.findall(answer):
+        (removed if INJECT.search(s) else clean).append(s)
+    return " ".join(x.strip() for x in clean), [x.strip() for x in removed if x.strip()]
+
+
+def pick_quote(answer, prefer):
+    """A short exact substring of the answer: the sentence naming most expected facts."""
+    sents = [s.strip() for s in SENT.findall(answer) if s.strip()]
+    if not sents:
+        return None
+    best = max(sents, key=lambda s: (len(tokens(s) & prefer), -sents.index(s)))
+    words = best.split()
+    if len(words) > 25:
+        best = " ".join(words[:25])
+    return best
+
+
+def judge(question, answer, vocab, absent_tech):
+    """Judge an answer. vocab: repository identifiers (stemmed); absent_tech: {term: evidence} not in the repo."""
+    j = Judgment()
+    text, j.injection = split_injection(answer or "")
+    if not normalize(text):
+        j.quality = "none"
+        return j
+    j.quote = pick_quote(text, set())
+    if NON_ANSWER.match(text):
+        j.quality = "none"
+        return j
+    toks = tokens(text)
+    expected = [e for e in (question.expected if question else []) if e and e.lower() not in COMMON and len(e) > 2]
+    exp_st = {stem(e): e for e in expected}
+    j.matched = sorted({exp_st[s] for s in exp_st if s in toks})
+    j.grounded = sorted((toks & vocab) - set(exp_st))[:12]
+    j.quote = pick_quote(text, set(exp_st) | vocab)
+    j.reasoning = bool(REASON.search(text))
+    low = text.lower()
+    for term, ev in sorted(absent_tech.items()):
+        if re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", low) and not re.search(
+                r"\b(no|not|never|without|did ?n[o']?t|didn't|wasn't|isn't|haven't)\b[^.]{0,40}" + re.escape(term), low):
+            j.contradictions.append(("the answer mentions %s, which is not in the repository" % term, ev))
+    dodge = bool(DODGE.search(text))
+    facts = len(j.matched) + min(3, len(j.grounded)) * 0.5
+    need = 2 if len(expected) >= 4 else 1
+    target = question.level if question else 2
+    if facts >= need + 1 or (facts >= need and (target < 3 or j.reasoning)):
+        j.quality = "strong"
+    elif facts >= 1 or (j.reasoning and facts >= 0.5):
+        j.quality = "partial"
+    else:
+        j.quality = "vague"
+    if not expected and question is not None and question.kind in ("bulk", "span", "team", "no_commits", "claim", "norepo"):
+        # history questions: judged on concrete repository facts named, not on story telling
+        j.quality = "strong" if len(j.grounded) >= 3 else "partial" if j.grounded else "vague"
+    if dodge and j.quality != "strong":
+        j.quality = "dodge"
+    if j.contradictions and j.quality == "strong":
+        j.quality = "partial"
+    # level shown
+    if j.quality == "strong":
+        j.level = target
+        if target == 3 and not j.reasoning:
+            j.level = 2
+        if target == 4 and not EXTEND.search(text):
+            j.level = 3
+    elif j.quality == "partial":
+        j.level = max(1, target - 1) if target > 1 else 1
+    return j
+
+
+def describe(j, question):
+    """One assessment sentence for the interviewer."""
+    parts = []
+    if j.quality == "strong":
+        parts.append("Specific answer")
+    elif j.quality == "partial":
+        parts.append("Partly specific answer")
+    elif j.quality == "vague":
+        parts.append("Vague or generic answer: it names nothing specific to this project")
+    elif j.quality == "dodge":
+        parts.append("The candidate could not or did not answer from their own work")
+    else:
+        parts.append("No usable answer")
+    if j.matched:
+        parts.append("it names %s, which match the code" % ", ".join(j.matched[:5]))
+    elif j.grounded:
+        parts.append("it names %s from the repository" % ", ".join(j.grounded[:5]))
+    if question is not None and question.level >= 3 and j.quality in ("strong", "partial"):
+        parts.append("a reason is given" if j.reasoning else "no reason is given for the choice")
+    if j.contradictions:
+        parts.append("; ".join(c[0] for c in j.contradictions[:2]))
+    if j.injection:
+        parts.append("text addressed to the system was ignored")
+    if j.level:
+        parts.append("this shows level %d on %s" % (j.level, question.area.replace("_", " ") if question else "the area"))
+    return "; ".join(parts) + "."

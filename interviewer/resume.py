@@ -1,0 +1,209 @@
+"""Parse the resume (projects, links, dates, bullets) and the job description (requirements).
+
+Only layout is used, never names or wording that identify a person: the
+parser looks for a projects section, title lines, links and bullets.
+"""
+
+import re
+
+_URL = re.compile(r"(?:https?://)?[A-Za-z0-9.-]+\.[A-Za-z]{2,}/[^\s|)\]>,]+")
+_BULLET = re.compile(r"^\s*(?:[-*•●–]|\d+[.)])\s+(\S.*)$")
+_TITLE_END = re.compile(r"\s+(?:[-|–—:]+)(?:\s+|$)")
+_MONTHS = {m: i + 1 for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
+_DATE = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{4})\b", re.I)
+_YEAR_ONLY = re.compile(r"\b(20\d\d)\b")
+
+
+def _is_header(line):
+    s = line.strip().strip("#").strip()
+    if not s or len(s) > 40:
+        return False
+    if line.lstrip().startswith("#"):
+        return True
+    letters = [c for c in s if c.isalpha()]
+    return bool(letters) and all(c.isupper() for c in letters)
+
+
+def _month_index(text):
+    """(start, end) as year*12+month-1, from the dates written on a line, or (None, None)."""
+    found = [(int(y), _MONTHS[m[:3].lower()]) for m, y in _DATE.findall(text)]
+    if found:
+        idx = [y * 12 + m - 1 for y, m in found]
+        return min(idx), max(idx)
+    years = [int(y) for y in _YEAR_ONLY.findall(text)]
+    if years:
+        return min(years) * 12, max(years) * 12 + 11
+    return None, None
+
+
+def url_key(url):
+    """Comparable form of a link: host/path without scheme, www, .git or trailing slash."""
+    u = re.sub(r"^https?://", "", url.strip().lower())
+    u = re.sub(r"^www\.", "", u)
+    u = re.sub(r"(\.git)?/*$", "", u)
+    return u
+
+
+class Project(object):
+    def __init__(self, title_line):
+        self.title_line = title_line.strip()
+        self.name = _TITLE_END.split(self.title_line, 1)[0].strip() or self.title_line
+        self.urls = []
+        self.bullets = []
+        self.lines = [self.title_line]
+        self.start, self.end = _month_index(self.title_line)
+        self.repo = None
+
+    def add_line(self, line):
+        self.lines.append(line.strip())
+        for u in _URL.findall(line):
+            self.urls.append(u.rstrip(".,;"))
+        m = _BULLET.match(line)
+        if m:
+            self.bullets.append(m.group(1).strip())
+        elif self.bullets and line.startswith((" ", "\t")) and line.strip():
+            # wrapped bullet continuation
+            self.bullets[-1] = self.bullets[-1] + " " + line.strip()
+        if self.start is None:
+            self.start, self.end = _month_index(line) if not _URL.search(line) else (None, None)
+
+    @property
+    def text(self):
+        return "\n".join(self.lines)
+
+
+def parse_projects(resume_text, repos):
+    """Projects of the resume, each matched to at most one repository."""
+    lines = resume_text.split("\n")
+    start = None
+    for i, line in enumerate(lines):
+        if _is_header(line) and "project" in line.lower():
+            start = i + 1
+            break
+    projects = []
+    if start is not None:
+        cur = None
+        for line in lines[start:]:
+            if _is_header(line):
+                break
+            if not line.strip():
+                continue
+            bullet = _BULLET.match(line)
+            only_url = _URL.fullmatch(line.strip()) is not None
+            if not bullet and not only_url and not line.startswith((" ", "\t")):
+                cur = Project(line)
+                for u in _URL.findall(line):
+                    cur.urls.append(u.rstrip(".,;"))
+                projects.append(cur)
+            elif cur is not None:
+                cur.add_line(line)
+    _match_repos(projects, repos, lines)
+    # Repos linked anywhere in the resume but not inside a parsed project become projects.
+    used = {p.repo for p in projects if p.repo}
+    for repo in repos:
+        if repo.name in used:
+            continue
+        key = url_key(repo.url)
+        for i, line in enumerate(lines):
+            if key and key in url_key(line).replace(" ", "") or (key and key in line.lower()):
+                title = lines[i - 1] if i > 0 and lines[i - 1].strip() and not _URL.search(lines[i - 1]) else repo.name
+                p = Project(title if not _BULLET.match(title) else repo.name)
+                p.urls.append(repo.url)
+                p.repo = repo.name
+                projects.append(p)
+                used.add(repo.name)
+                break
+    # Unique names.
+    seen = {}
+    for p in projects:
+        base = p.name
+        if base in seen:
+            seen[base] += 1
+            p.name = "%s (%d)" % (base, seen[base])
+        else:
+            seen[base] = 1
+    return projects
+
+
+def _match_repos(projects, repos, lines):
+    by_key = {url_key(r.url): r.name for r in repos if r.url}
+    used = set()
+    for p in projects:
+        for u in p.urls:
+            name = by_key.get(url_key(u))
+            if name and name not in used:
+                p.repo = name
+                used.add(name)
+                break
+    # Fallback: repository name equals a slug of the project name, or the last URL segment.
+    for p in projects:
+        if p.repo:
+            continue
+        slug = re.sub(r"[^a-z0-9]+", "-", p.name.lower()).strip("-")
+        for r in repos:
+            if r.name in used:
+                continue
+            tail = url_key(r.url).rsplit("/", 1)[-1] if r.url else ""
+            if r.name.lower() in (slug, slug.replace("-", "")) or (tail and any(url_key(u).endswith("/" + tail) for u in p.urls)):
+                p.repo = r.name
+                used.add(r.name)
+                break
+
+
+def handles(projects, repos):
+    """Account names of the candidate taken from the links in the resume."""
+    out = []
+    for p in projects:
+        for u in p.urls:
+            parts = url_key(u).split("/")
+            if len(parts) >= 3 and parts[1] not in out:
+                out.append(parts[1])
+    return out
+
+
+def profile_handles(resume_text):
+    out = []
+    for u in _URL.findall(resume_text):
+        parts = url_key(u).split("/")
+        if len(parts) == 2 and "@" not in parts[0] and parts[1] not in out:
+            out.append(parts[1])
+    return out
+
+
+class Requirement(object):
+    def __init__(self, text, must):
+        self.text = text
+        self.must = must
+        head = text.split(":", 1)[0] if ":" in text[:60] else text
+        self.label = head.strip()
+
+    def __repr__(self):
+        return "Requirement(%r, must=%r)" % (self.label, self.must)
+
+
+def parse_requirements(jd_text):
+    """Concrete requirements: bullets under requirement-like headings, else every bullet."""
+    reqs = []
+    section = None
+    must = True
+    for line in jd_text.split("\n"):
+        s = line.strip()
+        low = s.lower().strip("#*: ")
+        if s.startswith("#") or (s.endswith(":") and not _BULLET.match(s)) or (s.startswith("**") and s.endswith("**")):
+            if any(k in low for k in ("requirement", "must", "nice", "good to have", "qualification",
+                                      "skills", "you have", "what we look", "bonus", "preferred")):
+                section = "req"
+                must = not any(k in low for k in ("nice", "good to have", "bonus", "preferred", "plus"))
+            elif s.startswith("#"):
+                section = None
+            continue
+        m = _BULLET.match(line)
+        if m and section == "req":
+            reqs.append(Requirement(m.group(1).strip(), must))
+    if not reqs:
+        for line in jd_text.split("\n"):
+            m = _BULLET.match(line)
+            if m and len(m.group(1)) > 15:
+                reqs.append(Requirement(m.group(1).strip(), True))
+    return reqs[:20]

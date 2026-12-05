@@ -1,0 +1,196 @@
+"""Facts about one repository, read from git: commits, authors, files, tests, dependencies."""
+
+import json
+import os
+import re
+
+from .util import git
+
+LANG = {
+    ".py": "Python", ".js": "JavaScript", ".mjs": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript",
+    ".jsx": "JavaScript", ".java": "Java", ".kt": "Kotlin", ".c": "C", ".h": "C/C++", ".cpp": "C++",
+    ".cc": "C++", ".hpp": "C++", ".go": "Go", ".rs": "Rust", ".rb": "Ruby", ".php": "PHP", ".cs": "C#",
+    ".swift": "Swift", ".scala": "Scala", ".sql": "SQL", ".html": "HTML", ".css": "CSS", ".sh": "Shell",
+    ".dart": "Dart", ".r": "R", ".m": "Objective-C", ".lua": "Lua",
+}
+CODE_EXT = set(LANG) - {".html", ".css", ".sql", ".sh"}
+DOC_NAMES = ("readme", "license", "changelog", "contributing")
+TEST_PATTERNS = (
+    re.compile(r"^\s*def (test\w*)\s*\("),                       # python unittest/pytest
+    re.compile(r"^\s*(?:it|test)\s*\(\s*['\"`]"),                # js
+    re.compile(r"^\s*@Test\b"),                                  # junit
+    re.compile(r"^\s*(?:TEST|TEST_F|TEST_CASE)\s*\("),           # gtest/catch
+    re.compile(r"^\s*func (Test\w+)\s*\("),                      # go
+    re.compile(r"^\s*#\[test\]"),                                # rust
+)
+
+
+class Commit(object):
+    __slots__ = ("sha", "name", "email", "adate", "cdate", "subject", "ins", "dels", "files", "parents")
+
+    def short(self):
+        return self.sha[:12]
+
+
+class RepoFacts(object):
+    def __init__(self, repo):
+        self.repo = repo
+        self.name = repo.name
+        self.commits = self._commits()          # oldest first
+        self.files = self._files()              # sorted list of paths on main
+        self.lang = self._languages()
+        self.tests = self._tests()              # list of (path, line, name)
+        self.deps = self._deps()
+
+    # ----- git ----------------------------------------------------------
+    def _commits(self):
+        sep = "\x1e"
+        out = git(self.repo.path, "log", "main", "--reverse", "--no-renames", "--numstat",
+                  "--format=" + sep + "%H%x1f%an%x1f%ae%x1f%at%x1f%ct%x1f%P%x1f%s")
+        commits = []
+        for block in out.split(sep):
+            if not block.strip():
+                continue
+            head, _nl, rest = block.partition("\n")
+            parts = head.split("\x1f")
+            if len(parts) < 7:
+                continue
+            c = Commit()
+            c.sha, c.name, c.email = parts[0], parts[1], parts[2].lower()
+            c.adate, c.cdate = int(parts[3]), int(parts[4])
+            c.parents = len(parts[5].split())
+            c.subject = parts[6]
+            c.ins = c.dels = 0
+            c.files = []
+            for line in rest.split("\n"):
+                cols = line.split("\t")
+                if len(cols) == 3:
+                    a = int(cols[0]) if cols[0].isdigit() else 0
+                    d = int(cols[1]) if cols[1].isdigit() else 0
+                    c.ins += a
+                    c.dels += d
+                    c.files.append((cols[2], a, d))
+            commits.append(c)
+        return commits
+
+    def _files(self):
+        out = git(self.repo.path, "ls-tree", "-r", "-z", "--name-only", "main")
+        return sorted(p for p in out.split("\0") if p)
+
+    def _languages(self):
+        counts = {}
+        for path in self.files:
+            ext = os.path.splitext(path)[1].lower()
+            if ext in LANG:
+                lines = self.repo.file_lines(path) or []
+                counts[LANG[ext]] = counts.get(LANG[ext], 0) + len(lines)
+        return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+
+    def _tests(self):
+        found = []
+        for path in self.files:
+            low = path.lower()
+            if "test" not in low and "spec" not in low:
+                continue
+            ext = os.path.splitext(path)[1].lower()
+            if ext not in CODE_EXT:
+                continue
+            for i, line in enumerate(self.repo.file_lines(path) or [], 1):
+                for pat in TEST_PATTERNS:
+                    if pat.search(line):
+                        found.append((path, i, line.strip()))
+                        break
+        return found
+
+    def _deps(self):
+        deps = {}
+        for path in self.files:
+            base = os.path.basename(path).lower()
+            lines = None
+            if base == "package.json":
+                lines = self.repo.file_lines(path) or []
+                try:
+                    data = json.loads("\n".join(lines))
+                    for key in ("dependencies", "devDependencies"):
+                        for dep in sorted((data.get(key) or {})):
+                            deps[dep.lower()] = path
+                except ValueError:
+                    pass
+            elif base in ("requirements.txt", "requirements-dev.txt"):
+                for line in self.repo.file_lines(path) or []:
+                    m = re.match(r"\s*([A-Za-z0-9_.-]+)", line)
+                    if m and not line.strip().startswith("#"):
+                        deps[m.group(1).lower()] = path
+            elif base == "pyproject.toml":
+                text = "\n".join(self.repo.file_lines(path) or [])
+                for block in re.findall(r"(?:^|\n)\s*(?:dependencies|requires)\s*=\s*\[(.*?)\]", text, re.S):
+                    for name in re.findall(r"[\"']\s*([A-Za-z0-9_.-]+)", block):
+                        if name.lower() not in ("setuptools", "wheel", "hatchling", "flit_core", "poetry-core"):
+                            deps[name.lower()] = path
+            elif base == "pom.xml":
+                text = "\n".join(self.repo.file_lines(path) or [])
+                for block in re.findall(r"<dependency>(.*?)</dependency>", text, re.S):
+                    m = re.search(r"<artifactId>([^<]+)</artifactId>", block)
+                    if m:
+                        deps[m.group(1).lower()] = path
+            elif base in ("build.gradle", "build.gradle.kts"):
+                for line in self.repo.file_lines(path) or []:
+                    m = re.search(r"(?:implementation|api|compile)\w*\s*\(?\s*['\"]([^:'\"]+):([^:'\"]+)", line)
+                    if m:
+                        deps[m.group(2).lower()] = path
+            elif base == "go.mod":
+                for line in self.repo.file_lines(path) or []:
+                    m = re.match(r"\s*(?:require\s+)?([a-z0-9.-]+\.[a-z]+/\S+)\s+v", line)
+                    if m:
+                        deps[m.group(1).lower()] = path
+            elif base == "cargo.toml":
+                section = ""
+                for line in self.repo.file_lines(path) or []:
+                    if line.strip().startswith("["):
+                        section = line.strip()
+                    elif "dependencies" in section:
+                        m = re.match(r"\s*([A-Za-z0-9_-]+)\s*=", line)
+                        if m:
+                            deps[m.group(1).lower()] = path
+        return deps
+
+    # ----- queries ------------------------------------------------------
+    def code_files(self):
+        return [p for p in self.files if os.path.splitext(p)[1].lower() in LANG
+                and not os.path.basename(p).lower().startswith(DOC_NAMES)]
+
+    def source_files(self):
+        """Code files that are not tests."""
+        return [p for p in self.code_files() if "test" not in p.lower()]
+
+    def readme(self):
+        for path in self.files:
+            if "/" not in path and os.path.basename(path).lower().startswith("readme"):
+                return path
+        return None
+
+    def grep(self, pattern, paths=None, flags=re.I, limit=20):
+        """(path, line_no, text) of matches on main, files in sorted order."""
+        rx = re.compile(pattern, flags)
+        out = []
+        for path in (paths if paths is not None else self.files):
+            lines = self.repo.file_lines(path)
+            if not lines:
+                continue
+            for i, line in enumerate(lines, 1):
+                if rx.search(line):
+                    out.append((path, i, line))
+                    if len(out) >= limit:
+                        return out
+        return out
+
+    def first_code_line(self, path, skip_comments=True):
+        lines = self.repo.file_lines(path) or []
+        for i, line in enumerate(lines, 1):
+            s = line.strip()
+            if s and not (skip_comments and s.startswith(("#", "//", "/*", "*", '"""', "'''"))):
+                return i
+        return 1 if lines else None
+
+    def total_ins(self):
+        return sum(c.ins for c in self.commits)

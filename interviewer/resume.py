@@ -115,14 +115,15 @@ def parse_projects(resume_text, repos):
                 used.add(repo.name)
                 break
     # Unique names.
-    seen = {}
+    taken = set()
     for p in projects:
-        base = p.name
-        if base in seen:
-            seen[base] += 1
-            p.name = "%s (%d)" % (base, seen[base])
-        else:
-            seen[base] = 1
+        base = p.name or "Project"
+        name, k = base, 1
+        while name in taken:
+            k += 1
+            name = "%s (%d)" % (base, k)
+        p.name = name
+        taken.add(name)
     return projects
 
 

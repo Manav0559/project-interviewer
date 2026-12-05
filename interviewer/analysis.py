@@ -169,7 +169,7 @@ class ProjectAnalysis(object):
             self.heuristics.append(Heuristic(
                 "%s: history length as a share of the period on the resume" % repo, ratio, "span_ratio",
                 "history matches the claimed period" if self.span_ok else
-                "history covers %s over %s but the resume claims %s" % (plural(len(days), "day"), "%.1f days" % first_days, plural(claimed, "month"))))
+                "history covers %s over %s but the resume claims %s" % (plural(len(days), "day"), "less than a day" if first_days < 1 else "%.0f days" % first_days, plural(claimed, "month"))))
             late = [c for c in commits if month_index(c.adate) > p.end and (c.adate - commits[0].adate) > 0
                     and (month_index(c.adate) - p.end) * 30 > H["late_commit_days"][0]]
             if late:
@@ -364,7 +364,7 @@ class ProjectAnalysis(object):
                 if have < need_days * H["span_ratio"][0]:
                     c0, c1 = self.facts.commits[0], self.facts.commits[-1]
                     results.append(("contradicted", [src.commit(repo, c0.sha), src.commit(repo, c1.sha)],
-                                    "the claim says %d %s but the whole history spans %.1f days" % (n, unit, have)))
+                                    "the claim says %d %s but the whole history spans %s" % (n, unit, "less than a day" if have < 1 else "%.0f days" % have)))
         # 8. feature claims: look for a matching commit or code
         if not results:
             ev, why = self._feature_match(text)

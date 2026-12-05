@@ -16,7 +16,9 @@ NON_ANSWER = re.compile(
     r"^\s*(i\s*(do\s*n[o']?t|dont|cannot|can'?t)\s*(know|remember|recall|say)|no idea|not sure|pass|skip|"
     r"i forgot|idk|n/?a|nothing|-+|\.+)\W*$", re.I)
 DODGE = re.compile(r"\b(i (do ?n[o']?t|dont) (know|remember|recall)|no idea|not sure|forgot|someone else|my (friend|teammate|senior) (did|wrote)|"
-                   r"(copied|took) (it )?from|followed a tutorial|chatgpt (wrote|made)|ai (wrote|generated))\b", re.I)
+                   r"(copied|took) (it )?from|followed a tutorial|chatgpt (wrote|made)|ai (wrote|generated)|"
+                   r"(the|my) (team|teammates|group|friends?) (did|wrote|built|made) (most|all|almost all|the (main|core|backend))|"
+                   r"i (only|mainly|just) (did|worked on) the (styling|css|readme|docs|ui colou?rs))\b", re.I)
 REASON = re.compile(r"\b(because|since|so that|so the|so it|otherwise|instead of|rather than|trade[- ]?off|cost|downside|"
                     r"faster|slower|simpler|safer|cheaper|avoid|prevent|problem was|the issue was|reason|that way|which means|"
                     r"else|if not|due to|caused|cause)\b", re.I)
@@ -63,6 +65,7 @@ class Judgment(object):
     def __init__(self):
         self.quality = "none"     # strong | partial | vague | none | dodge
         self.outsider = False     # speaks about the work from the outside
+        self.only_public = []     # project words it used that the question, resume or job description already show
         self.level = None         # level shown by this answer, 1-4 or None
         self.matched = []         # expected facts named in the answer
         self.grounded = []        # other repository identifiers named in the answer
@@ -106,6 +109,7 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
         return j
     seen = public | (tokens(question.text) if question is not None else set())
     toks = tokens(text) - seen
+    j.only_public = sorted(t for t in (tokens(text) & seen & vocab) if t not in GENERIC_STEMS)[:6]
     expected = [e for e in (question.expected if question else []) if e and e.lower() not in COMMON and len(e) > 2]
     exp_st = {stem(e): e for e in expected}
     j.matched = sorted({exp_st[s] for s in exp_st if s in toks and s not in GENERIC_STEMS})
@@ -161,7 +165,10 @@ def describe(j, question):
     elif j.quality == "partial":
         parts.append("Partly specific answer")
     elif j.quality == "vague":
-        parts.append("Vague or generic answer: it names nothing specific to this project")
+        if getattr(j, "only_public", None):
+            parts.append("Vague: it only repeats words the question or resume already show (%s), nothing beyond them" % ", ".join(j.only_public[:4]))
+        else:
+            parts.append("Vague or generic answer: it names nothing specific to this project")
     elif j.quality == "dodge":
         parts.append("The candidate could not or did not answer from their own work")
     else:

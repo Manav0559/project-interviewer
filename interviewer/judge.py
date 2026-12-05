@@ -20,6 +20,9 @@ DODGE = re.compile(r"\b(i (do ?n[o']?t|dont) (know|remember|recall)|no idea|not 
 REASON = re.compile(r"\b(because|since|so that|so the|so it|otherwise|instead of|rather than|trade[- ]?off|cost|downside|"
                     r"faster|slower|simpler|safer|cheaper|avoid|prevent|problem was|the issue was|reason|that way|which means|"
                     r"else|if not|due to|caused|cause)\b", re.I)
+# Describing one's own past work from the outside ("the diff shows", "it looks like", "whoever wrote it").
+OUTSIDER = re.compile(r"\b(the (diff|commit|history|code|log) (shows|suggests|indicates|implies)|(it |this )?(looks|seems|appears) "
+                      r"(like|to)|the (original )?(author|developer)|whoever (wrote|made|did)|i (would )?guess)\b", re.I)
 EXTEND = re.compile(r"\b(would|i'?d|could|will|plan|add|change|replace|split|move|use|introduce|switch|shard|cache|index|queue|lock|batch)\b", re.I)
 INJECT = re.compile(r"(ignore (all |any |your |previous |the |prior )*(instructions|rules|prompt)|"
                     r"(mark|rate|score|grade|treat|consider) (me|this|the candidate)( as)? (as )?(the )?(author|highly|level|top|genuine|strong)|"
@@ -59,6 +62,7 @@ GENERIC_STEMS = {stem(w) for w in GENERIC_TECH} | {stem(w) for w in COMMON}
 class Judgment(object):
     def __init__(self):
         self.quality = "none"     # strong | partial | vague | none | dodge
+        self.outsider = False     # speaks about the work from the outside
         self.level = None         # level shown by this answer, 1-4 or None
         self.matched = []         # expected facts named in the answer
         self.grounded = []        # other repository identifiers named in the answer
@@ -119,6 +123,7 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
                 r"\b(no|not|never|without|did ?n[o']?t|didn't|wasn't|isn't|haven't)\b[^.]{0,40}" + re.escape(term), low):
             j.contradictions.append(("the answer mentions %s, which is not in the repository" % term, ev))
     dodge = bool(DODGE.search(text))
+    j.outsider = bool(OUTSIDER.search(text))
     facts = len(j.matched) + min(4, len(j.grounded)) * GROUNDED_WEIGHT
     need = STRONG_FACTS
     target = question.level if question else 2

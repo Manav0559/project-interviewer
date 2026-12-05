@@ -47,7 +47,8 @@ def project_verdict(cp, pa):
     # answers with content that is generic, or that disown the work (silence alone is not counted against anyone)
     empty = [t for t in turns if t["j"].quality in ("vague", "dodge")]
     history = [t for t in turns if t["q"].kind.split("_")[0] in HISTORY_KINDS]
-    good_hist = [t for t in history if t["j"].quality == "strong"]
+    # a history answer told from the outside ("the diff shows ...") can come from reading the repository: it does not confirm authorship
+    good_hist = [t for t in history if t["j"].quality == "strong" and not getattr(t["j"], "outsider", False)]
     dodge = [t for t in turns if t["j"].quality == "dodge"]
     repo_ev = []
     f = pa.facts

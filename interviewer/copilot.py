@@ -405,11 +405,32 @@ class Copilot(object):
             v = self.vocab.get(pa.facts.name, set())
             expected = sorted({w.lower() for w in IDENT.findall(text) if J.stem(w) in v and w.lower() not in KEYWORDS})[:8]
         ev = []
+        kind = "own"
+        commit = None
         if pa is not None and pa.facts is not None and pa.facts.commits:
             ev = [self.src.commit(pa.facts.name, pa.facts.commits[-1].sha)]
+            # a question about one commit of the history: quoted subject, or a SHA prefix
+            quoted = re.findall(r"['\"\u2018\u201c]([^'\"\u2019\u201d]{5,120})['\"\u2019\u201d]", text)
+            for c in pa.facts.commits:
+                subj = c.subject.strip().lower()
+                if any(q.strip().lower() == subj for q in quoted) or re.search(r"\b%s" % re.escape(c.sha[:7]), low):
+                    commit = c
+                    break
+        if commit is not None or re.search(r"\b(your commit|the commit|in the history|how did you (notice|find)|what was the bug)\b", low):
+            kind = "why" if re.search(r"\b(why|instead|trade-?off|cost)\b", low) else "fix"
+            if area not in ("ownership", "design_reasoning"):
+                area, level = "ownership", 2
+            if commit is not None:
+                ev = [self.src.commit(pa.facts.name, commit.sha)]
+                v = self.vocab.get(pa.facts.name, set())
+                from .questions import diff_terms
+                try:
+                    expected = sorted(set(expected) | set(diff_terms(pa.facts.repo.path, commit.sha)))[:12]
+                except Exception:
+                    pass
         return Question("own%d" % (len(self.turns) + 1), area, text, "The interviewer's own question.",
                         pa.project.name if pa else None, pa.facts.name if pa and pa.facts else None,
-                        ev, expected, level, "own", 0)
+                        ev, expected, level, kind, 0)
 
     def record(self, candidate_answer):
         t = self.turns[-1]

@@ -15,6 +15,17 @@ _DATE = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-
 _YEAR_ONLY = re.compile(r"\b(20\d\d)\b")
 
 
+_SECTION_WORDS = {"project", "projects", "experience", "experiences", "education", "skills", "work", "employment",
+                  "internship", "internships", "publications", "achievements", "awards", "certifications", "summary",
+                  "objective", "contact", "interests", "activities", "languages", "coursework", "leadership",
+                  "volunteering", "honors", "honours", "references", "profile"}
+_STANDARD = {"projects", "personal projects", "academic projects", "selected projects", "key projects", "side projects",
+             "experience", "work experience", "professional experience", "education", "skills", "technical skills",
+             "achievements", "awards", "certifications", "publications", "summary", "objective", "contact",
+             "interests", "activities", "languages", "coursework", "leadership", "internships", "employment",
+             "volunteering", "honors", "references", "profile"}
+
+
 def _is_header(line):
     s = line.strip().strip("#").strip()
     if not s or len(s) > 40:
@@ -22,7 +33,19 @@ def _is_header(line):
     if line.lstrip().startswith("#"):
         return True
     letters = [c for c in s if c.isalpha()]
-    return bool(letters) and all(c.isupper() for c in letters)
+    if bool(letters) and all(c.isupper() for c in letters):
+        return True
+    # Title-case section names: "Projects", "Work Experience" exactly; with a colon or bold ("Projects:",
+    # "**Open-source projects**") any short line ending in a section word. A project title is not cut off.
+    if line.startswith((" ", "\t")) or _BULLET.match(line):
+        return False
+    t = re.sub(r"[^a-z ]+", " ", s.lower()).split()
+    if not t or len(t) > 4:
+        return False
+    if " ".join(t) in _STANDARD:
+        return True
+    marked = s.endswith(":") or (s.startswith(("**", "__")) and s.rstrip(":").endswith(("**", "__")))
+    return marked and t[-1] in _SECTION_WORDS
 
 
 def _month_index(text):
@@ -101,6 +124,9 @@ def parse_projects(resume_text, repos):
             if not line.strip():
                 continue
             bullet = _BULLET.match(line)
+            if bullet and re.match(r"\d+[.)]\s", line):  # "1. Task Tracker": a numbered project title at the margin
+                bullet = None
+                line = re.sub(r"^\d+[.)]\s+", "", line)
             only_url = _URL.fullmatch(line.strip()) is not None
             if not bullet and not only_url and not line.startswith((" ", "\t")):
                 cur = Project(line)
@@ -213,7 +239,7 @@ class Requirement(object):
 
 def parse_requirements(jd_text):
     """Concrete requirements: bullets under requirement-like headings, else every bullet."""
-    reqs = []
+    reqs, sentences = [], []
     section = None
     must = True
     for line in jd_text.split("\n"):
@@ -230,6 +256,14 @@ def parse_requirements(jd_text):
         m = _BULLET.match(line)
         if m and section == "req":
             reqs.append(Requirement(m.group(1).strip(), must))
+        elif section == "req" and s.startswith("|") and not re.fullmatch(r"[|:\-\s]+", s):
+            cells = [c.strip() for c in s.strip("|").split("|") if c.strip()]
+            if cells and cells[0].lower() not in ("skill", "requirement", "requirements", "technology", "area"):
+                reqs.append(Requirement(" ".join(cells[:2]) if len(cells) > 1 else cells[0], must))
+        elif section == "req" and s and not line.startswith((" ", "\t")) and not s.startswith("|") and len(s) > 15:   # a requirement written as a sentence
+            sentences.append(Requirement(s, must))
+    if not reqs:            # only when no requirement is a bullet or table row: a wrapped bullet is never a sentence
+        reqs = sentences
     if not reqs:
         for line in jd_text.split("\n"):
             m = _BULLET.match(line)

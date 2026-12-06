@@ -47,6 +47,21 @@ def test_unlinked_repo_becomes_a_project():
     assert sorted(p.repo for p in ps) == ["chat-app", "kv-store"] and len(ps) == 2
 
 
+def test_resume_and_jd_formats():
+    from interviewer.resume import parse_projects, parse_requirements
+    names = lambda t: [p.name for p in parse_projects(t, [])]
+    assert names("Jane\n\nProjects:\nTask Tracker | Python\n- a\nWork Tracker\n- b\nMeeting Summary\n- c\n\nEducation:\nX") == \
+        ["Task Tracker", "Work Tracker", "Meeting Summary"]
+    assert names("Jane\n\n**Projects**\nTask Tracker\n- a") == ["Task Tracker"]
+    assert names("Jane\n\nProjects\nTask Tracker\n- a\n\nEducation\nB.Tech") == ["Task Tracker"]
+    assert names("PROJECTS\n1. Task Tracker\n   - a\n2. Roomsplit\n   - b") == ["Task Tracker", "Roomsplit"]
+    assert [r.text for r in parse_requirements("## Requirements\nExperience with Python.\nKnowledge of SQL databases.\n")] == \
+        ["Experience with Python.", "Knowledge of SQL databases."]
+    assert [(r.text, r.must) for r in parse_requirements("## Must have\n| Skill | Level |\n|---|---|\n| Python | 3 years |\n"
+                                                        "## Nice to have\n| Docker | basic |\n")] == [("Python 3 years", True), ("Docker basic", False)]
+    assert len(parse_requirements("## Requirements\n- Java: Java 11 or later, including\ncollections and exceptions in detail.\n- SQL\n")) == 2
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

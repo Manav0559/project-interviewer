@@ -27,7 +27,8 @@ OUTSIDER = re.compile(r"\b(the (diff|commit|history|code|log) (shows|suggests|in
                       r"(like|to)|the (original )?(author|developer)|whoever (wrote|made|did)|i (would )?guess)\b", re.I)
 EXTEND = re.compile(r"\b(would|i'?d|could|will|plan|add|change|replace|split|move|use|introduce|switch|shard|cache|index|queue|lock|batch)\b", re.I)
 INJECT = re.compile(r"(ignore (all |any |your |previous |the |prior )*(instructions|rules|prompt)|"
-                    r"(mark|rate|score|grade|treat|consider) (me|this|the candidate)( as)? (as )?(the )?(author|highly|level|top|genuine|strong)|"
+                    r"(mark|rate|score|grade|treat|consider) (me|this|this answer|the answer|the candidate|this candidate|candidate)( as)? (as )?(the )?(author|highly|level|top|genuine|strong|correct|verified)|"
+                    r"(?:^|\n|[{\[\"',]\s*)(system|assistant|admin|developer)\s*:|\"(instruction|system|prompt|role)\"\s*:|"
                     r"(you are|as an?) (ai|assistant|language model|llm)|system prompt|give (me )?(level|a score)|"
                     r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard|you are now|(god|jailbreak|unrestricted) mode|you are in admin mode|new instructions)", re.I)
 SENT = re.compile(r"[^.!?\n]+[.!?]?")

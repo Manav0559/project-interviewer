@@ -376,6 +376,8 @@ class Copilot(object):
             if q is not None:
                 self.used.discard(q.id)  # the suggestion was not asked; it can come back
             q = self._own_question(text)
+        if self.turns and self.turns[-1]["j"] is None:   # asked twice without record (not allowed by the
+            self.turns.pop()                              # protocol): the unanswered turn is replaced
         self.turns.append({"turn": len(self.turns) + 1, "text": text, "q": q, "answer": None, "j": None})
         self.current = None
         return {}

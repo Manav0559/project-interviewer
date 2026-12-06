@@ -26,7 +26,7 @@ TEST_PATTERNS = (
 
 
 class Commit(object):
-    __slots__ = ("sha", "name", "email", "adate", "cdate", "subject", "ins", "dels", "files", "parents")
+    __slots__ = ("sha", "name", "email", "adate", "cdate", "subject", "ins", "dels", "files", "parents", "coauthors")
 
     def short(self):
         return self.sha[:12]
@@ -47,20 +47,26 @@ class RepoFacts(object):
     def _commits(self):
         sep = "\x1e"
         out = git(self.repo.path, "log", "main", "--reverse", "--no-renames", "--numstat",
-                  "--format=" + sep + "%H%x1f%an%x1f%ae%x1f%at%x1f%ct%x1f%P%x1f%s")
+                  "--format=" + sep + "%H%x1f%an%x1f%ae%x1f%at%x1f%ct%x1f%P%x1f%(trailers:key=Co-authored-by,valueonly,separator=%x1d)%x1f%s")
         commits = []
         for block in out.split(sep):
             if not block.strip():
                 continue
             head, _nl, rest = block.partition("\n")
             parts = head.split("\x1f")
-            if len(parts) < 7:
+            if len(parts) < 8:
                 continue
             c = Commit()
             c.sha, c.name, c.email = parts[0], parts[1], parts[2].lower()
             c.adate, c.cdate = int(parts[3]), int(parts[4])
             c.parents = len(parts[5].split())
-            c.subject = parts[6]
+            # pair programming: "Co-authored-by: Name <email>" trailers, as (name, email)
+            c.coauthors = []
+            for v in parts[6].split("\x1d"):
+                m = re.match(r"\s*(.*?)\s*<([^>]+)>", v)
+                if m:
+                    c.coauthors.append((m.group(1), m.group(2).strip().lower()))
+            c.subject = "\x1f".join(parts[7:])
             c.ins = c.dels = 0
             c.files = []
             for line in rest.split("\n"):

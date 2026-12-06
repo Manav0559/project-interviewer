@@ -474,13 +474,18 @@ class Identity(object):
         first = next((l.strip() for l in resume_text.split("\n") if l.strip()), "")
         self.name_key = re.sub(r"[^a-z]", "", first.lower()) if len(first) < 60 else ""
 
-    def is_candidate(self, c):
-        local = c.email.split("@")[0]
-        if c.email.endswith("users.noreply.github.com"):      # "12345+handle@users.noreply.github.com"
+    def _email_is_candidate(self, email):
+        local = email.split("@")[0]
+        if email.endswith("users.noreply.github.com"):        # "12345+handle@users.noreply.github.com"
             local = local.split("+", 1)[-1]
-        if c.email in self.emails or local in self.handles:
+        return email in self.emails or local in self.handles
+
+    def is_candidate(self, c):
+        if self._email_is_candidate(c.email):
             return True
-        return False
+        # a commit the candidate co-authored (pair programming trailer) also counts as theirs
+        return any(self._email_is_candidate(e) or (len(self.name_key) >= 5 and re.sub(r"[^a-z]", "", n.lower()) == self.name_key)
+                   for n, e in getattr(c, "coauthors", None) or [])
 
     def fallback_by_name(self, commits):
         """Used only when no commit matches an account from the resume: compare the author field."""

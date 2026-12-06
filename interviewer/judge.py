@@ -54,7 +54,8 @@ def tokens(text):
 
 
 # Judge thresholds (declared as heuristics in the report).
-GROUNDED_WEIGHT = 0.75  # an identifier of this repository named in the answer, not among the question's expected facts
+GROUNDED_WEIGHT = 0.75   # an identifier of this repository named in the answer, not among the question's expected facts
+PLAIN_WORD_WEIGHT = 0.5   # a plain word found in the code counts half of an identifier
 STRONG_FACTS = 2        # facts needed for a specific answer (one more without a reason on why-questions)
 PARTIAL_FACTS = 0.75      # facts needed for a partly specific answer
 
@@ -128,7 +129,11 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
             j.contradictions.append(("the answer mentions %s, which is not in the repository" % term, ev))
     dodge = bool(DODGE.search(text))
     j.outsider = bool(OUTSIDER.search(text))
-    facts = len(j.matched) + min(4, len(j.grounded)) * GROUNDED_WEIGHT
+    # a code identifier (camelCase, snake_case, digits, dotted) is strong evidence; a plain English word that
+    # happens to occur in the code ("rest", "target") counts half
+    ident = [w for w in j.grounded if re.search(r"[a-z][A-Z]|_|\d|\.|^[A-Z]{2,}$", w)]
+    plain = len(j.grounded) - len(ident)
+    facts = len(j.matched) + min(4, len(ident) + PLAIN_WORD_WEIGHT * plain) * GROUNDED_WEIGHT
     need = STRONG_FACTS
     target = question.level if question else 2
     on_topic = bool(j.matched) or len([e for e in expected if stem(e) not in seen]) < 2

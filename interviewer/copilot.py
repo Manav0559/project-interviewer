@@ -57,10 +57,11 @@ class Copilot(object):
             except Exception as exc:      # no main branch, empty or broken repository: treated as not linked
                 self.unreadable[n] = str(exc)[:200]
                 log("repository %s not readable: %s" % (n, self.unreadable[n]))
-        # identity fallback: no commit anywhere matches an account from the resume
-        if not any(ident.is_candidate(c) for f in self.facts.values() for c in f.commits):
-            names = {c.email for f in self.facts.values() for c in ident.fallback_by_name(f.commits)}
-            ident.emails |= names
+        # identity fallback, per repository: where no commit matches an account from the resume, commits whose
+        # author name equals the resume name count as the candidate's (a work or second email)
+        for f in self.facts.values():
+            if not any(ident.is_candidate(c) for c in f.commits):
+                ident.emails |= {c.email for c in ident.fallback_by_name(f.commits)}
         self.ident = ident
         self.analyses = []
         for p in self.projects:

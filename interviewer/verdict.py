@@ -78,10 +78,15 @@ def project_verdict(cp, pa):
         else:
             why = "the history shows the candidate's commits, but the answers did not show specific knowledge (this can be nerves, so no accusation is made)"
     else:  # bulk / none
-        if len(empty) >= NOT_AUTHOR_EMPTY and not good and not part:
+        # an import or squash looks like a single bulk commit even for a real author, so for "bulk" weak answers
+        # alone are not enough: it also needs an answer disowning the work or naming technology the code lacks
+        contra = [t for t in turns if t["j"].contradictions]
+        strong_neg = prior == "none" or dodge or contra
+        if len(empty) >= NOT_AUTHOR_EMPTY and not good and not part and strong_neg:
             verdict = "Not Author"
-            why = ("the history does not show the candidate building it (%s) and %s about it had nothing specific to this project" % (
-                "single bulk commit" if prior == "bulk" else "no commits by the candidate", plural(len(empty), "answer")))
+            why = ("the history does not show the candidate building it (%s) and %s about it had nothing specific to this project%s" % (
+                "single bulk commit" if prior == "bulk" else "no commits by the candidate", plural(len(empty), "answer"),
+                "" if prior == "none" else "; %s" % ("an answer disowned the work" if dodge else "an answer named technology the code does not use")))
         elif dodge and not good and prior == "none":
             verdict = "Not Author"
             why = "no commits by the candidate and the candidate said the work was not their own"

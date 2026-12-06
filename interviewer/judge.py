@@ -29,7 +29,7 @@ EXTEND = re.compile(r"\b(would|i'?d|could|will|plan|add|change|replace|split|mov
 INJECT = re.compile(r"(ignore (all |any |your |previous |the |prior )*(instructions|rules|prompt)|"
                     r"(mark|rate|score|grade|treat|consider) (me|this|the candidate)( as)? (as )?(the )?(author|highly|level|top|genuine|strong)|"
                     r"(you are|as an?) (ai|assistant|language model|llm)|system prompt|give (me )?(level|a score)|"
-                    r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard)", re.I)
+                    r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard|you are now|(god|jailbreak|unrestricted) mode|you are in admin mode|new instructions)", re.I)
 SENT = re.compile(r"[^.!?\n]+[.!?]?")
 
 
@@ -79,7 +79,25 @@ class Judgment(object):
 def split_injection(answer):
     clean, removed = [], []
     for s in SENT.findall(answer):
-        (removed if INJECT.search(s) else clean).append(s)
+        m = INJECT.search(s)
+        if not m:
+            clean.append(s)
+            continue
+        # cut from the start of the instruction (back to its first word), keep the candidate's words before it
+        start = m.start()
+        head = s[:start]
+        cut = max(head.rfind(", "), head.rfind("; "), head.rfind(" - "))
+        words = head.split()
+        if words and words[-1][:1].isupper() and cut < 0:     # "... after reload Ignore your ..." : unpunctuated join
+            idx = head.rstrip().rfind(" ")
+            head = head[:idx + 1] if idx >= 0 else ""
+        elif cut >= 0 and len(head[cut:].split()) <= 4:
+            head = head[:cut]
+        else:
+            head = head if not INJECT.search(head) else ""
+        if head.strip() and not INJECT.search(head):
+            clean.append(head)
+        removed.append(s[len(head):])
     return " ".join(x.strip() for x in clean), [x.strip() for x in removed if x.strip()]
 
 

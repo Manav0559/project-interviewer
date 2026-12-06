@@ -476,10 +476,12 @@ class Identity(object):
 
     def is_candidate(self, c):
         local = c.email.split("@")[0]
+        if c.email.endswith("users.noreply.github.com"):      # "12345+handle@users.noreply.github.com"
+            local = local.split("+", 1)[-1]
         if c.email in self.emails or local in self.handles:
             return True
         return False
 
     def fallback_by_name(self, commits):
         """Used only when no commit matches an account from the resume: compare the author field."""
-        return [c for c in commits if self.name_key and re.sub(r"[^a-z]", "", c.name.lower()) == self.name_key]
+        return [c for c in commits if len(self.name_key) >= 5 and re.sub(r"[^a-z]", "", c.name.lower()) == self.name_key]

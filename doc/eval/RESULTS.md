@@ -66,3 +66,52 @@ interviews (verdict [per project] / levels ownership,understanding,design):
 No Not Author verdicts in any style (no false accusations); readers who studied the repository are judged Author in 5 of 6 interviews.
 
 Run 2 (evaluation lookup fix only: question texts compared without punctuation, so the 5 claim questions match the bank): identical numbers and verdicts to run 1.
+
+## Answer set v3 (third blind set, same bank; committed unread)
+
+One change was designed on v2 (commit 1da2a13: a plain English word found in the code counts half of a code identifier). Both the previous rules and the change were then run once on v3.
+
+### Previous rules (judge at 1da2a13~1)
+```
+  genuine_fluent   {'strong': 50, 'partial': 40, 'vague': 5, 'dodge': 1}
+  genuine_nervous  {'partial': 49, 'vague': 37, 'strong': 8, 'dodge': 2}
+  reader           {'strong': 49, 'partial': 40, 'vague': 7}
+  bluffer          {'partial': 19, 'vague': 77}
+1 genuine_fluent strong/partial >= 80%          93.8%  PASS
+2 nervous same as fluent >= 85%                 35.4%  FAIL
+3 reader strong on history <= 10% (n=25)        56.0%  FAIL
+4 bluffer strong <= 5%                           0.0%  PASS
+5 bluffer strong/partial <= 15%                 19.8%  FAIL
+
+interviews (verdict [per project] / levels ownership,understanding,design):
+01 fluen:Author[AI]/223  nervo:Author[AI]/223  reade:Author[AI]/323  bluff:Inconc[II]/11-
+02 fluen:Author[AA]/224  nervo:Author[IA]/123  reade:Author[AA]/224  bluff:Inconc[II]/-1-
+03 fluen:Author[AI]/213  nervo:Inconc[II]/11-  reade:Author[AI]/313  bluff:Inconc[II]/---
+04 fluen:Author[AA]/313  nervo:Inconc[II]/213  reade:Author[AA]/213  bluff:Inconc[II]/-1-
+05 fluen:Inconc[II]/123  nervo:Inconc[II]/-12  reade:Inconc[II]/223  bluff:Inconc[II]/-2-
+06 fluen:Author[IA]/213  nervo:Inconc[II]/21-  reade:Author[AA]/212  bluff:Inconc[II]/-12
+```
+
+### With the change (1da2a13)
+```
+answers judged: 96 questions x 4 styles
+  genuine_fluent   {'strong': 35, 'partial': 45, 'vague': 14, 'dodge': 2}
+  genuine_nervous  {'partial': 32, 'vague': 57, 'strong': 5, 'dodge': 2}
+  reader           {'strong': 33, 'partial': 45, 'vague': 18}
+  bluffer          {'vague': 87, 'partial': 9}
+1 genuine_fluent strong/partial >= 80%          83.3%  PASS
+2 nervous same as fluent >= 85%                 32.3%  FAIL
+3 reader strong on history <= 10% (n=25)        52.0%  FAIL
+4 bluffer strong <= 5%                           0.0%  PASS
+5 bluffer strong/partial <= 15%                  9.4%  PASS
+
+interviews (verdict [per project] / levels ownership,understanding,design):
+01 fluen:Author[AI]/223  nervo:Author[AI]/223  reade:Author[AI]/323  bluff:Inconc[II]/---
+02 fluen:Author[AA]/223  nervo:Author[IA]/-2-  reade:Author[AA]/224  bluff:Inconc[II]/-1-
+03 fluen:Author[AI]/213  nervo:Inconc[II]/-1-  reade:Author[AI]/313  bluff:Inconc[II]/---
+04 fluen:Author[AA]/313  nervo:Inconc[II]/212  reade:Author[AA]/213  bluff:Inconc[II]/-1-
+05 fluen:Inconc[II]/123  nervo:Inconc[II]/-1-  reade:Inconc[II]/223  bluff:Inconc[II]/-1-
+06 fluen:Author[IA]/213  nervo:Inconc[II]/2--  reade:Author[AA]/212  bluff:Inconc[II]/-1-
+```
+
+On v3 the change lowers bluffer partial credit from 19.8% to 9.4% (bar 5 now passes), keeps genuine fluent authors at 83.3% (bar 1 passes), leaves the interview verdicts the same, and removes the skill levels bluffers were given. Bars 2 and 3 still fail. No Not Author verdict in any style.

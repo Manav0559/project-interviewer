@@ -13,6 +13,21 @@ def _levels(items):
     return [v if isinstance(v, int) else 0 for v in vals]
 
 
+def _clean(report):
+    """A report with the expected container types (a broken or partial report ranks as Inconclusive, no levels)."""
+    if not isinstance(report, dict):
+        return {"verdict": "Inconclusive"}
+    r = dict(report)
+    if r.get("verdict") not in VERDICT_SCORE:
+        r["verdict"] = "Inconclusive"
+    for key in ("job_fit", "projects"):
+        if not isinstance(r.get(key), list):
+            r[key] = []
+    if not isinstance(r.get("skills"), dict):
+        r["skills"] = {}
+    return r
+
+
 def score(report):
     if not isinstance(report, dict):
         return (0, 0.0, 0.0, 0)
@@ -29,8 +44,10 @@ def score(report):
 def rank_reports(job_description, reports):
     rows = []
     for item in reports:
+        if not isinstance(item, dict):
+            item = {}
         cid = item.get("candidate")
-        rep = item.get("report") or {}
+        rep = _clean(item.get("report"))
         rows.append((score(rep), cid, rep))
     rows.sort(key=lambda r: (-r[0][0], -r[0][1], -r[0][2], -r[0][3], str(r[1])))
     out = []

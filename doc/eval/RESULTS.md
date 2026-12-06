@@ -146,3 +146,19 @@ fluent 14, nervous 13, reader 18, bluffer 23), so bluffer partial credit rises f
 history credit (52% -> 68%), while nervous/fluent consistency does not improve (32% -> 37%). Its "specific and
 correct" check cannot tell recalled knowledge from text that is plausible given the code. The submission keeps the
 rule judge only; the model path stays off (it was never wired into verdicts).
+
+## Robustness on unseen candidates (7 Dec)
+
+AI review of unusual inputs, checked against the harness validator (starter-kit/harness/candidate.py), which
+rejects a candidate before the system runs if a repository's HEAD is not `main`, `build_results` is not a list with
+one entry per repository, repository names repeat, or the mode is not copilot/ai_only. Those cases cannot reach the
+system. Changed (0b5f021):
+- names in any script: the name used to match commits keeps letters of every script, drops accents and case
+  (`José Núñez` = `Jose Nunez`; `李明` matches only `李明`);
+- a supplied repository the resume never names (image-only resume, no projects section) becomes a project titled
+  by its repository name.
+Sample candidates: project lists and identities identical before and after; harness 12/12 valid (6 candidates x 2
+modes, 0 problems, 0 warnings). Unit tests 5/5.
+
+Large repository: a synthetic repository of 50,000 Python files (201 MB .git) took 40.2 s in `start()` with peak RSS
+438 MiB; the limit for `start` is 600 s (other calls 20 s). Not changed.

@@ -15,10 +15,11 @@ from interviewer.judge import split_injection  # noqa: E402
 from interviewer.llm import LocalLLM  # noqa: E402
 
 MODELS = [m.split("|") for m in os.environ.get("EVAL_MODELS", "Qwen/Qwen2.5-3B-Instruct|fp16,Qwen/Qwen2.5-7B-Instruct|nf4,Qwen/Qwen2.5-1.5B-Instruct|fp16").split(",")]
-# answer sets: v1 (tuning) first, then v2 (blind); every item keeps its set name in the log
+# answer sets: v1 (tuning), v2 (blind, then tuning), v3 (measured once); every item keeps its set name in the log
 SETS = []
 for name, qfile, afiles in (("v1", "questions_for_answers.json", ("answers_a.json", "answers_b.json")),
-                            ("v2", "questions_v2.json", ("answers_v2_a.json", "answers_v2_b.json"))):
+                            ("v2", "questions_v2.json", ("answers_v2_a.json", "answers_v2_b.json")),
+                            ("v3", "questions_v2.json", ("answers_v3_a.json", "answers_v3_b.json"))):
     a = {}
     for f in afiles:
         path = os.path.join(ROOT, "doc/eval", f)

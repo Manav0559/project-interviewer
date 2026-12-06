@@ -44,8 +44,9 @@ def _is_header(line):
         return False
     if " ".join(t) in _STANDARD:
         return True
-    marked = s.endswith(":") or (s.startswith(("**", "__")) and s.rstrip(":").endswith(("**", "__")))
-    return marked and t[-1] in _SECTION_WORDS
+    # a colon-terminated short line ending in a section word ("Open-source projects:"); bold alone is not
+    # enough, since project titles are often bold ("**E-commerce Customer Experience**")
+    return s.rstrip("*_ ").endswith(":") and len(t) <= 3 and t[-1] in _SECTION_WORDS
 
 
 def _month_index(text):
@@ -107,6 +108,17 @@ class Project(object):
         return "\n".join(self.lines)
 
 
+def _title_like(text):
+    """A numbered line that names a project ("Task Tracker | Python, 2024"), not an achievement sentence."""
+    t = text.strip()
+    return len(t.split()) <= 8 and not t.rstrip(")").endswith((".", "!", "?", ";")) and not re.search(r"\d+\s*%", t)
+
+
+_REQ_WORDS = re.compile(r"\b(experience|knowledge|familiar|proficien|ability|able to|understanding|years?|skills?|"
+                        r"must|should|comfortable|strong|solid|expertise|fluency|fluent|hands-on|background in|"
+                        r"degree|required|preferred|plus|bonus)", re.I)
+
+
 def parse_projects(resume_text, repos):
     """Projects of the resume, each matched to at most one repository."""
     lines = resume_text.split("\n")
@@ -124,7 +136,7 @@ def parse_projects(resume_text, repos):
             if not line.strip():
                 continue
             bullet = _BULLET.match(line)
-            if bullet and re.match(r"\d+[.)]\s", line):  # "1. Task Tracker": a numbered project title at the margin
+            if bullet and re.match(r"\d+[.)]\s", line) and _title_like(bullet.group(1)):  # "1. Task Tracker"
                 bullet = None
                 line = re.sub(r"^\d+[.)]\s+", "", line)
             only_url = _URL.fullmatch(line.strip()) is not None
@@ -260,7 +272,8 @@ def parse_requirements(jd_text):
             cells = [c.strip() for c in s.strip("|").split("|") if c.strip()]
             if cells and cells[0].lower() not in ("skill", "requirement", "requirements", "technology", "area"):
                 reqs.append(Requirement(" ".join(cells[:2]) if len(cells) > 1 else cells[0], must))
-        elif section == "req" and s and not line.startswith((" ", "\t")) and not s.startswith("|") and len(s) > 15:   # a requirement written as a sentence
+        elif section == "req" and s and not line.startswith((" ", "\t")) and not s.startswith("|") and len(s) > 15 \
+                and _REQ_WORDS.search(s):   # a requirement written as a sentence
             sentences.append(Requirement(s, must))
     if not reqs:            # only when no requirement is a bullet or table row: a wrapped bullet is never a sentence
         reqs = sentences

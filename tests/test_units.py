@@ -60,6 +60,13 @@ def test_resume_and_jd_formats():
     assert [(r.text, r.must) for r in parse_requirements("## Must have\n| Skill | Level |\n|---|---|\n| Python | 3 years |\n"
                                                         "## Nice to have\n| Docker | basic |\n")] == [("Python 3 years", True), ("Docker basic", False)]
     assert len(parse_requirements("## Requirements\n- Java: Java 11 or later, including\ncollections and exceptions in detail.\n- SQL\n")) == 2
+    # not regressions: a bold title ending in a section word, numbered achievements, JD prose
+    assert names("PROJECTS\n**E-commerce Customer Experience**\n- a\n")[0] == "E-commerce Customer Experience"
+    assert names("PROJECTS\nInventory Forecasting\n1. Reduced stockouts by 18%.\n2. Presented results to leadership.\n") == \
+        ["Inventory Forecasting"]
+    assert [r.text for r in parse_requirements("## Requirements\nWe are a fast-growing healthcare startup building tools.\n"
+                                               "The successful candidate will work with product teams.\n"
+                                               "Experience with Python and SQL.\n")] == ["Experience with Python and SQL."]
 
 
 if __name__ == "__main__":

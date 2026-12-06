@@ -115,3 +115,34 @@ interviews (verdict [per project] / levels ownership,understanding,design):
 ```
 
 On v3 the change lowers bluffer partial credit from 19.8% to 9.4% (bar 5 now passes), keeps genuine fluent authors at 83.3% (bar 1 passes), leaves the interview verdicts the same, and removes the skill levels bluffers were given. Bars 2 and 3 still fail. No Not Author verdict in any style.
+
+## Local model as an upgrade-only second check (Colab T4, 6 Dec; rule pre-registered in BAR.md)
+
+Run once with `tools/make_colab_llm.py` (code 59d14bf): every answer of sets v1, v2 and v3 sent to the model, then
+`tests/eval_llm_combine.py` applied the pre-registered rule (a vague or partial rating moves up one step only if the
+model says specific AND correct and its quoted evidence is found in the code context and not in the question).
+Transformers 5.24.0, torch 2.14.1, greedy decoding.
+
+| model | load s | mean s / call | max s | peak VRAM MiB |
+|---|---|---|---|---|
+| Qwen2.5-3B-Instruct fp16 | 134.1 | 1.62 | 4.95 | 6186 |
+| Qwen2.5-1.5B-Instruct fp16 | see log | | | |
+
+Bars (rules + model upgrade):
+
+| set | model | 1 fluent >= 80% | 2 nervous = fluent >= 85% | 3 reader strong on history <= 10% | 4 bluffer strong <= 5% | 5 bluffer strong/partial <= 15% |
+|---|---|---|---|---|---|---|
+| v1 | 1.5B | 87.0 PASS | 72.2 FAIL | 27.8 FAIL | 3.7 PASS | 50.0 FAIL |
+| v1 | 3B | 81.5 PASS | 64.8 FAIL | 22.2 FAIL | 1.9 PASS | 46.3 FAIL |
+| v2 | 1.5B | 88.5 PASS | 40.6 FAIL | 72.0 FAIL | 5.2 FAIL | 49.0 FAIL |
+| v2 | 3B | 85.4 PASS | 42.7 FAIL | 64.0 FAIL | 7.3 FAIL | 45.8 FAIL |
+| v3 | 1.5B | 92.7 PASS | 41.7 FAIL | 72.0 FAIL | 3.1 PASS | 54.2 FAIL |
+| v3 | 3B | 89.6 PASS | 36.5 FAIL | 68.0 FAIL | 2.1 PASS | 46.9 FAIL |
+
+Rules alone on v3 (above): 83.3 / 32.3 / 52.0 / 0.0 / 9.4.
+
+**Verdict: rejected.** The model upgrades bluffers about as often as genuine authors (v1 upgrades by style, 3B:
+fluent 14, nervous 13, reader 18, bluffer 23), so bluffer partial credit rises from 9.4% to 47% and readers gain
+history credit (52% -> 68%), while nervous/fluent consistency does not improve (32% -> 37%). Its "specific and
+correct" check cannot tell recalled knowledge from text that is plausible given the code. The submission keeps the
+rule judge only; the model path stays off (it was never wired into verdicts).

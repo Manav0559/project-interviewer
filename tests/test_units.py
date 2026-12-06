@@ -31,6 +31,22 @@ def test_injection_cut_keeps_real_words():
     assert clean == "The cache is LRU." and removed
 
 
+def test_name_fallback_any_script():
+    assert Identity([], "José Núñez\n").fallback_by_name([C("Jose Nunez", "j@work.example")])
+    assert Identity([], "李明\n").fallback_by_name([C("李明", "l@work.example")])
+    assert not Identity([], "李明\n").fallback_by_name([C("王芳", "w@work.example")])
+
+
+def test_unlinked_repo_becomes_a_project():
+    from interviewer.resume import parse_projects
+    repos = [SimpleNamespace(name="kv-store", url="https://github.com/a/kv-store"),
+             SimpleNamespace(name="chat-app", url="https://github.com/a/chat-app")]
+    ps = parse_projects("", repos)                                   # image-only resume: no text at all
+    assert [(p.name, p.repo) for p in ps] == [("kv-store", "kv-store"), ("chat-app", "chat-app")]
+    ps = parse_projects("PROJECTS\nKV Store - https://github.com/a/kv-store\n- fast\n", repos)
+    assert sorted(p.repo for p in ps) == ["chat-app", "kv-store"] and len(ps) == 2
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

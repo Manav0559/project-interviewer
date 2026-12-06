@@ -8,6 +8,7 @@ followed, and they move no verdict in either direction.
 
 import os
 import re
+import unicodedata
 from datetime import datetime, timezone
 
 from .util import normalize, one_line, plural
@@ -465,6 +466,17 @@ class ProjectAnalysis(object):
         return ev, why
 
 
+def name_key(text):
+    """Comparable form of a person's name in any script: accents dropped, case folded, letters only."""
+    t = unicodedata.normalize("NFKD", text or "")
+    return "".join(ch for ch in t.casefold() if ch.isalpha() and not unicodedata.combining(ch))
+
+
+def _usable_key(key):
+    """Long enough to identify one person: 5 letters, or 2 for scripts without spaces-separated short names."""
+    return len(key) >= 5 or (len(key) >= 2 and not key.isascii())
+
+
 class Identity(object):
     """Which commits belong to the candidate: account names from the resume links."""
 
@@ -472,7 +484,7 @@ class Identity(object):
         self.handles = [h.lower() for h in handles]
         self.emails = set(m.lower() for m in re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", resume_text))
         first = next((l.strip() for l in resume_text.split("\n") if l.strip()), "")
-        self.name_key = re.sub(r"[^a-z]", "", first.lower()) if len(first) < 60 else ""
+        self.name_key = name_key(first) if len(first) < 60 else ""
 
     def _email_is_candidate(self, email):
         local = email.split("@")[0]
@@ -484,9 +496,9 @@ class Identity(object):
         if self._email_is_candidate(c.email):
             return True
         # a commit the candidate co-authored (pair programming trailer) also counts as theirs
-        return any(self._email_is_candidate(e) or (len(self.name_key) >= 5 and re.sub(r"[^a-z]", "", n.lower()) == self.name_key)
+        return any(self._email_is_candidate(e) or (_usable_key(self.name_key) and name_key(n) == self.name_key)
                    for n, e in getattr(c, "coauthors", None) or [])
 
     def fallback_by_name(self, commits):
         """Used only when no commit matches an account from the resume: compare the author field."""
-        return [c for c in commits if len(self.name_key) >= 5 and re.sub(r"[^a-z]", "", c.name.lower()) == self.name_key]
+        return [c for c in commits if _usable_key(self.name_key) and name_key(c.name) == self.name_key]

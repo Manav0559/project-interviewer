@@ -132,6 +132,16 @@ def parse_projects(resume_text, repos):
                 projects.append(p)
                 used.add(repo.name)
                 break
+    # Every supplied repository is the candidate's: one the resume never names or links (an image-only resume,
+    # no projects section) still becomes a project, titled by the repository name.
+    for repo in repos:
+        if repo.name not in used:
+            p = Project(repo.name)
+            if repo.url:
+                p.urls.append(repo.url)
+            p.repo = repo.name
+            projects.append(p)
+            used.add(repo.name)
     # Unique names.
     taken = set()
     for p in projects:

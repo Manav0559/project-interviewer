@@ -4,7 +4,8 @@ Rules, in order of importance:
 - Inconclusive is the default. A verdict needs both the repository and the conversation.
 - Not Author needs two things: the history does not show the candidate building the project
   (no commits of theirs, or one bulk commit), and the candidate could not answer about it
-  (at least two answers with nothing specific). A nervous or brief genuine author with a real
+  (at least two answers with nothing specific), or, with no commits of theirs at all, the candidate
+  said the work was not their own. A nervous or brief genuine author with a real
   history is never marked Not Author: false accusations cost more than missed cheaters.
 - Author needs a history that shows the candidate's work and at least one specific answer.
 """
@@ -147,9 +148,10 @@ def build_report(cp):
         ts = [t for t in cp.turns if t["j"] is not None and t["q"] is not None and t["q"].kind.startswith("jobfit:%d" % i)]
         rev = cp.req_ev.get(i, [])
         level, ev = None, []
-        if ts and ts[-1]["j"].level:
-            level = ts[-1]["j"].level
-            ev = _answer_ev(cp, ts[-1]) + rev[:1]
+        best_t = max((t for t in ts if t["j"].level), key=lambda t: (t["j"].level, t["turn"]), default=None)
+        if best_t is not None:      # the best supported answer, as for code-backed requirements below
+            level = best_t["j"].level
+            ev = _answer_ev(cp, best_t) + rev[:1]
         elif rev:
             # shown in code; the level comes from answers about a project that shows it
             proj_turns = [t for t in cp.turns if t["j"] is not None and t["j"].level and t["q"] is not None
@@ -168,10 +170,11 @@ def build_report(cp):
     for pa in cp.ranked:
         heur += [h.to_json() for h in pa.heuristics]
     for name, thr, source in JUDGE_HEURISTICS:
-        n = sum(1 for t in cp.turns if t["j"] is not None and t["j"].quality == "strong") if "specific answer" in name else (
-            len(cp.turns))
+        empty = "nothing specific" in name
+        n = sum(1 for t in cp.turns if t["j"] is not None and (
+            t["j"].quality in ("vague", "dodge") if empty else t["j"].quality == "strong"))
         heur.append({"name": name, "raw_value": n, "threshold": thr,
-                     "verdict": "%s in this interview" % plural(n, "specific answer" if "specific answer" in name else "question"),
+                     "verdict": "%s in this interview" % ("%s with nothing specific" % plural(n, "answer") if empty else plural(n, "specific answer")),
                      "source": source})
     # summary
     contra = [c for pa in cp.ranked for c in pa.claims if c["status"] == "contradicted"]

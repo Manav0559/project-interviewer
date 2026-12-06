@@ -48,7 +48,10 @@ class LocalLLM(object):
 
     def generate(self, prompt, max_new_tokens=96):
         msgs = [{"role": "user", "content": prompt}]
-        ids = self.tok.apply_chat_template(msgs, add_generation_prompt=True, return_tensors="pt").to("cuda")
+        ids = self.tok.apply_chat_template(msgs, add_generation_prompt=True, return_tensors="pt")
+        if not hasattr(ids, "shape"):                 # transformers 5 returns a BatchEncoding
+            ids = ids["input_ids"]
+        ids = ids.to("cuda")
         with self.torch.inference_mode():
             out = self.model.generate(ids, max_new_tokens=max_new_tokens, do_sample=False, temperature=None,
                                       top_p=None, top_k=None, pad_token_id=self.tok.eos_token_id)

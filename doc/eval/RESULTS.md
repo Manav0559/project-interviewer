@@ -411,6 +411,7 @@ confirming a claim; the span text counted commit days, not the span; one person 
 32% of the code instead of 88%; Rust tests inside source files were not counted; job fit missed command-line tools and
 JPA declared in go.mod and build.gradle; README.md was named in a question; Markdown marks in overviews.
 
-After the fixes: all 8 true claims verified, all 4 false technology claims contradicted, the 4 inflated durations
-contradicted (2) or unverifiable (2, the history covers 25-80% of the claim), job fit shows command-line tools and JPA.
+After the fixes: all 9 true claims verified, all 4 false technology claims contradicted, the 3 inflated duration
+claims contradicted (1) or unverifiable (2, the history covers 25-80% of the claim); job fit shows command-line tools
+and JPA. Still open: a resume date range starting two years before the first commit (Rust) is not flagged.
 The answer sets v2-v7 give the same verdicts and bars as before these fixes.

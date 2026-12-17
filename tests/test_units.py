@@ -360,6 +360,11 @@ def test_overview_text_cleanup():
     assert strip_markdown("2 * 3 = 6 and a_b_c") == "2 * 3 = 6 and a_b_c"
     assert DATA_FILE.search("src/main/resources/data.sql") and not DATA_FILE.search("src/Main.java")
 
+
+def test_rust_inline_tests_are_counted():
+    from interviewer.repo import RUST_TEST
+    assert RUST_TEST.match("    #[test]") and RUST_TEST.match("#[tokio::test]") and not RUST_TEST.match("#[cfg(test)]")
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

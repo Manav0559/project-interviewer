@@ -24,6 +24,7 @@ TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec|specs)/|(^|/)test_[^/]*$|_t
 TEST_CLASS = re.compile(r"(^|/)[A-Za-z0-9_]*(Test|Tests|Spec)\.(java|kt|cs|swift|scala)$")
 CODE_EXT = set(LANG) - {".html", ".css", ".sql", ".sh"}
 DOC_NAMES = ("readme", "license", "changelog", "contributing")
+RUST_TEST = re.compile(r"^\s*#\[(tokio::)?test\]")
 TEST_PATTERNS = (
     re.compile(r"^\s*def (test\w*)\s*\("),                       # python unittest/pytest
     re.compile(r"^\s*(?:it|test)\s*\(\s*['\"`]"),                # js
@@ -107,9 +108,15 @@ class RepoFacts(object):
         found = []
         for path in self.files:
             low = path.lower()
+            ext = os.path.splitext(path)[1].lower()
+            if ext == ".rs" and "test" not in low and not VENDORED.search(path):
+                # Rust unit tests live next to the code they test, in the same source file
+                for i, line in enumerate(self.repo.file_lines(path) or [], 1):
+                    if RUST_TEST.match(line):
+                        found.append((path, i, line.strip()))
+                continue
             if "test" not in low and "spec" not in low:
                 continue
-            ext = os.path.splitext(path)[1].lower()
             if ext not in CODE_EXT:
                 continue
             for i, line in enumerate(self.repo.file_lines(path) or [], 1):

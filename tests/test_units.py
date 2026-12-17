@@ -150,7 +150,7 @@ def test_ai_only_stop_waits_for_history_answers():
                       "It reads the input file, builds the table in memory and then writes the result back to disk.")
         if len(cp.turns) < MAX_TURNS:       # ended early: the reason is true and no history question was skipped
             assert not cp._history_pending(), cid
-            assert s["reason"].startswith(("Enough evidence", "No further useful questions")), s["reason"]
+            assert s["reason"].startswith(("Enough evidence", "Ending after", "No further useful questions")), s["reason"]
         else:
             assert s["reason"].startswith("Question limit reached"), s["reason"]
     # a discussed project whose history got only vague answers is asked about its history before the end
@@ -187,6 +187,19 @@ def test_follow_up_cap_counts_suggestions():
         deeper += s["question"] is not None and s["reason"].startswith("Going deeper")
         cp.asked(q.text); cp.record("I am not sure, I think it was something like that.")
     assert deeper <= 3, deeper
+
+
+def test_relevance_tie_prefers_required_language():
+    import interviewer.copilot as C
+    from load import start_args
+    real = C.relevance
+    C.relevance = lambda pa, reqs, src: (1.0, {})      # every project equally relevant
+    try:
+        cp = C.Copilot(); cp.start(**start_args("candidate_01"))
+    finally:
+        C.relevance = real
+    assert [p.project.name for p in cp.analyses][0] == "Tlawng Raft"   # first on the resume, JavaScript
+    assert cp.ranked[0].project.name == "selfchat"                      # Python, which the job asks for
 
 
 if __name__ == "__main__":

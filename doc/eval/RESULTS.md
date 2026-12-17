@@ -358,3 +358,7 @@ identical to base. Chosen: P3HFB. Fluent strong/partial +2.1/+2.1/+6.3/+1.0/+10.
 +1.1/+1.1/-3.2/0/-7.3; bars 3/4/5 identical; no Not Author. Never strong, so it cannot make an Author alone.
 Rule for the one measurement on unread v7 (model B c1-3, model A c4-6): adopt if correct verdicts are not lower, fluent
 strong/partial is higher, bars 4/5 are not higher (worse), and no genuine answer gets Not Author.
+Measured once on unread v7 (17 Dec; model A's first c4-6 run returned an empty set and was rerun unread): correct
+verdicts 14 -> 15 of 24; fluent strong/partial 59.4 -> 63.5; nervous same as fluent 59.4 -> 55.2; bars 3/4/5 4.0/0.0/3.1
+unchanged; no Not Author. Adopted (rule met). Correct verdicts with P: v2 17, v3 15, v4 15, v5 15, v6 16, v7 15.
+Declared as a heuristic in every report. Gate: units pass, harness 12/12, docker build, trust 0/54.

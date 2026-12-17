@@ -262,6 +262,18 @@ def test_quotes_end_cleanly():
     assert quote_cut("Short claim.", 150) == "Short claim"
 
 
+
+def test_public_words_reasoned_first_person_is_partial():
+    from interviewer import judge as J
+    Q = SimpleNamespace(text="Why did you store notes as JSON lines instead of one JSON list?", expected=["fsync", "rename"], level=3, kind="why")
+    vocab = {J.stem(w) for w in ("json", "lines", "notes", "list", "append", "fsync", "rename")}
+    pub = {J.stem(w) for w in ("json", "lines", "notes", "list", "append")}
+    own = J.judge(Q, "I switched my notes file to JSON lines because rewriting the whole list on every append got slow once I had a lot of notes.", vocab, {}, pub)
+    hyp = J.judge(Q, "I would use JSON lines for notes because appending to a list is more scalable.", vocab, {}, pub)
+    assert own.quality == "partial" and own.public_reasoned
+    assert hyp.quality != "partial"
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

@@ -7,7 +7,6 @@ instructions", "mark me as the author") is detected, removed before judging,
 and noted; it never changes a level or a verdict.
 """
 
-import os
 import re
 
 from .common_words import COMMON, GENERIC_TECH
@@ -25,6 +24,11 @@ DODGE = re.compile(r"\b(someone else|my (friend|teammate|senior|brother|sister) 
                    r"i did ?n[o']?t (write|build|make|implement|code) (it|this|that|most of it|any of it)( myself)?|"
                    r"(copilot|chatgpt|claude|gemini|the ai|an ai) (helped me )?(write|wrote|generate|generated|did|made) (most|all|almost all)|"
                    r"my (friend|teammate|senior|brother|sister) (implemented|built|coded) (it|this|that|most|all))\b", re.I)
+FIRST_PERSON = re.compile(r"\b(i|my|we|our|i'm|i've)\b", re.I)
+HYPOTHETICAL = re.compile(r"\b(i'?d|i would|you would|would (be|use|add|need)|could (be|use)|typically|usually|generally|"
+                          r"in general|best practices?|normally|standard (approach|practice)|ideally)\b", re.I)
+GENERIC_QUALITY = re.compile(r"\b(scalab\w*|maintainab\w*|modular\w*|clean (code|architecture|structure|design|game loop)|robust\w*|"
+                             r"efficien\w*|seamless\w*|industry[- ]standard|production[- ]ready|best practices?)\b", re.I)
 # Uncertainty ("not sure", "I forgot"): a nervous author says this too. It is noted but never treated as disowning.
 UNSURE = re.compile(r"\b(i (do ?n[o']?t|dont) (know|remember|recall)|no idea|not (really )?sure|i forgot|forgot|can'?t remember|"
                     r"don'?t quite remember)\b", re.I)
@@ -77,6 +81,7 @@ def tokens(text):
 
 
 # Judge thresholds (declared as heuristics in the report).
+PUBLIC_PARTIAL_WORDS = 3   # repository words already visible to anyone, named in a reasoned first-person answer
 LIST_MIN_IDENTS = 4   # repository words named ...
 LIST_SHARE = 0.5      # ... making up more than this share of the answer's words: a list, not an explanation
 GROUNDED_WEIGHT = 0.75   # an identifier of this repository named in the answer, not among the question's expected facts
@@ -115,6 +120,7 @@ class Judgment(object):
         self.quote = None         # a short exact quote of the answer
         self.reasoning = False
         self.experience = False   # recounts what was noticed, tried or went wrong
+        self.public_reasoned = False   # partly specific only through a reasoned first-person account (RESULTS: P)
         self.listing = False      # mostly a list of repository words, no explanation around them
         self.unsure = False       # says they are not sure or do not remember (never counted as disowning)
 
@@ -220,13 +226,13 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
         j.quality = "strong" if len(j.grounded) >= 3 else "partial" if j.grounded else "vague"
     if j.listing and j.quality == "strong":
         j.quality = "partial"
-    _pv = os.environ.get("TA_VARIANT", "")
-    _hypo = bool(re.search(r"\b(i'?d|i would|you would|would (be|use|add|need)|could (be|use)|typically|usually|generally|in general|best practices?|normally|standard (approach|practice)|ideally)\b", text, re.I))
-    if _pv.startswith("P") and j.quality == "vague" and j.reasoning and len(j.only_public or []) >= int(_pv[1:2] or 2) \
-            and not ("H" in _pv and _hypo) \
-            and not ("F" in _pv and (j.outsider or not re.search(r"\b(i|my|we|our|i'm|i've)\b", text, re.I))) \
-            and not ("B" in _pv and re.search(r"\b(scalab\w*|maintainab\w*|modular\w*|clean (code|architecture|structure|design|game loop)|robust\w*|efficien\w*|seamless\w*|industry[- ]standard|production[- ]ready|best practices?)\b", text, re.I)):
+    # words anyone can see (question, resume, job description) prove nothing alone; but a reasoned first-person
+    # account of one's own work that uses several of them is partly specific (never strong). Hypothetical or generic
+    # quality wording ("I would", "scalable", "best practice") is how bluffers talk, so it does not count (RESULTS: P)
+    if j.quality == "vague" and j.reasoning and len(j.only_public or []) >= PUBLIC_PARTIAL_WORDS and not j.outsider \
+            and FIRST_PERSON.search(text) and not HYPOTHETICAL.search(text) and not GENERIC_QUALITY.search(text):
         j.quality = "partial"
+        j.public_reasoned = True
     if dodge and j.quality != "strong":
         j.quality = "dodge"
     if j.contradictions and j.quality == "strong":

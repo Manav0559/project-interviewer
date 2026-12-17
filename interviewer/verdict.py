@@ -38,6 +38,13 @@ JUDGE_HEURISTICS = [
     ("answer judge: facts needed for a partly specific answer", "%g (or %g with a reason given)" % (J.PARTIAL_FACTS, 0.5),
      "Same fact count as above; chosen so that one named identifier of the repository makes an answer partly specific.",
      lambda t: _q(t, "partial"), "partly specific answer"),
+    ("answer judge: visible repository words for a partly specific first-person account", "%d, with a reason" % J.PUBLIC_PARTIAL_WORDS,
+     "Words the question, resume or job description already show count 0 as facts, because anyone can repeat them. An answer "
+     "that names at least this many of them, gives a reason, speaks of the candidate's own work in the first person and "
+     "uses no hypothetical or generic quality wording (\"I would\", \"scalable\", \"best practice\") is partly specific, "
+     "never specific. Measured once on an unread answer set: correct verdicts 14 -> 15 of 24, bluffer bars unchanged "
+     "(doc/eval/RESULTS.md, P).",
+     lambda t: t["j"] is not None and getattr(t["j"], "public_reasoned", False), "answer partly specific this way"),
     ("answer judge: share of repository words that makes an answer a list", "more than %g of the words, with %d or more named" % (J.LIST_SHARE, J.LIST_MIN_IDENTS),
      "An answer that is mostly repository identifiers with little explanation around them is at most partly specific: naming "
      "files and functions can be copied from the repository; explaining what they do cannot. No answer in the four answer "

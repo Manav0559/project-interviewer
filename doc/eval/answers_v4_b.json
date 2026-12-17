@@ -174,10 +174,10 @@
   "bluffer": "I built responsive UI layouts by hand using semantic HTML, CSS, and direct DOM manipulation. I can adapt board components across screen sizes and interaction modes."
  },
  "candidate_05/n13": {
-  "genuine_flUent": "SprintBoard's routes use GET for board reads, POST for creation, PATCH for updates, and DELETE for removal, with 200, 201, 400, 404, 413, and 204 responses. I would improve shared request schemas and authorization now.",
   "genuine_nervous": "It has clear GET, POST, PATCH, and DELETE routes. It, um, uses 400 for bad input and 404 or 405 when a route doesn't match.",
   "reader": "The Router tracks method and path patterns, distinguishes 404 from 405, and the server uses JSON 400 responses for invalid input and 413 for oversized bodies. Card handlers return 201, 200, or 204.",
-  "bluffer": "I would design endpoints around resource-oriented HTTP methods and meaningful status codes. Input schemas, validation, structured errors, and pagination are central to my API approach."
+  "bluffer": "I would design endpoints around resource-oriented HTTP methods and meaningful status codes. Input schemas, validation, structured errors, and pagination are central to my API approach.",
+  "genuine_fluent": "SprintBoard's routes use GET for board reads, POST for creation, PATCH for updates, and DELETE for removal, with 200, 201, 400, 404, 413, and 204 responses. I would improve shared request schemas and authorization now."
  },
  "candidate_05/n14": {
   "genuine_fluent": "I wrote Node test-runner tests for board ordering, card creation and moves, bad input, oversized bodies, and store position behavior. They cover core paths, but not browser drag-and-drop or real cross-user concurrency.",
@@ -246,10 +246,10 @@
   "bluffer": "I optimized LRU state with an ordered data structure and direct lookup mapping. This improves eviction efficiency while trading a small amount of extra memory."
  },
  "candidate_06/n10": {
-  "genuine_flUent": "Opt.access increments its position, returns false if page is already present, adds it to empty frames, or scans the frame set to evict the page whose next use is furthest away. It is called by the simulator's policy loop for each value in the trace.",
   "genuine_nervous": "It checks whether the page is already in memory, and, um, if not it fills or replaces a frame. It chooses the page that is not used again for the longest.",
   "reader": "The method records the current trace position, searches existing frames, fills capacity, and otherwise calls next_use for each frame. The main simulator invokes access once per trace element.",
-  "bluffer": "The OPT policy predicts future page use and evicts the frame that will remain unused the longest. The simulator calls access for every page reference to measure faults."
+  "bluffer": "The OPT policy predicts future page use and evicts the frame that will remain unused the longest. The simulator calls access for every page reference to measure faults.",
+  "genuine_fluent": "Opt.access increments its position, returns false if page is already present, adds it to empty frames, or scans the frame set to evict the page whose next use is furthest away. It is called by the simulator's policy loop for each value in the trace."
  },
  "candidate_06/n11": {
   "genuine_fluent": "I used C++17 containers, RAII-style resources, explicit Status values, and ownership inside Store, Table, and Wal objects. I would add stronger const-correctness and fuzz or sanitizer coverage now.",

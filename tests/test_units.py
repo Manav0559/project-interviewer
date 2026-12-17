@@ -293,12 +293,13 @@ def test_ranking_weights_must_haves():
 
 def test_repo_file_conventions():
     import json
-    from interviewer.repo import VENDORED, TEST_PATH
+    from interviewer.repo import VENDORED, TEST_PATH, TEST_CLASS
     from interviewer.copilot import _notebook_code
     assert VENDORED.search("web/node_modules/react/index.js") and VENDORED.search("static/app.min.js")
     assert not VENDORED.search("bin/cli.py") and not VENDORED.search("src/builder.py")
-    assert TEST_PATH.search("tests/test_api.py") and TEST_PATH.search("src/parser_test.go") and TEST_PATH.search("CalcTests.cs")
-    assert not TEST_PATH.search("latest.py") and not TEST_PATH.search("contest/solve.cpp")
+    assert TEST_PATH.search("tests/test_api.py") and TEST_PATH.search("src/parser_test.go") and TEST_CLASS.search("src/CalcTests.cs")
+    for p in ("latest.py", "contest/solve.cpp", "Contest.java", "src/Latest.java", "testing/client.py"):
+        assert not TEST_PATH.search(p) and not TEST_CLASS.search(p), p
     nb = json.dumps({"cells": [{"cell_type": "code", "source": ["def fit(df):\n", "    return df\n"]},
                                {"cell_type": "markdown", "source": ["notes"]}]})
     assert _notebook_code(nb.split("\n")) == ["def fit(df):", "    return df", ""]

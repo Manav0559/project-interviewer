@@ -583,7 +583,7 @@ class Copilot(object):
                 extra = [src.answer(best["turn"], best["j"].quote)] if best is not None and J.related(topic, best) >= 2 else []
                 item = {"text": one_line("%s: %s (%s)" % (pa.project.name, c["claim"], c.get("why", "")), 400),
                         "evidence": src.clean(c["evidence"] + extra)}
-                if answered and not about and c["status"] != "unverifiable":
+                if answered and not extra and c["status"] != "unverifiable":
                     # checked against the repository, but not yet raised with the candidate
                     unc.append({"text": one_line("Not yet discussed (repository says %s): %s" % (c["status"], item["text"]), 400),
                                 "evidence": item["evidence"]})

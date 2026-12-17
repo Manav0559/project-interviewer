@@ -19,8 +19,9 @@ LANG = {
 VENDORED = re.compile(r"(^|/)(node_modules|vendor|vendored|third_party|thirdparty|dist|build|target|obj|"
                       r"\.venv|venv|site-packages|__pycache__|\.next|\.nuxt|coverage|Pods|\.gradle)/|\.min\.(js|css)$|"
                       r"(^|/)(package-lock\.json|yarn\.lock)$", re.I)
-TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec|specs|testing)/|(^|/)test_[^/]*$|_test\.[a-z]+$|\.(test|spec)\.[a-z]+$|"
-                       r"(Test|Tests|Spec)\.(java|kt|cs|swift|scala)$", re.I)
+TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec|specs)/|(^|/)test_[^/]*$|_test\.[a-z]+$|\.(test|spec)\.[a-z]+$", re.I)
+# JVM/.NET/Swift test classes are named FooTest / FooTests / FooSpec (case-sensitive: Contest.java is not a test)
+TEST_CLASS = re.compile(r"(^|/)[A-Za-z0-9_]*(Test|Tests|Spec)\.(java|kt|cs|swift|scala)$")
 CODE_EXT = set(LANG) - {".html", ".css", ".sql", ".sh"}
 DOC_NAMES = ("readme", "license", "changelog", "contributing")
 TEST_PATTERNS = (
@@ -177,7 +178,7 @@ class RepoFacts(object):
 
     def source_files(self):
         """Code files that are not tests (by test-file conventions, not any path containing 'test')."""
-        return [p for p in self.code_files() if not TEST_PATH.search(p)]
+        return [p for p in self.code_files() if not TEST_PATH.search(p) and not TEST_CLASS.search(p)]
 
     def readme(self):
         for path in self.files:

@@ -80,6 +80,16 @@ def _answer_ev(cp, t):
     return ev
 
 
+def _repo_ev(cp, t):
+    """Repository evidence for a turn whose question cites none: the candidate's latest commit in that project."""
+    q = t["q"]
+    for pa in cp.ranked:
+        if q is not None and pa.project.name == q.project and pa.facts is not None and pa.facts.commits:
+            mine = getattr(pa, "mine_commits", []) or []
+            return [cp.src.commit(pa.facts.name, (mine[-1] if mine else pa.facts.commits[-1]).sha)]
+    return []
+
+
 def project_verdict(cp, pa):
     name = pa.project.name
     turns = _turns_for(cp, name)
@@ -186,6 +196,8 @@ def build_report(cp):
         if lv:
             best = max(lv, key=lambda t: (t["j"].level, -t["turn"]))
             ev = src.clean(_answer_ev(cp, best) + [e for t in lv if t is not best for e in _answer_ev(cp, t)][:2])
+            if not any(isinstance(e, dict) and e.get("type") in ("code", "commit", "build") for e in ev):
+                ev = src.clean(ev + _repo_ev(cp, best))
             skills[area] = {"level": best["j"].level, "evidence": ev} if ev else {"level": None, "evidence": []}
         else:
             skills[area] = {"level": None, "evidence": src.clean([e for t in ts for e in _answer_ev(cp, t)][:2])}
@@ -206,12 +218,12 @@ def build_report(cp):
             proj_turns = [t for t in cp.turns if t["j"] is not None and t["j"].level and t["q"] is not None
                           and any(e.get("repo") == t["q"].repo for e in rev)]
             if proj_turns:
-                # the level comes from the best answer about a project that shows the requirement; that answer is cited
-                # only when it is about the requirement itself (shared words or the same file)
+                # the level comes from an answer about a project that shows the requirement: preferably one about the
+                # requirement itself (shared words or the same file), else the best answer about that project
                 topic = (req.text, [e.get("path") for e in rev if isinstance(e, dict) and e.get("path")])
                 best = max(proj_turns, key=lambda t: (min(J.related(topic, t), 3), t["j"].level, -t["turn"]))
                 level = min(best["j"].level, max(1, und))
-                ev = rev[:1] + (_answer_ev(cp, best) if J.related(topic, best) >= 1 else [])
+                ev = rev[:1] + _answer_ev(cp, best)      # the level comes from this answer, so it is always cited
         jd = src.jd(req.text)
         ev = src.clean(([jd] if src.ok(jd) else []) + ev)
         if level is not None and not any(e["type"] != "job_definition" and e["type"] != "job_description" for e in ev):

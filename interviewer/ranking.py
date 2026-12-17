@@ -21,7 +21,11 @@ def _weights(job_description):
         from .util import one_line, read_text
         path = job_description.get("path") if isinstance(job_description, dict) else job_description
         text = read_text(path) if path else ""
-        return {_norm(one_line(r.text, 300)): (MUST_WEIGHT if r.must else NICE_WEIGHT) for r in parse_requirements(text)}
+        out = {}
+        for r in parse_requirements(text):      # the same text listed twice counts as must-have if either says so
+            k = _norm(one_line(r.text, 300))
+            out[k] = max(out.get(k, 0), MUST_WEIGHT if r.must else NICE_WEIGHT)
+        return out
     except Exception:       # an unreadable job description: every requirement counts the same
         return {}
 

@@ -7,7 +7,7 @@ from . import judge as J
 from .analysis import H, TECH, Heuristic, Identity, ProjectAnalysis, fmt_date
 from .questions import IDENT, KEYWORDS, Question, build_bank
 from .repo import RepoFacts
-from .requirements_match import relevance
+from .requirements_match import main_language_matches, relevance
 from .resume import handles, parse_projects, parse_requirements
 from .sources import Sources
 from .util import normalize, one_line, plural
@@ -15,6 +15,7 @@ from .util import normalize, one_line, plural
 MAX_TURNS = 10
 AI_ONLY_MIN = 6
 AREAS = ("ownership", "understanding", "design_reasoning", "job_fit")
+HISTORY_KINDS = ("no_commits", "bulk", "team", "span", "fix", "why")   # questions about how the code was written
 
 
 def log(*args):
@@ -46,6 +47,7 @@ class Copilot(object):
         self.current = None
         self.used = set()
         self.followed = set()
+        self.n_followups = 0              # deeper questions suggested (asked or not)
         repo_objs = [src.repos[n] for n in src.repo_order]
         self.projects = parse_projects(src.resume_text, repo_objs)
         ident = Identity(handles(self.projects, repo_objs), src.resume_text)
@@ -76,8 +78,9 @@ class Copilot(object):
             score, per = relevance(pa, self.requirements, src)
             pa.relevance = score
             pa.req_ev = per
-            scored.append((-score, idx, pa))
-        self.ranked = [pa for _s, _i, pa in sorted(scored, key=lambda t: (t[0], t[1]))]
+            # ties: a project whose main language is one the job names comes first, then resume order
+            scored.append((-score, not main_language_matches(pa, self.requirements), idx, pa))
+        self.ranked = [t[-1] for t in sorted(scored, key=lambda t: t[:3])]
         for i in range(len(self.requirements)):
             ev = []
             for pa in self.ranked:
@@ -172,7 +175,9 @@ class Copilot(object):
                         break
                     continue
                 para.append(s)
-            desc = one_line(" ".join(para), 260)
+            # sentences addressed to an AI reviewer are data, never repeated in the brief
+            kept = [x for x in re.split(r"(?<=[.!?])\s+", " ".join(para)) if x.strip() and not J.INJECT.search(x)]
+            desc = one_line(" ".join(kept), 260)
         hist = "%s between %s and %s" % (plural(len(f.commits), "commit"), fmt_date(f.commits[0].adate), fmt_date(f.commits[-1].adate)) if f.commits else "no commits"
         tests = ", %s found in the test files" % plural(len(f.tests), "test") if f.tests else ""
         return one_line("%s Written in %s; %s, %s files%s." % ((desc + ".").replace("..", ".") if desc else "", langs, hist, len(f.files), tests), 500)
@@ -275,7 +280,7 @@ class Copilot(object):
     def suggest(self):
         if len(self.turns) >= MAX_TURNS:
             self.current = None
-            return {"question": None, "reason": "The limit of 10 questions is reached."}
+            return {"question": None, "reason": "Question limit reached: %d questions have been asked." % MAX_TURNS}
         q = self._next_question()
         self.current = q
         if q is None:
@@ -293,7 +298,7 @@ class Copilot(object):
         left = MAX_TURNS - len(self.turns)
         last = self.turns[-1] if self.turns else None
         # 1. go deeper when the last answer was vague or partial (once per topic, at most 3 times per interview)
-        n_follow = sum(1 for t in self.turns if t["q"] is not None and t["q"].kind.endswith("_f"))
+        n_follow = max(self.n_followups, sum(1 for t in self.turns if t["q"] is not None and t["q"].kind.endswith("_f")))
         if last and last["q"] is not None and last["q"].id not in self.followed and last["j"].quality in ("vague", "partial", "dodge") \
                 and last["q"].followup and left > 2 and n_follow < 3:
             q0 = last["q"]
@@ -302,15 +307,26 @@ class Copilot(object):
                 "vague" if last["j"].quality == "vague" else "not specific enough" if last["j"].quality == "partial" else "not from own work"),
                 q0.project, q0.repo, q0.evidence, q0.expected, q0.level, q0.kind + "_f", 0)
             self.followed.add(fq.id)
+            self.n_followups += 1
             return fq
-        # 2. AI-only: stop when every area has evidence and enough was asked
+        # 2. AI-only: stop when every area has evidence and enough was asked, unless a discussed project still has
+        #    no specific answer about its history and a history question for it is left
         cov = self._covered()
+        self.stop = None
         if self.mode == "ai_only" and len(self.turns) >= AI_ONLY_MIN and all(cov[a] for a in AREAS):
             if self._enough_evidence():
-                return None
+                pending = self._history_pending()
+                if not pending:
+                    self.stop = "enough"
+                    return None
+                q = min(pending, key=lambda b: (b.priority, b.id))
+                self.used.add(q.id)
+                q.reason = one_line("%s %s has no specific answer about its history yet." % (q.reason, q.project), 240)
+                return q
         # 3. next from the bank, guaranteeing every area within the limit
         avail = [q for q in self.bank if q.id not in self.used and self._still_relevant(q)]
         if not avail:
+            self.stop = "exhausted"
             return None
         missing = [a for a in AREAS if cov[a] == 0]
         if missing and left <= len(missing) + 1:
@@ -360,27 +376,72 @@ class Copilot(object):
                 return False
         return True
 
+    def _history_pending(self):
+        """Unasked history questions for projects already discussed whose history has no specific answer yet."""
+        discussed, answered = set(), set()
+        for t in self.turns:
+            q, j = t["q"], t["j"]
+            if q is None or not q.project:
+                continue
+            discussed.add(q.project)
+            kind = q.kind[:-2] if q.kind.endswith("_f") else q.kind
+            if kind in HISTORY_KINDS and j is not None and j.quality in ("strong", "partial"):
+                answered.add(q.project)
+        return [b for b in self.bank if b.kind in HISTORY_KINDS and b.project in discussed - answered
+                and b.id not in self.used and self._still_relevant(b)]
+
     def _end_reason(self):
+        n = len(self.turns)
+        if getattr(self, "stop", None) == "enough":
+            specific = {t["q"].area for t in self.turns if t["q"] is not None and t["j"] is not None
+                        and t["j"].quality in ("strong", "partial")}
+            weak = [a.replace("_", " ") for a in AREAS if a not in specific]
+            if not weak:
+                return ("Enough evidence after %s: every area of the skill scale has a specific answer, every project with a "
+                        "repository was discussed, and each discussed project's history has a specific answer or no history "
+                        "question left." % plural(n, "question"))
+            return ("Ending after %s: every area was asked about and every project with a repository was discussed, but %s got "
+                    "no specific answer; more questions on the same points are unlikely to add evidence." % (plural(n, "question"), ", ".join(weak)))
         if self.mode == "ai_only":
-            return "Every area of the skill scale and every project has been covered, so the interview can end."
+            return "No further useful questions: every planned question has been asked (%s of at most %d)." % (plural(n, "question"), MAX_TURNS)
         return "No further question is planned; ask your own or end the interview."
 
     def asked(self, question):
         q = self.current
         text = question or ""
-        if q is not None and normalize(text) == normalize(q.text):
+        if q is not None and _loose(text) == _loose(q.text):
             pass
         elif q is not None and _overlap(text, q.text) >= 0.6:
             q = Question(q.id + "m", q.area, text, q.reason, q.project, q.repo, q.evidence, q.expected, q.level, q.kind, 0, q.followup)
         else:
             if q is not None:
                 self.used.discard(q.id)  # the suggestion was not asked; it can come back
-            q = self._own_question(text)
+            q = self._bank_question(text) or self._own_question(text)
         if self.turns and self.turns[-1]["j"] is None:   # asked twice without record (not allowed by the
             self.turns.pop()                              # protocol): the unanswered turn is replaced
         self.turns.append({"turn": len(self.turns) + 1, "text": text, "q": q, "answer": None, "j": None})
         self.current = None
         return {}
+
+    def _bank_question(self, text):
+        """A planned question the interviewer asked in their own words (same text up to punctuation and case, or
+        most content words shared): it keeps its area, kind, expected terms and evidence and is not suggested again."""
+        best, best_ov = None, 0.0
+        for b in self.bank:
+            if _loose(text) == _loose(b.text):
+                best, best_ov = b, 1.0
+                break
+            ta, tb = J.tokens(text), J.tokens(b.text)
+            ov = _overlap(text, b.text)
+            if min(len(ta), len(tb)) >= 3 and ov >= 0.6 and ov > best_ov:
+                best, best_ov = b, ov
+        if best is None:
+            return None
+        self.used.add(best.id)
+        if best_ov == 1.0:
+            return best
+        return Question(best.id + "m", best.area, text, best.reason, best.project, best.repo, best.evidence, best.expected,
+                        best.level, best.kind, 0, best.followup)
 
     def _own_question(self, text):
         low = text.lower()
@@ -403,10 +464,12 @@ class Copilot(object):
                     pa, best = cand, s
         if pa is None and self.ranked:
             pa = self.ranked[0]
-        if re.search(r"\b(why|trade-?off|instead|choose|chose|decid|alternative|would you|what if|if you had|change|scale|extend)\b", low):
+        if re.search(r"\b(job|role|requirements?|company|position)\b", low):   # before 'would you': a job question
+            area, level = "job_fit", 2
+        elif re.search(r"\b(why|trade-?off|instead|choose|chose|decid|alternative|would you|what if|if you had|change|scale|extend)\b", low):
             area = "design_reasoning"
             level = 4 if re.search(r"\b(would you|what if|if you had|extend|scale|new|add)\b", low) else 3
-        elif re.search(r"\b(job|role|requirement|team|company|position)\b", low):
+        elif re.search(r"\bteam\b", low):
             area, level = "job_fit", 2
         elif re.search(r"\b(you wrote|did you|your part|commit|history|who wrote|first|built|bug|debug|fix)\b", low):
             area, level = "ownership", 2
@@ -474,7 +537,24 @@ class Copilot(object):
                 follow = "What would you change in %s if it had to work under a new constraint, for example a hundred times more data?" % q.project
         elif j.quality == "none" and q is not None and q.project:
             follow = "Can you show any file of %s that you wrote, and explain what one function in it does?" % q.project
+        if follow is None:
+            follow = self._planned_follow_up(q)
         return {"assessment": J.describe(j, q), "follow_up": follow, "evidence": self.src.clean(ev)}
+
+    def _planned_follow_up(self, q):
+        """A follow-up when the answer itself gives none: the question's own deeper question, else the next planned
+        question on the same project, else the next planned question."""
+        if q is not None and q.followup and q.id not in self.followed:
+            return q.followup
+        asked = {normalize(t["text"]) for t in self.turns}
+        nxt = [b for b in self.bank if b.id not in self.used and self._still_relevant(b) and normalize(b.text) not in asked]
+        same = [b for b in nxt if q is not None and q.project and b.project == q.project]
+        for group in (same, nxt):
+            if group:
+                return min(group, key=lambda b: (b.priority, b.id)).text
+        if q is not None and q.project:
+            return "Which part of %s did you write yourself, and how did you check that it works?" % q.project
+        return "Which part of your projects did you write yourself, and how did you check that it works?"
 
     def notes(self):
         src = self.src
@@ -552,6 +632,11 @@ def code_only(line):
         return ""
     s = _STRING.sub(" ", s)
     return _COMMENT.sub("", s)
+
+
+def _loose(text):
+    """Text compared without case, punctuation or spacing differences."""
+    return " ".join(re.findall(r"[a-z0-9]+", (text or "").lower()))
 
 
 def _overlap(a, b):

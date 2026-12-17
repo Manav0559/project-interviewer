@@ -26,19 +26,32 @@ LANGS = {"python": "Python", "java": "Java", "javascript": "JavaScript", "node":
          "php": "PHP", "c#": "C#", "html": "HTML", "css": "CSS", "sql": "SQL"}
 
 
+def languages(label):
+    """Programming languages a requirement label names (the label is the part before a colon)."""
+    out = []
+    for word, lang in sorted(LANGS.items()):
+        if re.search(r"(?<![a-z+#])" + word + r"(?![a-z+#])", label.lower()) and lang not in out:
+            out.append(lang)
+    return out
+
+
 def match(req, pa, src):
-    """List of evidence objects from one project that relate to the requirement (may be empty)."""
+    """List of evidence objects from one project that relate to the requirement (may be empty).
+
+    Only the requirement's label decides what counts (incidental words of its text, such as 'tested' in
+    'Python: clear, tested scripts', do not), and a requirement that names a language accepts only code in that
+    language (SQL also inside code of another language: an embedded query is SQL)."""
     f = pa.facts
     if f is None:
         return []
     repo = f.name
-    low = req.text.lower()
+    low = req.label.lower()
+    langs = languages(req.label)
     ev = []
-    for word, lang in sorted(LANGS.items()):
-        if re.search(r"(?<![a-z+#])" + word + r"(?![a-z+#])", req.label.lower()):
-            files = [p for p in f.source_files() if lang in _lang_of(p)]
-            if files:
-                ev.append(src.code(repo, files[0], 1, min(10, len(f.repo.file_lines(files[0]) or [1]))))
+    for lang in langs:
+        files = [p for p in f.source_files() if _is_lang(p, lang)]
+        if files:
+            ev.append(src.code(repo, files[0], 1, min(10, len(f.repo.file_lines(files[0]) or [1]))))
     for trig, how in SIGNALS:
         if not re.search(trig, low):
             continue
@@ -73,13 +86,29 @@ def match(req, pa, src):
             hits = f.grep(how, paths=f.source_files(), flags=0, limit=1)
             if hits:
                 ev.append(src.code(repo, hits[0][0], hits[0][1]))
-    return [e for e in ev if e and src.ok(e)]
+    ev = [e for e in ev if e and src.ok(e)]
+    if langs:
+        ev = [e for e in ev if e["type"] != "code" or "SQL" in langs or any(_is_lang(e["path"], l) for l in langs)]
+    return ev
 
 
 def _lang_of(path):
     from .repo import LANG
     import os
     return LANG.get(os.path.splitext(path)[1].lower(), "")
+
+
+def _is_lang(path, lang):
+    return lang in _lang_of(path).split("/")
+
+
+def main_language_matches(pa, requirements):
+    """True when the project's main language is one the job names."""
+    f = pa.facts
+    if f is None or not f.lang:
+        return False
+    named = {l for r in requirements for l in languages(r.label)}
+    return f.lang[0][0] in named
 
 
 def relevance(pa, requirements, src):

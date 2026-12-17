@@ -96,6 +96,27 @@ def test_language_requirement_needs_that_language():
     assert languages(Requirement("Python: clear, tested scripts in Go", True).label) == ["Python"]  # only the label counts
 
 
+def test_own_question_reuses_bank_question():
+    from load import start_args
+    from interviewer.copilot import Copilot
+    cp = Copilot(); cp.start(**start_args("candidate_01"))
+    b = [q for q in cp.bank if q.kind.startswith("jobfit")][0]
+    cp.asked(b.text.upper().replace("?", " ?!"))                # same question, other case and punctuation
+    q = cp.turns[-1]["q"]
+    assert (q.area, q.kind, q.expected) == (b.area, b.kind, b.expected) and q.evidence == b.evidence
+    assert b.id in cp.used
+    cp.record("I wrote the SQL queries in store.py.")
+    for _ in range(9):
+        s = cp.suggest()
+        if s["question"] is None:
+            break
+        assert s["question"] != b.text
+        cp.asked(s["question"]); cp.record("I do not remember.")
+    cp2 = Copilot(); cp2.start(**start_args("candidate_01"))
+    cp2.asked("What would you bring to this role from your own projects?")
+    assert cp2.turns[-1]["q"].area == "job_fit"
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

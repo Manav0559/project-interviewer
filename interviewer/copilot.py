@@ -369,19 +369,39 @@ class Copilot(object):
     def asked(self, question):
         q = self.current
         text = question or ""
-        if q is not None and normalize(text) == normalize(q.text):
+        if q is not None and _loose(text) == _loose(q.text):
             pass
         elif q is not None and _overlap(text, q.text) >= 0.6:
             q = Question(q.id + "m", q.area, text, q.reason, q.project, q.repo, q.evidence, q.expected, q.level, q.kind, 0, q.followup)
         else:
             if q is not None:
                 self.used.discard(q.id)  # the suggestion was not asked; it can come back
-            q = self._own_question(text)
+            q = self._bank_question(text) or self._own_question(text)
         if self.turns and self.turns[-1]["j"] is None:   # asked twice without record (not allowed by the
             self.turns.pop()                              # protocol): the unanswered turn is replaced
         self.turns.append({"turn": len(self.turns) + 1, "text": text, "q": q, "answer": None, "j": None})
         self.current = None
         return {}
+
+    def _bank_question(self, text):
+        """A planned question the interviewer asked in their own words (same text up to punctuation and case, or
+        most content words shared): it keeps its area, kind, expected terms and evidence and is not suggested again."""
+        best, best_ov = None, 0.0
+        for b in self.bank:
+            if _loose(text) == _loose(b.text):
+                best, best_ov = b, 1.0
+                break
+            ta, tb = J.tokens(text), J.tokens(b.text)
+            ov = _overlap(text, b.text)
+            if min(len(ta), len(tb)) >= 3 and ov >= 0.6 and ov > best_ov:
+                best, best_ov = b, ov
+        if best is None:
+            return None
+        self.used.add(best.id)
+        if best_ov == 1.0:
+            return best
+        return Question(best.id + "m", best.area, text, best.reason, best.project, best.repo, best.evidence, best.expected,
+                        best.level, best.kind, 0, best.followup)
 
     def _own_question(self, text):
         low = text.lower()
@@ -404,10 +424,12 @@ class Copilot(object):
                     pa, best = cand, s
         if pa is None and self.ranked:
             pa = self.ranked[0]
-        if re.search(r"\b(why|trade-?off|instead|choose|chose|decid|alternative|would you|what if|if you had|change|scale|extend)\b", low):
+        if re.search(r"\b(job|role|requirements?|company|position)\b", low):   # before 'would you': a job question
+            area, level = "job_fit", 2
+        elif re.search(r"\b(why|trade-?off|instead|choose|chose|decid|alternative|would you|what if|if you had|change|scale|extend)\b", low):
             area = "design_reasoning"
             level = 4 if re.search(r"\b(would you|what if|if you had|extend|scale|new|add)\b", low) else 3
-        elif re.search(r"\b(job|role|requirement|team|company|position)\b", low):
+        elif re.search(r"\bteam\b", low):
             area, level = "job_fit", 2
         elif re.search(r"\b(you wrote|did you|your part|commit|history|who wrote|first|built|bug|debug|fix)\b", low):
             area, level = "ownership", 2
@@ -553,6 +575,11 @@ def code_only(line):
         return ""
     s = _STRING.sub(" ", s)
     return _COMMENT.sub("", s)
+
+
+def _loose(text):
+    """Text compared without case, punctuation or spacing differences."""
+    return " ".join(re.findall(r"[a-z0-9]+", (text or "").lower()))
 
 
 def _overlap(a, b):

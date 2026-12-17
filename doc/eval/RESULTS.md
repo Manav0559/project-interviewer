@@ -318,3 +318,15 @@ on genuine answers. Not a scoring change on any answer set, so no blind-set meas
 Identifier lists (same day): an answer naming 4+ repository words that make up over half its words is at most partial
 (audit repro "find_slot used_ slots_ capacity size_t table_tombstones because otherwise" was strong, now partial). Answers
 affected on v2-v5: 0 of 768. Declared as a heuristic in every report.
+
+## Interviewer fixes from the audit (17 Dec), measured on read sets v2-v5 (correct verdicts of 24 each)
+Before (D+E + judge fixes above): 14 / 14 / 17 / 15 (60 of 96). Each fix alone on top of that:
+relevance by requirement label and language 14/13/16/16 (59); own questions reuse the plan 13/14/15/15 (57);
+follow-ups always given 14/14/17/15 (60); AI-only stop rule 15/14/19/14 (62). All together: 12/12/15/15 (54).
+Bars: v2 84.4/35.4/36.0/0.0/10.4, v3 84.4/33.3/52.0/0.0/9.4, v4 58.3/61.5/0.0/1.0/7.3, v5 50.0/71.9/4.0/0.0/2.1.
+Every lost verdict is a genuine author going from Author to Inconclusive; no Not Author on genuine answers; bars 4/5
+unchanged or better. Why it drops: the evaluation asks plan questions in its own order; before the fix such a question
+lost its kind and expected terms (it was judged as the interviewer's own question), so history questions escaped the
+history gate. With the fix the evaluation matches what happens when an interviewer picks a question from the plan,
+and the history gate costs nervous authors more than measured before. Adopted as correctness fixes; the history gate
+is the next thing to measure on a fresh blind set. Gate: units 18/18, harness 12/12, docker build, trust 0/54.

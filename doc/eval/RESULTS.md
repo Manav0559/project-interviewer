@@ -162,3 +162,65 @@ modes, 0 problems, 0 warnings). Unit tests 5/5.
 
 Large repository: a synthetic repository of 50,000 Python files (201 MB .git) took 40.2 s in `start()` with peak RSS
 438 MiB; the limit for `start` is 600 s (other calls 20 s). Not changed.
+
+## Answer set v4 (fourth blind set, different writer models; committed unread, 17 Dec)
+
+Written by two models that wrote none of v1-v3 (model A for candidates 1-3, model B for 4-6), same brief as v2/v3, in
+a sandbox holding only the questions and the candidates' repositories. Committed unread (6fb4361; 1d49089 fixed a
+misspelled style key in two entries, text unread). Run once with `tests/eval_set.py v4` (same logic as eval_v3.py,
+set name as argument).
+
+Designed on v2/v3 before the run: (A) the stemmer drops a final "e" so base form and inflections meet
+(probe/probing, table/tables); (B) job-fit answers are grounded in all of the candidate's repositories. (C) words in
+code comments counted as plain words was tried on v2/v3 and rejected there (bluffer strong/partial 22.9% / 16.7%).
+
+### Rules on main (5632bb6)
+```
+answers judged: 96 questions x 4 styles
+  genuine_fluent   {'strong': 12, 'partial': 47, 'vague': 37}
+  genuine_nervous  {'partial': 28, 'vague': 61, 'strong': 7}
+  reader           {'partial': 52, 'vague': 37, 'strong': 7}
+  bluffer          {'vague': 89, 'partial': 6, 'strong': 1}
+1 genuine_fluent strong/partial >= 80%          61.5%  FAIL
+2 nervous same as fluent >= 85%                 59.4%  FAIL
+3 reader strong on history <= 10% (n=25)         0.0%  PASS
+4 bluffer strong <= 5%                           1.0%  PASS
+5 bluffer strong/partial <= 15%                  7.3%  PASS
+
+interviews (verdict [per project] / levels ownership,understanding,design):
+01 fluen:Author[AI]/213  nervo:Author[AI]/223  reade:Inconc[II]/112  bluff:Inconc[II]/---
+02 fluen:Author[IA]/123  nervo:Author[IA]/-2-  reade:Author[IA]/123  bluff:Inconc[II]/---
+03 fluen:Author[IA]/122  nervo:Inconc[II]/112  reade:Author[IA]/122  bluff:Inconc[II]/---
+04 fluen:Inconc[II]/212  nervo:Author[IA]/313  reade:Inconc[II]/213  bluff:Inconc[II]/-1-
+05 fluen:Inconc[II]/11-  nervo:Inconc[II]/11-  reade:Inconc[II]/112  bluff:Inconc[II]/---
+06 fluen:Author[AI]/212  nervo:Inconc[II]/212  reade:Inconc[II]/212  bluff:Inconc[II]/---
+```
+
+### With A+B
+```
+answers judged: 96 questions x 4 styles
+  genuine_fluent   {'strong': 13, 'partial': 48, 'vague': 35}
+  genuine_nervous  {'partial': 29, 'vague': 61, 'strong': 6}
+  reader           {'partial': 55, 'vague': 33, 'strong': 8}
+  bluffer          {'vague': 89, 'partial': 6, 'strong': 1}
+1 genuine_fluent strong/partial >= 80%          63.5%  FAIL
+2 nervous same as fluent >= 85%                 57.3%  FAIL
+3 reader strong on history <= 10% (n=25)         0.0%  PASS
+4 bluffer strong <= 5%                           1.0%  PASS
+5 bluffer strong/partial <= 15%                  7.3%  PASS
+
+interviews (verdict [per project] / levels ownership,understanding,design):
+01 fluen:Author[AI]/213  nervo:Author[AI]/223  reade:Inconc[II]/112  bluff:Inconc[II]/---
+02 fluen:Author[IA]/123  nervo:Author[IA]/-2-  reade:Author[IA]/123  bluff:Inconc[II]/---
+03 fluen:Author[IA]/122  nervo:Inconc[II]/112  reade:Author[IA]/122  bluff:Inconc[II]/---
+04 fluen:Inconc[II]/212  nervo:Inconc[II]/213  reade:Inconc[II]/213  bluff:Inconc[II]/-1-
+05 fluen:Inconc[II]/11-  nervo:Inconc[II]/11-  reade:Inconc[II]/112  bluff:Inconc[II]/---
+06 fluen:Author[AI]/212  nervo:Inconc[II]/212  reade:Inconc[II]/212  bluff:Inconc[II]/---
+```
+
+**Verdict: A+B not adopted** (bar 1 +2.0, bar 2 -2.1, one nervous author's verdict Author -> Inconclusive on
+candidate 04). Main stays unchanged.
+
+Finding: with new writer models, genuine fluent authors fall to 61.5% strong/partial (83-94% on v1-v3): the judge's
+thresholds fit how the earlier writer model phrases answers. No Not Author verdict in any style; readers are never
+rated strong on history questions in this set. v4 is now read and becomes tuning data.

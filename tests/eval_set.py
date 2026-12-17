@@ -38,7 +38,7 @@ for cid in sorted({q["candidate"] for q in qs}):
     for q in [x for x in qs if x["candidate"] == cid]:
         Q = bank.get(norm(q["question"])) or cp._own_question(q["question"])
         got = {}
-        vocab = cp.vocab_for(Q)
+        vocab = cp.vocab_for(Q) if hasattr(cp, "vocab_for") else (cp.vocab.get(Q.repo, set()) if Q.repo else set().union(*cp.vocab.values()))
         absent = cp.absent.get(Q.repo, {}) if Q.repo else {}
         for st in STYLES:
             j = J.judge(Q, ans[q["id"]][st], vocab, absent, cp.public)

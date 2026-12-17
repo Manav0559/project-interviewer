@@ -413,5 +413,6 @@ JPA declared in go.mod and build.gradle; README.md was named in a question; Mark
 
 After the fixes: all 9 true claims verified, all 4 false technology claims contradicted, the 3 inflated duration
 claims contradicted (1) or unverifiable (2, the history covers 25-80% of the claim); job fit shows command-line tools
-and JPA. Still open: a resume date range starting two years before the first commit (Rust) is not flagged.
+and JPA. A resume start date 31 months before the first commit (Rust) is now raised as a question (declared
+threshold early_start_months = 6; a note, not a penalty).
 The answer sets v2-v7 give the same verdicts and bars as before these fixes.

@@ -171,6 +171,9 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
                     "Another person also" if n_others == 1 else "Several people", name),
                     "Ownership check: " + text, name, repo, ev, exp, 2, "team", 6 + base,
                     followup="In your part of %s, what does %s do?" % (name, top_files[0] if top_files else "your main file"))
+            elif kind == "early":
+                add("ownership", "The resume dates %s from earlier than its first commit. What did the work look like before that commit, and where is it now?" % name,
+                    "Ownership check: " + text, name, repo, ev, readme_terms(f, 6), 2, "early", 13 + base)
             elif kind == "span":
                 add("ownership", "The history of %s covers only a few days but the resume gives a longer period. How was the work spread over that time?" % name,
                     "Ownership check: " + text, name, repo, ev, [], 2, "span", 12 + base)

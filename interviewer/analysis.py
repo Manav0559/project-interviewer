@@ -25,6 +25,7 @@ H = {
     "duration_verified": (0.8, "A claim of working on a project for some period counts as verified only when the commit history spans at least 80% of it; between a quarter and 80% the history neither backs nor refutes it."),
     "span_ratio": (0.25, "The commit history should cover at least a quarter of the period the resume claims; less means the dates on the resume are not backed by the history."),
     "test_count_tolerance": (0.1, "A claimed test count within 10% (or 2 tests) of the count found in the build output or the test files is treated as matching; tests are often added after a resume is written."),
+    "early_start_months": (6, "A first commit more than 6 months after the start date on the resume is reported as a question (work often starts before the repository does, so this is a note, not a penalty)."),
     "late_commit_days": (60, "Commits more than 60 days after the claimed end date are reported (polish added later can be legitimate, so this is a note, not a penalty)."),
     "date_gap_days": (30, "Author and committer dates more than 30 days apart on the same commit suggest rewritten history."),
 }
@@ -177,6 +178,13 @@ class ProjectAnalysis(object):
                 "%s: history length as a share of the period on the resume" % repo, ratio, "span_ratio",
                 "history matches the claimed period" if self.span_ok else
                 "history has commits on %s over %s but the resume claims %s" % (plural(len(days), "day"), "less than a day" if first_days < 1 else "%.0f days" % first_days, plural(claimed, "month"))))
+            gap_months = month_index(commits[0].adate) - p.start
+            if gap_months > H["early_start_months"][0] and self.span_ok:
+                self.heuristics.append(Heuristic("%s: months from the start date on the resume to the first commit" % repo, gap_months,
+                                                 "early_start_months", "the repository starts later than the resume says"))
+                self.flags.append(("early", "The resume dates the project from %s, but its first commit is from %s (%d months later)." % (
+                    "%d-%02d" % (p.start // 12, p.start % 12 + 1),
+                    fmt_date(commits[0].adate), gap_months), [self.src.commit(repo, commits[0].sha)]))
             late = [c for c in commits if month_index(c.adate) > p.end and (c.adate - commits[0].adate) > 0
                     and (month_index(c.adate) - p.end) * 30 > H["late_commit_days"][0]]
             if late:

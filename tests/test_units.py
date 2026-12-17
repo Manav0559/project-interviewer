@@ -374,6 +374,12 @@ def test_requirement_signals_for_other_ecosystems():
     assert cli and re.search(cli[0], 'import "github.com/spf13/cobra"') and re.search(cli[0], "use clap::Parser;")
     assert re.search(TECH["jpa"], "spring-boot-starter-data-jpa") and not re.search(TECH["jpa"], "jpeg")
 
+
+def test_early_start_threshold_declared():
+    from interviewer.analysis import H
+    from interviewer.verdict import JUDGE_HEURISTICS
+    assert H["early_start_months"][0] == 6 and "6 months" in H["early_start_months"][1]
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

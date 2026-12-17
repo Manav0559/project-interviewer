@@ -37,6 +37,11 @@ JUDGE_HEURISTICS = [
     ("answer judge: facts needed for a partly specific answer", "%g (or %g with a reason given)" % (J.PARTIAL_FACTS, 0.5),
      "Same fact count as above; chosen so that one named identifier of the repository makes an answer partly specific.",
      lambda t: _q(t, "partial"), "partly specific answer"),
+    ("answer judge: share of repository words that makes an answer a list", "more than %g of the words, with %d or more named" % (J.LIST_SHARE, J.LIST_MIN_IDENTS),
+     "An answer that is mostly repository identifiers with little explanation around them is at most partly specific: naming "
+     "files and functions can be copied from the repository; explaining what they do cannot. No answer in the four answer "
+     "sets was affected; it stops keyword lists from being rated specific.",
+     lambda t: t["j"] is not None and getattr(t["j"], "listing", False), "answer that was mostly a list"),
     ("verdict: specific answers needed for Author", 1,
      "Author needs at least one specific answer about the project on top of a history that shows the candidate's work.",
      lambda t: _q(t, "strong"), "specific answer"),

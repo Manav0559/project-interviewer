@@ -74,6 +74,8 @@ def tokens(text):
 
 
 # Judge thresholds (declared as heuristics in the report).
+LIST_MIN_IDENTS = 4   # repository words named ...
+LIST_SHARE = 0.5      # ... making up more than this share of the answer's words: a list, not an explanation
 GROUNDED_WEIGHT = 0.75   # an identifier of this repository named in the answer, not among the question's expected facts
 PLAIN_WORD_WEIGHT = 0.5   # a plain word found in the code counts half of an identifier
 STRONG_FACTS = 2        # facts needed for a specific answer (one more without a reason on why-questions)
@@ -95,6 +97,7 @@ class Judgment(object):
         self.quote = None         # a short exact quote of the answer
         self.reasoning = False
         self.experience = False   # recounts what was noticed, tried or went wrong
+        self.listing = False      # mostly a list of repository words, no explanation around them
         self.unsure = False       # says they are not sure or do not remember (never counted as disowning)
 
 
@@ -190,6 +193,12 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
         j.quality = "partial"
     else:
         j.quality = "vague"
+    # a list of identifiers is not an explanation: when repository words make up most of the answer, at most partial
+    words = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text)
+    j.listing = len(ident) + len(j.matched) >= LIST_MIN_IDENTS and len(words) > 0 and \
+        sum(1 for w in words if stem(w) in vocab or stem(w) in exp_st or w.lower() in vocab) / len(words) > LIST_SHARE
+    if j.listing and j.quality == "strong":
+        j.quality = "partial"
     if not expected and question is not None and question.kind in ("bulk", "span", "team", "no_commits", "claim", "norepo"):
         # history questions: judged on concrete repository facts named, not on story telling
         j.quality = "strong" if len(j.grounded) >= 3 else "partial" if j.grounded else "vague"

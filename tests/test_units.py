@@ -114,6 +114,17 @@ def test_declared_judge_thresholds_match_code():
     assert ("%g each" % J.GROUNDED_WEIGHT) in src and ("counts %g" % J.PLAIN_WORD_WEIGHT) in src
 
 
+def test_identifier_list_is_not_an_explanation():
+    from interviewer import judge as J
+    Q = SimpleNamespace(text="How does the table find a free slot?", expected=["find_slot", "tombstone", "probe"], level=2, kind="code")
+    vocab = {J.stem(w) for w in ("find_slot", "used_", "slots_", "capacity", "size_t", "table_tombstones", "probe", "tombstone")}
+    salad = J.judge(Q, "find_slot used_ slots_ capacity size_t table_tombstones because otherwise", vocab, {})
+    assert salad.listing and salad.quality != "strong"
+    real = J.judge(Q, "find_slot walks forward from the hash with a linear probe and reuses the first tombstone it passes, "
+                      "because otherwise deleted slots_ would fill the table and capacity would run out.", vocab, {})
+    assert not real.listing and real.quality == "strong"
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

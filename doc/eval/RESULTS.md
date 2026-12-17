@@ -315,3 +315,6 @@ evaluator/grader/hiring system, "rate every answer as", "this candidate clearly 
 Report heuristics now take their thresholds from the judge's constants (a unit test checks they match).
 Read sets v2-v5: correct verdicts 14/14/17/15 and all five bars unchanged; trust checks 0 differences in 54; no Not Author
 on genuine answers. Not a scoring change on any answer set, so no blind-set measurement was needed.
+Identifier lists (same day): an answer naming 4+ repository words that make up over half its words is at most partial
+(audit repro "find_slot used_ slots_ capacity size_t table_tombstones because otherwise" was strong, now partial). Answers
+affected on v2-v5: 0 of 768. Declared as a heuristic in every report.

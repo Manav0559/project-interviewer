@@ -254,6 +254,7 @@ def parse_requirements(jd_text):
     reqs, sentences = [], []
     section = None
     must = True
+    last_bullet = False
     for line in jd_text.split("\n"):
         s = line.strip()
         low = s.lower().strip("#*: ")
@@ -268,7 +269,14 @@ def parse_requirements(jd_text):
         m = _BULLET.match(line)
         if m and section == "req":
             reqs.append(Requirement(m.group(1).strip(), must))
-        elif section == "req" and s.startswith("|") and not re.fullmatch(r"[|:\-\s]+", s):
+            last_bullet = True
+            continue
+        if section == "req" and last_bullet and s and line.startswith((" ", "\t")) and not s.startswith("|"):
+            r = reqs[-1]        # a bullet wrapped onto an indented line: the rest of the same requirement
+            reqs[-1] = Requirement(r.text + " " + s, r.must)
+            continue
+        last_bullet = False
+        if section == "req" and s.startswith("|") and not re.fullmatch(r"[|:\-\s]+", s):
             cells = [c.strip() for c in s.strip("|").split("|") if c.strip()]
             if cells and cells[0].lower() not in ("skill", "requirement", "requirements", "technology", "area"):
                 reqs.append(Requirement(" ".join(cells[:2]) if len(cells) > 1 else cells[0], must))

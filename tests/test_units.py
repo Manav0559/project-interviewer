@@ -319,6 +319,15 @@ def test_evidence_preference_and_fix_commits():
     assert not FIX.search("error classes, 409 for a status that is not allowed")
     assert FIX.search("fix: sqlite was not enforcing the foreign key") and FIX.search("two events in the same second gave a wrong status")
 
+
+def test_wrapped_requirement_bullets():
+    from interviewer.resume import parse_requirements
+    jd = "## Requirements\n- Testing: writes unit tests for own code and can say what a test covers and\n  what it does not.\n- SQL: joins\n\n## Nice to have\n- Docker basics\n"
+    r = parse_requirements(jd)
+    assert [x.text for x in r] == ["Testing: writes unit tests for own code and can say what a test covers and what it does not.",
+                                   "SQL: joins", "Docker basics"], r
+    assert [x.must for x in r] == [True, True, False]
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

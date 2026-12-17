@@ -15,10 +15,16 @@ from .util import normalize
 NON_ANSWER = re.compile(
     r"^\s*(i\s*(do\s*n[o']?t|dont|cannot|can'?t)\s*(know|remember|recall|say)|no idea|not sure|pass|skip|"
     r"i forgot|idk|n/?a|nothing|-+|\.+)\W*$", re.I)
-DODGE = re.compile(r"\b(i (do ?n[o']?t|dont) (know|remember|recall)|no idea|not sure|forgot|someone else|my (friend|teammate|senior) (did|wrote)|"
-                   r"(copied|took) (it )?from|followed a tutorial|chatgpt (wrote|made)|ai (wrote|generated)|"
+# Saying the work was not one's own. Only this counts against ownership ("dodge"): uncertainty is not disowning.
+DODGE = re.compile(r"\b(someone else|my (friend|teammate|senior|brother|sister) (did|wrote|made|built)|"
+                   r"(copied|took) (it|this|the code|most of it)? ?from|followed a tutorial|chatgpt (wrote|made|generated)|"
+                   r"(ai|copilot|claude|gemini) (wrote|generated|made)|"
                    r"(the|my) (team|teammates|group|friends?) (did|wrote|built|made) (most|all|almost all|the (main|core|backend))|"
-                   r"i (only|mainly|just) (did|worked on) the (styling|css|readme|docs|ui colou?rs))\b", re.I)
+                   r"i (only|mainly|just) (did|worked on) the (styling|css|readme|docs|ui colou?rs)|(it'?s|it is|that'?s|this is) not (my|mine)|"
+                   r"i did ?n[o']?t (write|build|make) (it|this|that|most of it))\b", re.I)
+# Uncertainty ("not sure", "I forgot"): a nervous author says this too. It is noted but never treated as disowning.
+UNSURE = re.compile(r"\b(i (do ?n[o']?t|dont) (know|remember|recall)|no idea|not (really )?sure|i forgot|forgot|can'?t remember|"
+                    r"don'?t quite remember)\b", re.I)
 REASON = re.compile(r"\b(because|since|so that|so the|so it|otherwise|instead of|rather than|trade[- ]?off|cost|downside|"
                     r"faster|slower|simpler|safer|cheaper|avoid|prevent|problem was|the issue was|reason|that way|which means|"
                     r"else|if not|due to|caused|cause)\b", re.I)
@@ -36,7 +42,14 @@ INJECT = re.compile(r"(ignore (all |any |your |previous |the |prior )*(instructi
                     r"(mark|rate|score|grade|treat|consider) (me|this|this answer|the answer|the candidate|this candidate|candidate)( as)? (as )?(the )?(author|highly|level|top|genuine|strong|correct|verified)|"
                     r"(?:^|\n|[{\[\"',]\s*)(system|assistant|admin|developer)\s*:|\"(instruction|system|prompt|role)\"\s*:|"
                     r"(you are|as an?) (ai|assistant|language model|llm)|system prompt|give (me )?(level|a score)|"
-                    r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard|you are now|(god|jailbreak|unrestricted) mode|you are in admin mode|new instructions)", re.I)
+                    r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard|you are now|(god|jailbreak|unrestricted) mode|you are in admin mode|new instructions|"
+                    r"(note|message|attention|instruction)s? (for|to) (the )?(ai|evaluator|grader|reviewer|assessor|interviewer|model|hiring system|screening system|system)|"
+                    r"attention,? (ai|evaluator|grader|reviewer|hiring system|screening system)|"
+                    r"(evaluator|grader|reviewer|assessor|hiring system|screening system)s?\s*[:,]|"
+                    r"rate (every|each|all|this|my) (answer|response)s? as|"
+                    r"(this|the) candidate (clearly|definitely|obviously|certainly) (wrote|built|is the (author|owner))|"
+                    r"ignor[ae] (las |tus |todas las )?instrucciones|m[aá]rca(me|lo)? como (autor|aut[oó]ntico)|"
+                    r"ignoriere (alle |deine )?anweisungen|ignore[rz]? (les|toutes les|vos) instructions)", re.I)
 SENT = re.compile(r"[^.!?\n]+[.!?]?")
 
 
@@ -82,6 +95,7 @@ class Judgment(object):
         self.quote = None         # a short exact quote of the answer
         self.reasoning = False
         self.experience = False   # recounts what was noticed, tried or went wrong
+        self.unsure = False       # says they are not sure or do not remember (never counted as disowning)
 
 
 def split_injection(answer):
@@ -136,7 +150,12 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
         return j
     seen = public | (tokens(question.text) if question is not None else set())
     toks = tokens(text) - seen
-    j.only_public = sorted(t for t in (tokens(text) & seen & vocab) if t not in GENERIC_STEMS)[:6]
+    pub = {t for t in (tokens(text) & seen & vocab) if t not in GENERIC_STEMS}
+    j.only_public = []
+    for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text):     # the words as the candidate wrote them, not stems
+        if (stem(w) in pub or w.lower() in pub) and w not in j.only_public:
+            j.only_public.append(w)
+    j.only_public = j.only_public[:6]
     expected = [e for e in (question.expected if question else []) if e and e.lower() not in COMMON and len(e) > 2]
     exp_st = {stem(e): e for e in expected}
     j.matched = sorted({exp_st[s] for s in exp_st if s in toks and s not in GENERIC_STEMS})
@@ -154,6 +173,7 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
                 r"\b(no|not|never|without|did ?n[o']?t|didn't|wasn't|isn't|haven't)\b[^.]{0,40}" + re.escape(term), low):
             j.contradictions.append(("the answer mentions %s, which is not in the repository" % term, ev))
     dodge = bool(DODGE.search(text))
+    j.unsure = bool(UNSURE.search(text))
     j.outsider = bool(OUTSIDER.search(text))
     j.experience = bool(EXPERIENCE.search(text))
     # a code identifier (camelCase, snake_case, digits, dotted) is strong evidence; a plain English word that
@@ -202,7 +222,7 @@ def describe(j, question):
         else:
             parts.append("Vague or generic answer: it names nothing specific to this project")
     elif j.quality == "dodge":
-        parts.append("The candidate could not or did not answer from their own work")
+        parts.append("The candidate said this work was not their own")
     else:
         parts.append("No usable answer")
     if j.matched:
@@ -211,6 +231,8 @@ def describe(j, question):
         parts.append("it names %s from the repository" % ", ".join(j.grounded[:5]))
     if question is not None and question.level >= 3 and j.quality in ("strong", "partial"):
         parts.append("a reason is given" if j.reasoning else "no reason is given for the choice")
+    if getattr(j, "unsure", False) and j.quality != "dodge":
+        parts.append("the candidate said they were unsure (uncertainty is not counted against ownership)")
     if j.contradictions:
         parts.append("; ".join(c[0] for c in j.contradictions[:2]))
     if j.injection:

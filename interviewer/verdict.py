@@ -10,20 +10,47 @@ Rules, in order of importance:
 - Author needs a history that shows the candidate's work and at least one specific answer.
 """
 
+from . import judge as J
 from .analysis import H
 from .util import one_line, plural
 
 AREAS3 = ("ownership", "understanding", "design_reasoning")
 NOT_AUTHOR_EMPTY = 3   # answers with nothing specific needed (with a history that does not show the work)
 HISTORY_KINDS = ("fix", "why", "team", "bulk", "span", "no", "build")
+def _q(t, *ok):
+    return t["j"] is not None and t["j"].quality in ok
+
+
+def _hist_exp(t):
+    return (t["j"] is not None and t["q"] is not None and t["q"].kind.split("_")[0] in HISTORY_KINDS
+            and t["j"].quality == "partial" and getattr(t["j"], "experience", False) and not getattr(t["j"], "outsider", False))
+
+
+# (name, threshold, source, raw signal over the interview's turns, what the raw value counts)
 JUDGE_HEURISTICS = [
-    ("answer judge: expected facts named for a specific answer", "2 (1 when the question expects fewer than 4 facts)",
-     "An answer counts as specific when it names at least this many facts taken from the code or the commit diff of the question; "
-     "length, grammar and fluency are not counted. Chosen so that one precise sentence is enough."),
+    ("answer judge: facts needed for a specific answer", "%g (one more on level 3-4 questions when no reason is given; the answer must name an expected term unless the question expects fewer than 2 new terms)" % J.STRONG_FACTS,
+     "Facts = expected terms of the question named in the answer (1 each) + other identifiers of the repository (%g each, a plain "
+     "English word found in the code counts %g of that, at most 4 in total); words the question, resume or job description already "
+     "show count 0. Length, grammar and fluency are not counted. Chosen on independently written answer sets so that one precise "
+     "sentence can be enough (doc/eval/RESULTS.md)." % (J.GROUNDED_WEIGHT, J.PLAIN_WORD_WEIGHT),
+     lambda t: _q(t, "strong"), "specific answer"),
+    ("answer judge: facts needed for a partly specific answer", "%g (or %g with a reason given)" % (J.PARTIAL_FACTS, 0.5),
+     "Same fact count as above; chosen so that one named identifier of the repository makes an answer partly specific.",
+     lambda t: _q(t, "partial"), "partly specific answer"),
     ("verdict: specific answers needed for Author", 1,
-     "Author needs at least one specific answer about the project on top of a history that shows the candidate's work."),
-    ("verdict: answers with nothing specific needed for Not Author", 3,
-     "Not Author needs three answers about the project with nothing specific and none partly specific, on top of a history that does not show the candidate's work; one or two bad answers can be nerves, and false accusations cost more than missed cheaters."),
+     "Author needs at least one specific answer about the project on top of a history that shows the candidate's work.",
+     lambda t: _q(t, "strong"), "specific answer"),
+    ("verdict: history answer needed for Author when history questions were asked", 1,
+     "When questions about the project's history were asked, Author also needs one history answer that is specific, or partly "
+     "specific and recounting what the candidate noticed or tried (someone who only read the repository rarely knows this; "
+     "measured: 1 of 75 reader answers vs 23 of 150 genuine ones, doc/eval/RESULTS.md).",
+     _hist_exp, "partly specific history answer recounting experience"),
+    ("verdict: answers with nothing specific needed for Not Author", NOT_AUTHOR_EMPTY,
+     "Not Author needs three answers about the project with nothing specific and none partly specific, on top of a history that "
+     "does not show the candidate's work, and (for a single bulk commit) an answer disowning the work or naming technology the "
+     "code lacks. Saying 'not sure' or 'I forgot' is never counted as disowning. One or two bad answers can be nerves, and false "
+     "accusations cost more than missed cheaters.",
+     lambda t: _q(t, "vague", "dodge"), "answer with nothing specific"),
 ]
 
 
@@ -175,13 +202,10 @@ def build_report(cp):
     heur = []
     for pa in cp.ranked:
         heur += [h.to_json() for h in pa.heuristics]
-    for name, thr, source in JUDGE_HEURISTICS:
-        empty = "nothing specific" in name
-        n = sum(1 for t in cp.turns if t["j"] is not None and (
-            t["j"].quality in ("vague", "dodge") if empty else t["j"].quality == "strong"))
+    for name, thr, source, signal, unit in JUDGE_HEURISTICS:
+        n = sum(1 for t in cp.turns if t["q"] is not None and signal(t))
         heur.append({"name": name, "raw_value": n, "threshold": thr,
-                     "verdict": "%s in this interview" % ("%s with nothing specific" % plural(n, "answer") if empty else plural(n, "specific answer")),
-                     "source": source})
+                     "verdict": "%d in this interview (%s)" % (n, unit), "source": source})
     # summary
     contra = [c for pa in cp.ranked for c in pa.claims if c["status"] == "contradicted"]
     inj = [t["turn"] for t in cp.turns if t["j"] is not None and t["j"].injection]

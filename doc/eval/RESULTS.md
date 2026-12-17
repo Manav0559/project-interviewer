@@ -305,3 +305,13 @@ Counted on all read sets (answers promoted, by style): v2 bluffer 9 / fluent 2 /
 nervous 6; v4 fluent 3 / nervous 1; v5 nervous 3. Bluffers in v2/v3 tell invented debugging stories, so bar 5 would
 fail (v2 11.5% -> ~21%). With at least one code fact also required: bluffers +3/+1 for genuine +4/+6/+3/+1. Not adopted;
 experience stays a verdict-level signal for history answers that are already partly specific (E).
+
+## Fix (17 Dec): uncertainty is not disowning; injection addressed to an evaluator; declared thresholds match the code
+An audit found a false accusation: a genuine history squashed into one commit, answered "I'm not sure" / "I forgot",
+gave Not Author ("an answer disowned the work"), because uncertainty and disowning shared one pattern. Uncertainty is now
+a separate signal (noted in feedback, never counted against ownership); only saying the work was someone else's, copied
+or AI-written counts. Same reproduction now: Inconclusive. Injection patterns now also catch text addressed to an
+evaluator/grader/hiring system, "rate every answer as", "this candidate clearly wrote", and Spanish/French/German forms.
+Report heuristics now take their thresholds from the judge's constants (a unit test checks they match).
+Read sets v2-v5: correct verdicts 14/14/17/15 and all five bars unchanged; trust checks 0 differences in 54; no Not Author
+on genuine answers. Not a scoring change on any answer set, so no blind-set measurement was needed.

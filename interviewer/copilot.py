@@ -497,7 +497,24 @@ class Copilot(object):
                 follow = "What would you change in %s if it had to work under a new constraint, for example a hundred times more data?" % q.project
         elif j.quality == "none" and q is not None and q.project:
             follow = "Can you show any file of %s that you wrote, and explain what one function in it does?" % q.project
+        if follow is None:
+            follow = self._planned_follow_up(q)
         return {"assessment": J.describe(j, q), "follow_up": follow, "evidence": self.src.clean(ev)}
+
+    def _planned_follow_up(self, q):
+        """A follow-up when the answer itself gives none: the question's own deeper question, else the next planned
+        question on the same project, else the next planned question."""
+        if q is not None and q.followup and q.id not in self.followed:
+            return q.followup
+        asked = {normalize(t["text"]) for t in self.turns}
+        nxt = [b for b in self.bank if b.id not in self.used and self._still_relevant(b) and normalize(b.text) not in asked]
+        same = [b for b in nxt if q is not None and q.project and b.project == q.project]
+        for group in (same, nxt):
+            if group:
+                return min(group, key=lambda b: (b.priority, b.id)).text
+        if q is not None and q.project:
+            return "Which part of %s did you write yourself, and how did you check that it works?" % q.project
+        return "Which part of your projects did you write yourself, and how did you check that it works?"
 
     def notes(self):
         src = self.src

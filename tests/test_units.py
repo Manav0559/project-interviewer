@@ -117,6 +117,24 @@ def test_own_question_reuses_bank_question():
     assert cp2.turns[-1]["q"].area == "job_fit"
 
 
+def test_record_always_has_a_follow_up():
+    from load import start_args
+    from interviewer.copilot import Copilot
+    answers = ["I do not remember.", "It was a group project, my friend did that part.",
+               "I wrote it in main and it reads the file, then it writes the output and I tested it.", ""]
+    for cid in ("candidate_01", "candidate_03", "candidate_06"):
+        cp = Copilot(); cp.start(**start_args(cid))
+        for i in range(10):
+            s = cp.suggest()
+            if s["question"] is None:
+                break
+            cp.asked(s["question"])
+            fb = cp.record(answers[i % len(answers)])
+            assert isinstance(fb["follow_up"], str) and fb["follow_up"].strip(), (cid, i, fb)
+        cp.asked("Tell me about a hobby."); fb = cp.record("Chess.")
+        assert fb["follow_up"]
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

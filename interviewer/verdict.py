@@ -10,6 +10,7 @@ Rules, in order of importance:
 - Author needs a history that shows the candidate's work and at least one specific answer.
 """
 
+import os
 from . import judge as J
 from .analysis import H
 from .util import one_line, plural
@@ -87,8 +88,12 @@ def project_verdict(cp, pa):
     # a history answer told from the outside ("the diff shows ...") can come from reading the repository: it does not confirm authorship
     # a partly specific history answer also counts when it recounts the candidate's own experience (what they noticed or
     # tried first), which the final repository does not show
-    good_hist = [t for t in history if not getattr(t["j"], "outsider", False) and (
-        t["j"].quality == "strong" or (t["j"].quality == "partial" and getattr(t["j"], "experience", False)))]
+    if os.environ.get("TA_VARIANT") == "H":
+        good_hist = [t for t in history if not getattr(t["j"], "outsider", False) and t["j"].quality in ("strong", "partial")
+                     and getattr(t["j"], "experience", False)]
+    else:
+        good_hist = [t for t in history if not getattr(t["j"], "outsider", False) and (
+            t["j"].quality == "strong" or (t["j"].quality == "partial" and getattr(t["j"], "experience", False)))]
     dodge = [t for t in own if t["j"].quality == "dodge"]
     repo_ev = []
     f = pa.facts

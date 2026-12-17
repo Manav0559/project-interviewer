@@ -330,3 +330,14 @@ lost its kind and expected terms (it was judged as the interviewer's own questio
 history gate. With the fix the evaluation matches what happens when an interviewer picks a question from the plan,
 and the history gate costs nervous authors more than measured before. Adopted as correctness fixes; the history gate
 is the next thing to measure on a fresh blind set. Gate: units 18/18, harness 12/12, docker build, trust 0/54.
+
+## Pre-registered (17 Dec): H, a history answer meets the history gate only when it recounts first-hand experience
+Read sets v2-v5, history questions (100 answers per style): reader strong 23 / partial 57, of which with experience 2 / 1;
+nervous strong 4 / partial 35, with experience 2 / 12; fluent strong 29 / partial 46, with experience 11 / 18. So today's
+gate (strong, or partial with experience) is met by more reader answers (24) than nervous ones (16). H: strong or partial,
+and recounting experience (not told from outside). Read sets: correct verdicts 54 -> 62 of 96 (v2 12->17, v3 12->14,
+v4 15->16, v5 15->15): readers Author -> Inconclusive 11, fluent Author -> Inconclusive 2, nervous 1; bars unchanged;
+no Not Author. H only tightens the gate, so a reader who invents a story is no better off than today.
+Caveat: the answer-writing prompt tells readers they cannot know how a bug was noticed.
+Rule for the one measurement on unread set v6 (model A c1-3, model B c4-6): adopt if correct verdicts are higher than
+without H, bars 4/5 are not lower, and no genuine answer gets Not Author.

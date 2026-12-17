@@ -22,6 +22,7 @@ H = {
     "bulk_commit": (0.7, "One commit holding over 70% of all added lines in a project of 300+ lines means the history does not show how it was built (common for code copied or written elsewhere). Chosen on sample repos where genuine histories peak at 10-35%."),
     "bulk_min_lines": (300, "Small projects can legitimately be written in one sitting; the bulk check applies from 300 added lines."),
     "min_commits": (3, "Fewer than 3 commits gives too little history to see how the project grew."),
+    "duration_verified": (0.8, "A claim of working on a project for some period counts as verified only when the commit history spans at least 80% of it; between a quarter and 80% the history neither backs nor refutes it."),
     "span_ratio": (0.25, "The commit history should cover at least a quarter of the period the resume claims; less means the dates on the resume are not backed by the history."),
     "test_count_tolerance": (0.1, "A claimed test count within 10% (or 2 tests) of the count found in the build output or the test files is treated as matching; tests are often added after a resume is written."),
     "late_commit_days": (60, "Commits more than 60 days after the claimed end date are reported (polish added later can be legitimate, so this is a note, not a penalty)."),
@@ -380,8 +381,12 @@ class ProjectAnalysis(object):
                                     "the claim says %d %s but the whole history spans %s" % (n, unit, "less than a day" if have < 1 else "%.0f days" % have)))
                 else:
                     c0, c1 = self.facts.commits[0], self.facts.commits[-1]
-                    results.append(("verified", [src.commit(repo, c0.sha), src.commit(repo, c1.sha)],
-                                    "the history spans %.0f days" % have))
+                    ok = have >= need_days * H["duration_verified"][0]
+                    self.heuristics.append(Heuristic("%s: history span as a share of a duration claim (%d %s)" % (repo, n, unit),
+                                                     round(have / float(need_days), 3), "duration_verified",
+                                                     "the history backs the duration" if ok else "the history covers only part of it"))
+                    results.append(("verified" if ok else "unverifiable", [src.commit(repo, c0.sha), src.commit(repo, c1.sha)],
+                                    "the history spans %.0f of the %d days claimed" % (have, need_days)))
         # 8. feature claims: look for a matching commit or code; when another check already verified the claim,
         #    the matching code is added to its evidence (the status does not change)
         ev, why = self._feature_match(text)

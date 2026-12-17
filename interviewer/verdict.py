@@ -199,9 +199,12 @@ def build_report(cp):
             proj_turns = [t for t in cp.turns if t["j"] is not None and t["j"].level and t["q"] is not None
                           and any(e.get("repo") == t["q"].repo for e in rev)]
             if proj_turns:
-                best = max(proj_turns, key=lambda t: (t["j"].level, -t["turn"]))
+                # the level comes from the best answer about a project that shows the requirement; that answer is cited
+                # only when it is about the requirement itself (shared words or the same file)
+                topic = (req.text, [e.get("path") for e in rev if isinstance(e, dict) and e.get("path")])
+                best = max(proj_turns, key=lambda t: (min(J.related(topic, t), 3), t["j"].level, -t["turn"]))
                 level = min(best["j"].level, max(1, und))
-                ev = rev[:1] + _answer_ev(cp, best)
+                ev = rev[:1] + (_answer_ev(cp, best) if J.related(topic, best) >= 1 else [])
         jd = src.jd(req.text)
         ev = src.clean(([jd] if src.ok(jd) else []) + ev)
         if level is not None and not any(e["type"] != "job_definition" and e["type"] != "job_description" for e in ev):

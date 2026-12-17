@@ -86,6 +86,21 @@ PARTIAL_FACTS = 0.75      # facts needed for a partly specific answer
 GENERIC_STEMS = {stem(w) for w in GENERIC_TECH} | {stem(w) for w in COMMON}
 
 
+def related(topic, turn):
+    """How strongly an answered turn is about a topic (a resume claim or a job requirement): content words the
+    topic shares with the question and the answer, plus 2 when the question points at a file the topic's evidence
+    names. 0 means unrelated, so the answer is not cited for that topic."""
+    text, files = topic
+    words = {t for t in tokens(text) if t not in GENERIC_STEMS and len(t) > 2}
+    q, j = turn.get("q"), turn.get("j")
+    said = tokens(" ".join(x for x in (q.text if q is not None else "", turn.get("answer") or "") if x))
+    score = len(words & said)
+    qfiles = {e.get("path") for e in (q.evidence if q is not None else []) if isinstance(e, dict) and e.get("path")}
+    if files and qfiles & set(files):
+        score += 2
+    return score
+
+
 class Judgment(object):
     def __init__(self):
         self.quality = "none"     # strong | partial | vague | none | dodge

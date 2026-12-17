@@ -243,6 +243,16 @@ def test_relevance_tie_prefers_required_language():
     assert cp.ranked[0].project.name == "selfchat"                      # Python, which the job asks for
 
 
+def test_evidence_cites_only_related_answers():
+    from interviewer import judge as J
+    q_sql = SimpleNamespace(text="Why does the parcels table have a foreign key to events?", evidence=[{"type": "code", "path": "schema.sql"}])
+    q_ui = SimpleNamespace(text="How does the colour picker work?", evidence=[{"type": "code", "path": "ui.js"}])
+    t_sql = {"q": q_sql, "answer": "The events table references parcels so deleting a parcel cascades."}
+    t_ui = {"q": q_ui, "answer": "It reads the hex value from the input."}
+    topic = ("Designed the SQLite schema with a foreign key from events to parcels", ["schema.sql"])
+    assert J.related(topic, t_sql) >= 2 and J.related(topic, t_ui) == 0
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

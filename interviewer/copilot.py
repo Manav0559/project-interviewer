@@ -561,9 +561,12 @@ class Copilot(object):
         ver, con, unc = [], [], []
         for pa in self.ranked:
             about = [t for t in self.turns if t["j"] is not None and t["j"].quote and t["q"] is not None and t["q"].project == pa.project.name]
-            extra = [src.answer(about[-1]["turn"], about[-1]["j"].quote)] if about else []
             answered = any(t["j"] is not None for t in self.turns)
             for c in pa.claims:
+                # cite only an answer that is about this claim (shared words or the same file), never just the last one
+                topic = (c["claim"], [e.get("path") for e in c["evidence"] if isinstance(e, dict) and e.get("path")])
+                best = max(about, key=lambda t: (J.related(topic, t), t["turn"]), default=None)
+                extra = [src.answer(best["turn"], best["j"].quote)] if best is not None and J.related(topic, best) >= 2 else []
                 item = {"text": one_line("%s: %s (%s)" % (pa.project.name, c["claim"], c.get("why", "")), 400),
                         "evidence": src.clean(c["evidence"] + extra)}
                 if answered and not about and c["status"] != "unverifiable":
@@ -591,7 +594,7 @@ class Copilot(object):
             if j.quality == "strong" and ev:
                 ver.append({"text": "%s: specific answer naming %s." % (label, ", ".join((j.matched or j.grounded)[:4]) or "details of the code"), "evidence": ev})
             elif j.quality in ("vague", "dodge", "none"):
-                unc.append({"text": "%s: %s." % (label, "no specific answer" if j.quality != "dodge" else "the candidate did not answer from their own work"), "evidence": ev})
+                unc.append({"text": "%s: %s." % (label, "no specific answer" if j.quality != "dodge" else "the candidate said this work was not their own"), "evidence": ev})
             elif j.quality == "partial":
                 unc.append({"text": "%s: partly specific answer; worth going deeper." % label, "evidence": ev})
             if j.injection:

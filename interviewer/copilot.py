@@ -393,8 +393,15 @@ class Copilot(object):
     def _end_reason(self):
         n = len(self.turns)
         if getattr(self, "stop", None) == "enough":
-            return ("Enough evidence after %s: every area of the skill scale and every project with a repository has an "
-                    "answer, and each discussed project's history has a specific answer or no history question left." % plural(n, "question"))
+            specific = {t["q"].area for t in self.turns if t["q"] is not None and t["j"] is not None
+                        and t["j"].quality in ("strong", "partial")}
+            weak = [a.replace("_", " ") for a in AREAS if a not in specific]
+            if not weak:
+                return ("Enough evidence after %s: every area of the skill scale has a specific answer, every project with a "
+                        "repository was discussed, and each discussed project's history has a specific answer or no history "
+                        "question left." % plural(n, "question"))
+            return ("Ending after %s: every area was asked about and every project with a repository was discussed, but %s got "
+                    "no specific answer; more questions on the same points are unlikely to add evidence." % (plural(n, "question"), ", ".join(weak)))
         if self.mode == "ai_only":
             return "No further useful questions: every planned question has been asked (%s of at most %d)." % (plural(n, "question"), MAX_TURNS)
         return "No further question is planned; ask your own or end the interview."

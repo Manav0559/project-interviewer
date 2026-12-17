@@ -389,3 +389,12 @@ Genuine authors reached Author in 4 of 4 interviews, so by the pre-registered ru
 of candidate 3 had read the commit diffs and invented plausible stories of how each bug was noticed; the answers name
 the same code details an author would. Text alone cannot separate this case, so it is recorded as a known limit, and
 nothing was tuned on these answers.
+Live reports were produced on commit 97fa2ad plus the then-uncommitted fixes of e9ca02c (claim evidence, FIX pattern,
+fix-question order, reason texts); tools/live_interview.py reproduces the setup.
+
+Follow-up (check of e9ca02c): v7 bar 3 (reader strong on history) went from 4.0% to 8.0% (1 -> 2 of 25 answers).
+Isolated: not the resume-overlap order of fix questions, but the FIX pattern no longer treating feature commits named
+"error ..." as bug fixes, which changes the next question asked. Bar 3 still passes (<= 10%); the pattern is kept because
+asking how a bug was noticed about a feature commit is a wrong question. The resume-overlap order is removed anyway: a
+reader has the resume, so bugs it does not mention are the better authorship test. v4 15 -> 16 comes from the same
+question-selection change and was not measured on a blind set.

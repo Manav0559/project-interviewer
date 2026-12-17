@@ -472,7 +472,7 @@ class ProjectAnalysis(object):
         return ev, why
 
 
-WEAK_PATH = re.compile(r"(^|/)(bench|benchmarks?|demos?|examples?|samples?|docs?)(/|[._-])", re.I)
+WEAK_PATH = re.compile(r"(^|/)(bench|benchmarks?|demos?|examples?|samples?|docs?)(/|\.[a-z]+$)", re.I)   # a folder or the whole file name
 COMMENT_LINE = re.compile(r"^\s*(#|//|/\*|\*|--|\"\"\"|\'\'\'|<!--)")
 
 

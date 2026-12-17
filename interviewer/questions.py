@@ -181,9 +181,6 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
         mine = [c for c in pa.mine_commits if c.ins > 0 and c is not getattr(pa, "biggest", None) or (c.ins > 0 and not getattr(pa, "bulk", False))]
         mine = [c for c in mine if c.ins < 0.6 * max(1, f.total_ins())]
         fixes = [c for c in mine if FIX.search(c.subject)]
-        # the bugs the resume talks about first (shared words with its claims), then in history order
-        claim_words = set(w.lower() for c in pa.claims for w in re.findall(r"[A-Za-z]{4,}", c["claim"]))
-        fixes.sort(key=lambda c: -len(set(w.lower() for w in re.findall(r"[A-Za-z]{4,}", c.subject)) & claim_words - {"with", "that", "from", "when", "fixed", "added"}))
         whys = [c for c in mine if WHY.search(c.subject) and c not in fixes]
         for c in fixes[:2]:
             terms = diff_terms(f.repo.path, c.sha) + subject_terms(c.subject)

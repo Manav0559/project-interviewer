@@ -305,6 +305,20 @@ def test_repo_file_conventions():
     assert _notebook_code(nb.split("\n")) == ["def fit(df):", "    return df", ""]
 
 
+
+def test_evidence_preference_and_fix_commits():
+    from interviewer.analysis import _hit_rank, WEAK_PATH
+    from interviewer.questions import FIX
+    hits = [("pkg/__init__.py", 1, '"""Tracker on sqlite."""'), ("bench/bench.cpp", 3, "  run();"),
+            ("demo.py", 2, "store = sqlite3.connect(p)"), ("pkg/db.py", 12, "    conn = sqlite3.connect(path)")]
+    assert min(hits, key=_hit_rank)[0] == "pkg/db.py"
+    for p in ("bench/bench.cpp", "demo.py", "examples/a.js", "docs/x.py"):
+        assert WEAK_PATH.search(p), p
+    for p in ("doc_parser.py", "sample_data.py", "src/demo_mode.c", "pkg/db.py"):
+        assert not WEAK_PATH.search(p), p
+    assert not FIX.search("error classes, 409 for a status that is not allowed")
+    assert FIX.search("fix: sqlite was not enforcing the foreign key") and FIX.search("two events in the same second gave a wrong status")
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

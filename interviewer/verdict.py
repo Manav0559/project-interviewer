@@ -44,13 +44,19 @@ def project_verdict(cp, pa):
     turns = _turns_for(cp, name)
     good = [t for t in turns if t["j"].quality == "strong"]
     part = [t for t in turns if t["j"].quality == "partial"]
-    bad = [t for t in turns if t["j"].quality in ("vague", "none", "dodge")]
+    # a job-fit answer measures fit to a requirement, not authorship: "I have not used X in this project" is an honest
+    # answer, so a weak job-fit answer never counts against ownership (a specific one still supports it)
+    own = [t for t in turns if not t["q"].kind.startswith("jobfit")]
+    bad = [t for t in own if t["j"].quality in ("vague", "none", "dodge")]
     # answers with content that is generic, or that disown the work (silence alone is not counted against anyone)
-    empty = [t for t in turns if t["j"].quality in ("vague", "dodge")]
+    empty = [t for t in own if t["j"].quality in ("vague", "dodge")]
     history = [t for t in turns if t["q"].kind.split("_")[0] in HISTORY_KINDS]
     # a history answer told from the outside ("the diff shows ...") can come from reading the repository: it does not confirm authorship
-    good_hist = [t for t in history if t["j"].quality == "strong" and not getattr(t["j"], "outsider", False)]
-    dodge = [t for t in turns if t["j"].quality == "dodge"]
+    # a partly specific history answer also counts when it recounts the candidate's own experience (what they noticed or
+    # tried first), which the final repository does not show
+    good_hist = [t for t in history if not getattr(t["j"], "outsider", False) and (
+        t["j"].quality == "strong" or (t["j"].quality == "partial" and getattr(t["j"], "experience", False)))]
+    dodge = [t for t in own if t["j"].quality == "dodge"]
     repo_ev = []
     f = pa.facts
     src = cp.src

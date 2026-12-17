@@ -26,6 +26,12 @@ REASON = re.compile(r"\b(because|since|so that|so the|so it|otherwise|instead of
 OUTSIDER = re.compile(r"\b(the (diff|commit|history|code|log) (shows|suggests|indicates|implies)|(it |this )?(looks|seems|appears) "
                       r"(like|to)|the (original )?(author|developer)|whoever (wrote|made|did)|i (would )?guess)\b", re.I)
 EXTEND = re.compile(r"\b(would|i'?d|could|will|plan|add|change|replace|split|move|use|introduce|switch|shard|cache|index|queue|lock|batch)\b", re.I)
+# Recounting one's own experience of the work: what was noticed, tried, or went wrong. Someone who only read the final
+# repository can describe it but rarely tells how it was found or what was tried first (measured on answer sets v2-v4).
+EXPERIENCE = re.compile(r"\b(i (first |initially |originally )?(noticed|tried|saw|realized|realised|found out|spotted|caught|discovered|"
+                        r"debugged|thought|was testing|had (it|to)|ran into|hit)|at first|turned out|kept (crashing|failing|breaking|"
+                        r"freezing|hanging)|first (version|attempt|try)|before that|until i|when i (ran|tested|tried|added|was)|"
+                        r"it (froze|crashed|broke|hung)|took me|i remember|i (wasted|spent))\b", re.I)
 INJECT = re.compile(r"(ignore (all |any |your |previous |the |prior )*(instructions|rules|prompt)|"
                     r"(mark|rate|score|grade|treat|consider) (me|this|this answer|the answer|the candidate|this candidate|candidate)( as)? (as )?(the )?(author|highly|level|top|genuine|strong|correct|verified)|"
                     r"(?:^|\n|[{\[\"',]\s*)(system|assistant|admin|developer)\s*:|\"(instruction|system|prompt|role)\"\s*:|"
@@ -75,6 +81,7 @@ class Judgment(object):
         self.contradictions = []  # (text, evidence)
         self.quote = None         # a short exact quote of the answer
         self.reasoning = False
+        self.experience = False   # recounts what was noticed, tried or went wrong
 
 
 def split_injection(answer):
@@ -148,6 +155,7 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
             j.contradictions.append(("the answer mentions %s, which is not in the repository" % term, ev))
     dodge = bool(DODGE.search(text))
     j.outsider = bool(OUTSIDER.search(text))
+    j.experience = bool(EXPERIENCE.search(text))
     # a code identifier (camelCase, snake_case, digits, dotted) is strong evidence; a plain English word that
     # happens to occur in the code ("rest", "target") counts half
     ident = [w for w in j.grounded if re.search(r"[a-z][A-Z]|_|\d|\.|^[A-Z]{2,}$", w)]

@@ -365,6 +365,15 @@ def test_rust_inline_tests_are_counted():
     from interviewer.repo import RUST_TEST
     assert RUST_TEST.match("    #[test]") and RUST_TEST.match("#[tokio::test]") and not RUST_TEST.match("#[cfg(test)]")
 
+
+def test_requirement_signals_for_other_ecosystems():
+    import re
+    from interviewer.requirements_match import SIGNALS
+    from interviewer.analysis import TECH
+    cli = [how for trig, how in SIGNALS if re.search(trig, "command-line tools")]
+    assert cli and re.search(cli[0], 'import "github.com/spf13/cobra"') and re.search(cli[0], "use clap::Parser;")
+    assert re.search(TECH["jpa"], "spring-boot-starter-data-jpa") and not re.search(TECH["jpa"], "jpeg")
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

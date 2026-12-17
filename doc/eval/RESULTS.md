@@ -398,3 +398,19 @@ Isolated: not the resume-overlap order of fix questions, but the FIX pattern no 
 asking how a bug was noticed about a feature commit is a wrong question. The resume-overlap order is removed anyway: a
 reader has the resume, so bugs it does not mention are the better authorship test. v4 15 -> 16 comes from the same
 question-selection change and was not measured on a blind set.
+
+## Unseen public repositories (18 Dec)
+Four public repositories the system had never seen (Go command-line tool, Rust command-line tool, TypeScript REST API,
+Java Gradle multi-module server), each with a resume written for the test: two true claims, one false technology
+claim, one inflated duration. Not committed (real people's repositories with invented claims). 16 harness runs:
+0 problems, 0 warnings, start under 1 s in Docker mode.
+
+Defects found and fixed: a technology named only in a comment verified a claim (MongoDB in an .env example); "years"
+in a duration claim was read as weeks and duration claims were verified by keywords; a vague answer was cited as
+confirming a claim; the span text counted commit days, not the span; one person with two author identities read as
+32% of the code instead of 88%; Rust tests inside source files were not counted; job fit missed command-line tools and
+JPA declared in go.mod and build.gradle; README.md was named in a question; Markdown marks in overviews.
+
+After the fixes: all 8 true claims verified, all 4 false technology claims contradicted, the 4 inflated durations
+contradicted (2) or unverifiable (2, the history covers 25-80% of the claim), job fit shows command-line tools and JPA.
+The answer sets v2-v7 give the same verdicts and bars as before these fixes.

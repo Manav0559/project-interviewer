@@ -2,7 +2,7 @@
 
 import re
 
-from .analysis import STOP
+from .analysis import COMMENT_LINE, STOP, TECH
 
 # requirement word -> how the repository can show it
 SIGNALS = [
@@ -15,7 +15,8 @@ SIGNALS = [
     (r"\b(debug)", "fixes"),
     (r"\b(data structure|algorithm)", r"(?i)\b(hash|heap|tree|queue|stack|linked|graph|sort)"),
     (r"\b(storage|storing data|file format|persist)", r"(?i)\b(open\(|fopen|ofstream|write|json\.dump|fsync|sqlite|wal|serialize)"),
-    (r"\b(linux|unix|shell|command line|cli)", r"(?i)(argparse|argv|#!/|getopt|process\.argv|Makefile)"),
+    (r"\b(linux|unix|shell|command[- ]line|cli)\b", r"(?i)(argparse|argv|#!/|getopt|process\.argv|Makefile|spf13/cobra|"
+                                                     r"urfave/cli|\bclap::|use clap|\bclick\b|commander|yargs|picocli|flag\.(String|Int|Bool|Parse))"),
     (r"\b(concurren|thread|parallel|async)", r"(?i)\b(thread|lock|mutex|synchronized|async|await|concurrent)"),
     (r"\b(front ?end|html|css|dom|browser|ui)", "ext:.html,.css,.jsx,.tsx,.vue"),
     (r"\b(etl|pipeline|data quality|schedul|cron)", r"(?i)\b(etl|pipeline|cron|schedule|validate|clean)"),
@@ -52,6 +53,20 @@ def match(req, pa, src):
         files = [p for p in f.source_files() if _is_lang(p, lang)]
         if files:
             ev.append(src.code(repo, files[0], 1, min(10, len(f.repo.file_lines(files[0]) or [1]))))
+    # technologies named in the requirement: a declared dependency or the code itself
+    for term, rx in sorted(TECH.items()):
+        if not re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", low) or any(re.search(t, term) for t, _h in SIGNALS):
+            continue          # Docker, SQL databases, Redis ... have their own, stricter signal below
+        dep = sorted(d for d in f.deps if re.search(rx, d, re.I))
+        if dep:
+            path = f.deps[dep[0]]
+            lines = f.repo.file_lines(path) or []
+            line = next((i for i, l in enumerate(lines, 1) if dep[0] in l.lower()), 1)
+            ev.append(src.code(repo, path, line))
+        else:
+            hits = [h for h in f.grep(rx, paths=f.source_files(), limit=20) if not COMMENT_LINE.match(h[2] or "")]
+            if hits:
+                ev.append(src.code(repo, hits[0][0], hits[0][1]))
     for trig, how in SIGNALS:
         if not re.search(trig, low):
             continue

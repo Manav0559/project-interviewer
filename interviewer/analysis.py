@@ -48,7 +48,7 @@ STOP = STOP | _COMMON
 TECH = {
     "tokio": r"\btokio\b", "serde": r"\bserde\b", "actix": r"\bactix", "axum": r"\baxum\b", "diesel": r"\bdiesel\b",
     "gorm": r"\bgorm\b", "cobra": r"spf13/cobra|\bcobra\b", "mongoose": r"\bmongoose\b", "prisma": r"\bprisma\b",
-    "sequelize": r"\bsequelize\b", "hibernate": r"hibernate|jakarta\.persistence|javax\.persistence", "sqlalchemy": r"sqlalchemy",
+    "sequelize": r"\bsequelize\b", "jpa": r"data-jpa|\bjpa\b|jakarta\.persistence|javax\.persistence", "hibernate": r"hibernate|jakarta\.persistence|javax\.persistence", "sqlalchemy": r"sqlalchemy",
     # term in resume -> regex looked for in code/deps (case-insensitive)
     "redis": r"\bredis\b", "jwt": r"\bjwt\b|jsonwebtoken|\bpyjwt\b", "kubernetes": r"kubernetes|\bk8s\b|kind:\s*(deployment|service)|kubectl",
     "docker": r"^\s*FROM\s+\S+|docker", "postgresql": r"postgres|psycopg|\bpg\b", "postgres": r"postgres|psycopg",

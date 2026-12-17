@@ -341,3 +341,8 @@ no Not Author. H only tightens the gate, so a reader who invents a story is no b
 Caveat: the answer-writing prompt tells readers they cannot know how a bug was noticed.
 Rule for the one measurement on unread set v6 (model A c1-3, model B c4-6): adopt if correct verdicts are higher than
 without H, bars 4/5 are not lower, and no genuine answer gets Not Author.
+Measured once on unread v6 (17 Dec): correct verdicts 14 -> 15 of 24 (one reader Author -> Inconclusive; no genuine
+verdict changed); bars 52.1 / 66.7 / 8.0 / 1.0 / 7.3 with and without H; no Not Author. Adopted (the rule above was met).
+Note: while checking the answer-writing run had finished, the last lines of the c4-6 output (one question's reader and
+bluffer answers) were printed; nothing else was read before the measurement. Gate: units pass, harness 12/12, docker
+build, trust 0/54. Correct verdicts with H: v2 17, v3 14, v4 16, v5 15, v6 15.

@@ -10,7 +10,6 @@ Rules, in order of importance:
 - Author needs a history that shows the candidate's work and at least one specific answer.
 """
 
-import os
 from . import judge as J
 from .analysis import H
 from .util import one_line, plural
@@ -25,7 +24,7 @@ def _q(t, *ok):
 def _hist_exp(t):
     return (t["j"] is not None and t["q"] is not None and t["q"].kind.split("_")[0] in HISTORY_KINDS
             and not getattr(t["j"], "outsider", False)
-            and (t["j"].quality == "strong" or (t["j"].quality == "partial" and getattr(t["j"], "experience", False))))
+            and t["j"].quality in ("strong", "partial") and getattr(t["j"], "experience", False))
 
 
 # (name, threshold, source, raw signal over the interview's turns, what the raw value counts)
@@ -48,9 +47,10 @@ JUDGE_HEURISTICS = [
      "Author needs at least one specific answer about the project on top of a history that shows the candidate's work.",
      lambda t: _q(t, "strong"), "specific answer"),
     ("verdict: history answer needed for Author when history questions were asked", 1,
-     "When questions about the project's history were asked, Author also needs one history answer that is specific, or partly "
-     "specific and recounting what the candidate noticed or tried (someone who only read the repository rarely knows this; "
-     "measured: 1 of 75 reader answers vs 23 of 150 genuine ones, doc/eval/RESULTS.md).",
+     "When questions about the project's history were asked, Author also needs one history answer that is at least partly "
+     "specific and recounts what the candidate noticed, tried or got wrong (someone who only read the repository can describe "
+     "the code but rarely knows this; measured on history questions: 3 of 100 reader answers vs 43 of 200 genuine ones, "
+     "doc/eval/RESULTS.md).",
      _hist_exp, "history answer that counts"),
     ("verdict: answers with nothing specific needed for Not Author", NOT_AUTHOR_EMPTY,
      "Not Author needs three answers about the project with nothing specific and none partly specific, on top of a history that "
@@ -88,12 +88,10 @@ def project_verdict(cp, pa):
     # a history answer told from the outside ("the diff shows ...") can come from reading the repository: it does not confirm authorship
     # a partly specific history answer also counts when it recounts the candidate's own experience (what they noticed or
     # tried first), which the final repository does not show
-    if os.environ.get("TA_VARIANT") == "H":
-        good_hist = [t for t in history if not getattr(t["j"], "outsider", False) and t["j"].quality in ("strong", "partial")
-                     and getattr(t["j"], "experience", False)]
-    else:
-        good_hist = [t for t in history if not getattr(t["j"], "outsider", False) and (
-            t["j"].quality == "strong" or (t["j"].quality == "partial" and getattr(t["j"], "experience", False)))]
+    # first-hand experience separates an author from someone who read the repository: on history questions readers were
+    # as often specific as authors, but almost never recounted what they noticed or tried (doc/eval/RESULTS.md, H)
+    good_hist = [t for t in history if not getattr(t["j"], "outsider", False) and t["j"].quality in ("strong", "partial")
+                 and getattr(t["j"], "experience", False)]
     dodge = [t for t in own if t["j"].quality == "dodge"]
     repo_ev = []
     f = pa.facts

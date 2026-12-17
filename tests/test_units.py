@@ -353,6 +353,13 @@ def test_identity_author_name_is_the_account():
     assert not ident.is_candidate(C("Otto", "ottotester@example.com"))
     assert not Identity(["ab"], "X\n").is_candidate(C("ab", "someone@x.org"))     # too short to identify a person
 
+
+def test_overview_text_cleanup():
+    from interviewer.copilot import strip_markdown, DATA_FILE
+    assert strip_markdown("written in ***Rust*** for [Deezer](https://www.deezer.com), see `cfg`") == "written in Rust for Deezer, see cfg"
+    assert strip_markdown("2 * 3 = 6 and a_b_c") == "2 * 3 = 6 and a_b_c"
+    assert DATA_FILE.search("src/main/resources/data.sql") and not DATA_FILE.search("src/Main.java")
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

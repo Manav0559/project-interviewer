@@ -163,9 +163,12 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
                     followup="Which file of %s did you write first, and what did its first version do?" % name)
             elif kind == "team":
                 mine_files = Counter(fp for c in pa.mine_commits for fp, _a, _d in c.files)
-                top_files = [fp for fp, _ in mine_files.most_common(3)]
+                code = set(f.source_files())
+                top_files = [fp for fp, _ in mine_files.most_common() if fp in code][:3]     # a source file, never README.md
                 exp = sorted({t for c in pa.mine_commits for t in subject_terms(c.subject)})[:12]
-                add("ownership", "Several people committed to %s. Which parts did you write yourself, and how did your part connect to the rest?" % name,
+                n_others = len(getattr(pa, "others", None) or [])
+                add("ownership", "%s committed to %s. Which parts did you write yourself, and how did your part connect to the rest?" % (
+                    "Another person also" if n_others == 1 else "Several people", name),
                     "Ownership check: " + text, name, repo, ev, exp, 2, "team", 6 + base,
                     followup="In your part of %s, what does %s do?" % (name, top_files[0] if top_files else "your main file"))
             elif kind == "span":

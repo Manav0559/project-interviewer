@@ -209,8 +209,9 @@ class ProjectAnalysis(object):
                                   [self.src.commit(repo, commits[-1].sha)]))
         elif others:
             mine_part = sorted({os.path.dirname(fp) or fp for c in mine for fp, _a, _d in c.files})[:4]
-            self.flags.append(("team", "%d other people committed to this repository; the candidate wrote %d%% of the added lines (%s)." % (
-                len(others), round(share * 100), plural(len(mine), "commit")),
+            pct = "%d%%" % round(share * 100) if share < 0.995 else "over 99%"
+            self.flags.append(("team", "%s committed to this repository; the candidate wrote %s of the added lines (%s)." % (
+                "1 other person" if len(others) == 1 else "%d other people" % len(others), pct, plural(len(mine), "commit")),
                 [self.src.commit(repo, mine[-1].sha)]))
         if bulk:
             self.flags.insert(0, ("bulk", "%d of %d added lines arrived in one commit, %s '%s' on %s." % (

@@ -33,6 +33,15 @@ def log_peak_memory():
         pass
 
 
+DATA_FILE = re.compile(r"\.(sql|json|ya?ml|xml|html?|css|csv|toml|ini|cfg)$", re.I)     # listed after code files
+
+
+def strip_markdown(text):
+    """README text without Markdown marks: links keep their words, emphasis and code marks are dropped."""
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r"(\*{1,3}|_{2,3}|`+)(\S(?:.*?\S)?)\1", r"\2", text)
+    return text
+
 class Copilot(object):
     def __init__(self, llm=None):
         self.llm = llm
@@ -191,7 +200,7 @@ class Copilot(object):
                 para.append(s)
             # sentences addressed to an AI reviewer are data, never repeated in the brief
             kept = [x for x in re.split(r"(?<=[.!?])\s+", " ".join(para)) if x.strip() and not J.INJECT.search(x)]
-            desc = one_line(" ".join(kept), 260)
+            desc = one_line(strip_markdown(" ".join(kept)), 260)
         hist = "%s between %s and %s" % (plural(len(f.commits), "commit"), fmt_date(f.commits[0].adate), fmt_date(f.commits[-1].adate)) if f.commits else "no commits"
         tests = ", %s found in the test files" % plural(len(f.tests), "test") if f.tests else ""
         return one_line("%s Written in %s; %s, %s files%s." % ((desc + ".").replace("..", ".") if desc else "", langs, hist, len(f.files), tests), 500)
@@ -221,7 +230,7 @@ class Copilot(object):
             ev = src.clean(ev, allow_answer=False)
             if ev and kind != "claim":
                 out.append({"text": text, "evidence": ev})
-        comps = sorted(f.source_files(), key=lambda x: (-len(f.repo.file_lines(x) or []), x))[:3]
+        comps = sorted(f.source_files(), key=lambda x: (bool(DATA_FILE.search(x)), -len(f.repo.file_lines(x) or []), x))[:3]
         if comps:
             out.append({"text": "Main source files: %s." % ", ".join("%s (%d lines)" % (c, len(f.repo.file_lines(c) or [])) for c in comps),
                         "evidence": [src.code(repo, c, 1, min(5, len(f.repo.file_lines(c) or [1]))) for c in comps]})

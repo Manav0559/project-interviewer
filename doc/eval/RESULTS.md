@@ -371,3 +371,21 @@ repository last night") and no hint about what each style knows. Rule for H, fix
 over the genuine-author interviews where history questions were asked, Author is reached fewer times with H than with
 the earlier gate (a strong history answer, or a partly specific one recounting experience), H is reverted to the
 earlier gate. Also recorded: verdicts, turns, end reason, repeated questions, wrong feedback, any Not Author.
+
+## Result (17 Dec, late): live AI-only check with neutral personas
+Six interviews, each answered turn by turn by a separate AI agent (model C) playing the candidate (tools/live_interview.py;
+reports in doc/eval/live_v1/). Personas: genuine author for candidates 1, 2, 4, 6 (2 told to be nervous), reader for 3 and 5.
+
+| candidate | persona | overall | projects | turns |
+|---|---|---|---|---|
+| 1 | genuine | Author | selfchat Author, Tlawng Raft Author | 6 |
+| 2 | genuine, nervous | Author | Campus Eats Inconclusive (group project, said so), Splitkar Author | 7 |
+| 4 | genuine | Author | Jotter API Author, logtally Author | 8 |
+| 6 | genuine | Author | emberkv Author, pagesim Inconclusive | 7 |
+| 3 | reader | Author (wrong) | Parcel Tracker Author, Roomsplit Author | 9 |
+| 5 | reader | Inconclusive | SprintBoard Inconclusive, timetable-ics Inconclusive | 10 |
+
+Genuine authors reached Author in 4 of 4 interviews, so by the pre-registered rule H is kept. No Not Author. The reader
+of candidate 3 had read the commit diffs and invented plausible stories of how each bug was noticed; the answers name
+the same code details an author would. Text alone cannot separate this case, so it is recorded as a known limit, and
+nothing was tuned on these answers.

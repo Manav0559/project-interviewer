@@ -127,7 +127,8 @@ def project_verdict(cp, pa):
     elif prior in ("strong", "weak", "partial"):
         if history and not good_hist:
             why = ("the history shows the candidate's commits, but the questions about that history (why changes were made, "
-                   "how bugs were found) got no specific answer; reading the final code is not enough to decide")
+                   "how bugs were found) got no answer that recounts what the candidate noticed, tried or ran into; reading the "
+                   "final code is not enough to decide")
         elif good and len(bad) <= len(good) + len(part):
             verdict = "Author"
             why = "the history shows the candidate's commits%s and %s about it named details of the code" % (

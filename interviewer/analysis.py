@@ -298,7 +298,7 @@ class ProjectAnalysis(object):
                         if not os.path.basename(h[0]).lower().startswith(("readme", "license")) and not h[0].lower().endswith(".md")]
                 dep = [d for d in f.deps if re.search(rx, d, re.I)]
                 if hits or dep:
-                    h = hits[0] if hits else None
+                    h = min(hits, key=_hit_rank) if hits else None      # real code before comments, demos and benchmarks
                     ev = [src.code(repo, h[0], h[1])] if h else [src.code(repo, f.deps[dep[0]], 1)]
                     results.append(("verified", ev, "%s is used in the code" % term))
                 else:
@@ -366,11 +366,17 @@ class ProjectAnalysis(object):
                     c0, c1 = self.facts.commits[0], self.facts.commits[-1]
                     results.append(("contradicted", [src.commit(repo, c0.sha), src.commit(repo, c1.sha)],
                                     "the claim says %d %s but the whole history spans %s" % (n, unit, "less than a day" if have < 1 else "%.0f days" % have)))
-        # 8. feature claims: look for a matching commit or code
-        if not results:
-            ev, why = self._feature_match(text)
-            if ev:
+        # 8. feature claims: look for a matching commit or code; when another check already verified the claim,
+        #    the matching code is added to its evidence (the status does not change)
+        ev, why = self._feature_match(text)
+        if ev:
+            if not results:
                 results.append(("verified", ev, why))
+            else:
+                for i, (status, rev, rwhy) in enumerate(results):
+                    if status == "verified":
+                        results[i] = (status, rev + [e for e in ev if e not in rev][:2], rwhy)
+                        break
         if not results:
             return "unverifiable", [], "nothing in the repository confirms or contradicts it"
         # contradicted wins, then verified, then unverifiable
@@ -385,7 +391,7 @@ class ProjectAnalysis(object):
         files = self.facts.source_files()
         if not files:
             return None
-        return max(files, key=lambda p: (len(self.facts.repo.file_lines(p) or []), p))
+        return max(files, key=lambda p: (not WEAK_PATH.search(p), len(self.facts.repo.file_lines(p) or []), p))
 
     def _what_is_used(self):
         """Evidence for a contradiction: the dependency file, else the imports of the main source file."""
@@ -445,8 +451,8 @@ class ProjectAnalysis(object):
         hits, miss = [], []
         for t in terms:
             stem = t[:-1] if t.endswith("s") and len(t) > 4 else t
-            found = f.grep(r"(?i)" + re.escape(stem), paths=code, flags=0, limit=1)
-            (hits if found else miss).append((t, found[0] if found else None))
+            found = f.grep(r"(?i)" + re.escape(stem), paths=code, flags=0, limit=20)
+            (hits if found else miss).append((t, min(found, key=_hit_rank) if found else None))
         cover = len(hits) / float(len(terms))
         ev, why = [], ""
         if len(hits) >= 2 and cover >= 0.6:
@@ -464,6 +470,16 @@ class ProjectAnalysis(object):
             if miss:
                 why += " (not found: %s)" % ", ".join(t for t, _h in miss[:3])
         return ev, why
+
+
+WEAK_PATH = re.compile(r"(^|/)(bench|benchmarks?|demos?|examples?|samples?|docs?)(/|[._-])", re.I)
+COMMENT_LINE = re.compile(r"^\s*(#|//|/\*|\*|--|\"\"\"|\'\'\'|<!--)")
+
+
+def _hit_rank(h):
+    """Order of preference for a grep hit used as evidence: code lines in main files first."""
+    path, line, text = h
+    return (bool(COMMENT_LINE.match(text or "")), bool(WEAK_PATH.search(path)), os.path.basename(path) == "__init__.py", path, line)
 
 
 def name_key(text):

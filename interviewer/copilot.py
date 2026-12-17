@@ -197,7 +197,7 @@ class Copilot(object):
         return one_line("%s Written in %s; %s, %s files%s." % ((desc + ".").replace("..", ".") if desc else "", langs, hist, len(f.files), tests), 500)
 
     def _relevance_text(self, pa):
-        hits = [self.requirements[i].label for i, ev in sorted(pa.req_ev.items()) if ev] if hasattr(pa, "req_ev") else []
+        hits = [self.requirements[i].label.rstrip(" .;:") for i, ev in sorted(pa.req_ev.items()) if ev] if hasattr(pa, "req_ev") else []
         if not hits:
             return "The repository shows little that matches the requirements of the job."
         return one_line("Shows %s from the job requirements%s." % (", ".join(hits[:6]),
@@ -368,7 +368,9 @@ class Copilot(object):
         q = min(avail, key=key)
         self.used.add(q.id)
         if missing and q.area in missing and self.turns:
-            q.reason = one_line("%s %s is not covered yet." % (q.reason, q.area.replace("_", " ").capitalize()), 240)
+            extra = "%s is not covered yet." % q.area.replace("_", " ").capitalize()
+            if extra not in q.reason:
+                q.reason = one_line("%s %s" % (q.reason, extra), 240)
         return q
 
     def _still_relevant(self, q):

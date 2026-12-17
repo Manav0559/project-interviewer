@@ -12,7 +12,15 @@ LANG = {
     ".cc": "C++", ".hpp": "C++", ".go": "Go", ".rs": "Rust", ".rb": "Ruby", ".php": "PHP", ".cs": "C#",
     ".swift": "Swift", ".scala": "Scala", ".sql": "SQL", ".html": "HTML", ".css": "CSS", ".sh": "Shell",
     ".dart": "Dart", ".r": "R", ".m": "Objective-C", ".lua": "Lua",
+    ".ipynb": "Python", ".vue": "JavaScript", ".svelte": "JavaScript", ".cxx": "C++", ".hh": "C++", ".kts": "Kotlin",
+    ".ex": "Elixir", ".exs": "Elixir", ".hs": "Haskell", ".jl": "Julia",
 }
+# third-party or generated code committed into a repository is not the candidate's work
+VENDORED = re.compile(r"(^|/)(node_modules|vendor|vendored|third_party|thirdparty|dist|build|target|obj|"
+                      r"\.venv|venv|site-packages|__pycache__|\.next|\.nuxt|coverage|Pods|\.gradle)/|\.min\.(js|css)$|"
+                      r"(^|/)(package-lock\.json|yarn\.lock)$", re.I)
+TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec|specs|testing)/|(^|/)test_[^/]*$|_test\.[a-z]+$|\.(test|spec)\.[a-z]+$|"
+                       r"(Test|Tests|Spec)\.(java|kt|cs|swift|scala)$", re.I)
 CODE_EXT = set(LANG) - {".html", ".css", ".sql", ".sh"}
 DOC_NAMES = ("readme", "license", "changelog", "contributing")
 TEST_PATTERNS = (
@@ -22,6 +30,7 @@ TEST_PATTERNS = (
     re.compile(r"^\s*(?:TEST|TEST_F|TEST_CASE)\s*\("),           # gtest/catch
     re.compile(r"^\s*func (Test\w+)\s*\("),                      # go
     re.compile(r"^\s*#\[test\]"),                                # rust
+    re.compile(r"^\s*\[(Test|Fact|Theory|TestMethod)\b"),            # c# nunit/xunit/mstest
 )
 
 
@@ -88,7 +97,7 @@ class RepoFacts(object):
         counts = {}
         for path in self.files:
             ext = os.path.splitext(path)[1].lower()
-            if ext in LANG:
+            if ext in LANG and not VENDORED.search(path):
                 lines = self.repo.file_lines(path) or []
                 counts[LANG[ext]] = counts.get(LANG[ext], 0) + len(lines)
         return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
@@ -164,11 +173,11 @@ class RepoFacts(object):
     # ----- queries ------------------------------------------------------
     def code_files(self):
         return [p for p in self.files if os.path.splitext(p)[1].lower() in LANG
-                and not os.path.basename(p).lower().startswith(DOC_NAMES)]
+                and not os.path.basename(p).lower().startswith(DOC_NAMES) and not VENDORED.search(p)]
 
     def source_files(self):
-        """Code files that are not tests."""
-        return [p for p in self.code_files() if "test" not in p.lower()]
+        """Code files that are not tests (by test-file conventions, not any path containing 'test')."""
+        return [p for p in self.code_files() if not TEST_PATH.search(p)]
 
     def readme(self):
         for path in self.files:

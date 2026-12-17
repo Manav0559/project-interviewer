@@ -93,8 +93,22 @@ class Copilot(object):
         self.vocab = {}
         for name, f in sorted(self.facts.items()):
             v = set()
-            for path in f.source_files()[:200]:
-                for line in (f.repo.file_lines(path) or [])[:2000]:
+            # files the candidate committed come first, then the rest; a line budget keeps big repositories fast
+            mine = set()
+            for pa in self.analyses:
+                if pa.facts is f:
+                    for c in getattr(pa, "mine_commits", []) or []:
+                        mine.update(x[0] if isinstance(x, (tuple, list)) else x for x in (getattr(c, "files", None) or []))
+            # smaller files first: large files are more often generated or copied in than written by hand
+            files = sorted(f.source_files(), key=lambda p: (p not in mine, len(f.repo.file_lines(p) or []), p))
+            budget = VOCAB_LINE_BUDGET
+            for path in files:
+                if budget <= 0:
+                    break
+                lines = _notebook_code(f.repo.file_lines(path)) if path.lower().endswith(".ipynb") else (f.repo.file_lines(path) or [])
+                lines = lines[:VOCAB_FILE_LINES]
+                budget -= len(lines)
+                for line in lines:
                     for t in IDENT.findall(code_only(line)):
                         if t.lower() not in KEYWORDS and len(t) > 3:
                             v |= J.tokens(t)
@@ -626,6 +640,25 @@ class Copilot(object):
 
 _STRING = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`[^`]*`')
 _COMMENT = re.compile(r"(#|//|--\s).*$")
+
+
+VOCAB_LINE_BUDGET = 120000   # source lines read per repository for the identifier vocabulary
+VOCAB_FILE_LINES = 5000      # lines read per file
+
+
+def _notebook_code(lines):
+    """The code cells of a Jupyter notebook as source lines (the file itself is JSON)."""
+    import json
+    try:
+        nb = json.loads("\n".join(lines or []))
+        out = []
+        for cell in nb.get("cells", []):
+            if cell.get("cell_type") == "code":
+                src = cell.get("source", [])
+                out += ("".join(src) if isinstance(src, list) else str(src)).split("\n")
+        return out
+    except Exception:
+        return []
 
 
 def code_only(line):

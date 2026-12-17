@@ -582,7 +582,8 @@ class Copilot(object):
                 # cite only an answer that is about this claim (shared words or the same file), never just the last one
                 topic = (c["claim"], [e.get("path") for e in c["evidence"] if isinstance(e, dict) and e.get("path")])
                 best = max(about, key=lambda t: (J.related(topic, t), t["turn"]), default=None)
-                extra = [src.answer(best["turn"], best["j"].quote)] if best is not None and J.related(topic, best) >= 2 else []
+                extra = [src.answer(best["turn"], best["j"].quote)] if best is not None and J.related(topic, best) >= 2 and (
+                    best["j"].level or c["status"] != "verified") else []     # a vague answer never confirms a claim
                 item = {"text": one_line("%s: %s (%s)" % (pa.project.name, c["claim"], c.get("why", "")), 400),
                         "evidence": src.clean(c["evidence"] + extra)}
                 if answered and not extra and c["status"] != "unverifiable":

@@ -331,6 +331,16 @@ def test_wrapped_requirement_bullets():
                                    "SQL: joins", "Docker basics"], r
     assert [x.must for x in r] == [True, True, False]
 
+
+def test_duration_claims_parse_years():
+    from interviewer.analysis import DURATION, NUMWORDS
+    def parse(t):
+        m = DURATION.search(t)
+        return m and (m.group(1) or m.group(3) or m.group(5), m.group(2) or m.group(4) or m.group(6))
+    assert parse("Maintained the tool for more than four years") == ("four", "years")
+    assert parse("Developed the server over more than a year of work") == ("a", "year") and NUMWORDS["a"] == 1
+    assert parse("a six-week project") == ("six", "week") and parse("over the summer") is None
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

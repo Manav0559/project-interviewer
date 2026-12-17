@@ -45,6 +45,9 @@ from .common_words import COMMON as _COMMON
 STOP = STOP | _COMMON
 
 TECH = {
+    "tokio": r"\btokio\b", "serde": r"\bserde\b", "actix": r"\bactix", "axum": r"\baxum\b", "diesel": r"\bdiesel\b",
+    "gorm": r"\bgorm\b", "cobra": r"spf13/cobra|\bcobra\b", "mongoose": r"\bmongoose\b", "prisma": r"\bprisma\b",
+    "sequelize": r"\bsequelize\b", "hibernate": r"hibernate|jakarta\.persistence|javax\.persistence", "sqlalchemy": r"sqlalchemy",
     # term in resume -> regex looked for in code/deps (case-insensitive)
     "redis": r"\bredis\b", "jwt": r"\bjwt\b|jsonwebtoken|\bpyjwt\b", "kubernetes": r"kubernetes|\bk8s\b|kind:\s*(deployment|service)|kubectl",
     "docker": r"^\s*FROM\s+\S+|docker", "postgresql": r"postgres|psycopg|\bpg\b", "postgres": r"postgres|psycopg",
@@ -65,8 +68,9 @@ COUNT_TESTS = re.compile(r"\b(\d{1,4})\s+(?:\w+\s+){0,3}?tests?\b", re.I)
 COVERAGE = re.compile(r"(\d{1,3})\s*%\s*(?:\w+\s+){0,3}?coverage|coverage of (\d{1,3})\s*%", re.I)
 PERF = re.compile(r"(\d[\d,.]*\s*(?:million|thousand|k|m)?\s*(?:reads|writes|requests|ops|queries|rps|qps)\s*(?:/|per)\s*s(?:ec(?:ond)?)?|"
                   r"(?:cut|reduced|improved|faster|lower)\w*[^.]{0,40}?\d+\s*%|\d+\s*%[^.]{0,30}?(?:faster|latency|less|reduction))", re.I)
-DURATION = re.compile(r"over (\w+) (weeks|months)|for (\w+) (weeks|months)|(\w+)[- ](week|month) (project|effort)", re.I)
-NUMWORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12}
+DURATION = re.compile(r"(?:over|for|across)(?: more than| over| about| nearly| almost)? (\w+) (weeks?|months?|years?)|"
+                      r"()()(\w+)[- ](week|month|year) (project|effort)", re.I)
+NUMWORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12}
 
 
 _NEG_BEFORE = re.compile(r"\b(no|not|without|instead of|rather than|never|avoid\w*)\b[^.;:]{0,50}$")
@@ -165,12 +169,13 @@ class ProjectAnalysis(object):
             claimed = p.end - p.start + 1
             hist = month_index(commits[-1].adate) - month_index(commits[0].adate) + 1
             first_days = (commits[-1].adate - commits[0].adate) / 86400.0
+            self.span_days = first_days
             ratio = round(min(1.0, (first_days / 30.4) / claimed), 3) if claimed > 1 else 1.0
             self.span_ok = ratio >= H["span_ratio"][0] or claimed <= 1
             self.heuristics.append(Heuristic(
                 "%s: history length as a share of the period on the resume" % repo, ratio, "span_ratio",
                 "history matches the claimed period" if self.span_ok else
-                "history covers %s over %s but the resume claims %s" % (plural(len(days), "day"), "less than a day" if first_days < 1 else "%.0f days" % first_days, plural(claimed, "month"))))
+                "history has commits on %s over %s but the resume claims %s" % (plural(len(days), "day"), "less than a day" if first_days < 1 else "%.0f days" % first_days, plural(claimed, "month"))))
             late = [c for c in commits if month_index(c.adate) > p.end and (c.adate - commits[0].adate) > 0
                     and (month_index(c.adate) - p.end) * 30 > H["late_commit_days"][0]]
             if late:
@@ -211,7 +216,8 @@ class ProjectAnalysis(object):
                 biggest.ins, total, biggest.sha[:7], one_line(biggest.subject, 60), fmt_date(biggest.adate)),
                 [self.src.commit(repo, biggest.sha)]))
         if self.span_ok is False and not bulk:
-            self.flags.append(("span", "The history covers %s, shorter than the period on the resume." % plural(len(days), "day"),
+            self.flags.append(("span", "The history has commits on %s over %s, shorter than the period on the resume." % (
+                plural(len(days), "day"), "less than a day" if self.span_days < 1 else "%.0f days" % self.span_days),
                                [self.src.commit(repo, commits[0].sha), self.src.commit(repo, commits[-1].sha)]))
 
     MISSING = [r"fatal error: ([\w./-]+): No such file", r"cannot open (?:source|include) file:? '?([\w./-]+)",
@@ -297,8 +303,14 @@ class ProjectAnalysis(object):
                 hits = [h for h in f.grep(rx, limit=40)
                         if not os.path.basename(h[0]).lower().startswith(("readme", "license")) and not h[0].lower().endswith(".md")]
                 dep = [d for d in f.deps if re.search(rx, d, re.I)]
+                code_hits = [h for h in hits if not COMMENT_LINE.match(h[2] or "") and not os.path.basename(h[0]).startswith(".env")]
+                if hits and not code_hits and not dep:
+                    h = hits[0]
+                    results.append(("unverifiable", [src.code(repo, h[0], h[1])], "%s is named only in comments or example settings" % term))
+                    continue
+                hits = code_hits
                 if hits or dep:
-                    h = min(hits, key=_hit_rank) if hits else None      # real code before comments, demos and benchmarks
+                    h = min(hits, key=_hit_rank) if hits else None      # real code before demos and benchmarks
                     ev = [src.code(repo, h[0], h[1])] if h else [src.code(repo, f.deps[dep[0]], 1)]
                     results.append(("verified", ev, "%s is used in the code" % term))
                 else:
@@ -360,12 +372,16 @@ class ProjectAnalysis(object):
             unit = dm.group(2) or dm.group(4) or dm.group(6)
             n = NUMWORDS.get(n.lower(), int(n) if n.isdigit() else None)
             if n:
-                need_days = n * (30 if unit.startswith("month") else 7)
+                need_days = n * (365 if unit.lower().startswith("year") else 30 if unit.lower().startswith("month") else 7)
                 have = (self.facts.commits[-1].adate - self.facts.commits[0].adate) / 86400.0
                 if have < need_days * H["span_ratio"][0]:
                     c0, c1 = self.facts.commits[0], self.facts.commits[-1]
                     results.append(("contradicted", [src.commit(repo, c0.sha), src.commit(repo, c1.sha)],
                                     "the claim says %d %s but the whole history spans %s" % (n, unit, "less than a day" if have < 1 else "%.0f days" % have)))
+                else:
+                    c0, c1 = self.facts.commits[0], self.facts.commits[-1]
+                    results.append(("verified", [src.commit(repo, c0.sha), src.commit(repo, c1.sha)],
+                                    "the history spans %.0f days" % have))
         # 8. feature claims: look for a matching commit or code; when another check already verified the claim,
         #    the matching code is added to its evidence (the status does not change)
         ev, why = self._feature_match(text)

@@ -224,3 +224,69 @@ candidate 04). Main stays unchanged.
 Finding: with new writer models, genuine fluent authors fall to 61.5% strong/partial (83-94% on v1-v3): the judge's
 thresholds fit how the earlier writer model phrases answers. No Not Author verdict in any style; readers are never
 rated strong on history questions in this set. v4 is now read and becomes tuning data.
+
+## Verdict change D+E measured once on blind set v5 (17 Dec)
+
+Designed on read sets v2-v4 after v4 was measured: (D) a job-fit answer never counts against ownership (an honest
+"I have not used X in this project" measures fit, not authorship; a specific job-fit answer still supports it);
+(E) the history gate also passes on a partly specific history answer that recounts the candidate's own experience
+(what they noticed, tried first, or what broke) and is not told from the outside. On v2-v4 history answers such
+experience markers appear in 1 of 75 reader answers, 23 of 150 genuine ones and 1 of 75 bluffer answers that reach
+partial. Rejected on v2-v4 before v5: (F) plain words of the question's own code region or commit count as facts
+(readers gained Author verdicts; correct overall verdicts 14/14/18 -> 13/15/17).
+
+v5: fifth blind set, model B (candidates 1-3) and model A (4-6), same brief, sandbox with only questions and
+repositories, committed unread (3980421). Run once with tests/eval_set.py v5.
+
+### Main (5632bb6)
+```
+answers judged: 96 questions x 4 styles
+  genuine_fluent   {'strong': 11, 'partial': 38, 'vague': 47}
+  genuine_nervous  {'strong': 7, 'partial': 24, 'vague': 64, 'dodge': 1}
+  reader           {'partial': 43, 'strong': 5, 'vague': 48}
+  bluffer          {'partial': 2, 'vague': 94}
+1 genuine_fluent strong/partial >= 80%          51.0%  FAIL
+2 nervous same as fluent >= 85%                 69.8%  FAIL
+3 reader strong on history <= 10% (n=25)         4.0%  PASS
+4 bluffer strong <= 5%                           0.0%  PASS
+5 bluffer strong/partial <= 15%                  2.1%  PASS
+
+interviews (verdict [per project] / levels ownership,understanding,design):
+01 fluen:Author[AI]/223  nervo:Inconc[II]/213  reade:Author[AI]/212  bluff:Inconc[II]/-1-
+02 fluen:Author[IA]/12-  nervo:Inconc[II]/11-  reade:Inconc[II]/113  bluff:Inconc[II]/---
+03 fluen:Inconc[II]/21-  nervo:Inconc[II]/1--  reade:Inconc[II]/11-  bluff:Inconc[II]/---
+04 fluen:Inconc[II]/212  nervo:Inconc[II]/213  reade:Inconc[II]/212  bluff:Inconc[II]/---
+05 fluen:Inconc[II]/112  nervo:Inconc[II]/-1-  reade:Inconc[II]/1-2  bluff:Inconc[II]/---
+06 fluen:Inconc[II]/2-2  nervo:Inconc[II]/2--  reade:Inconc[II]/21-  bluff:Inconc[II]/1--
+```
+
+### D+E
+```
+answers judged: 96 questions x 4 styles
+  genuine_fluent   {'strong': 11, 'partial': 38, 'vague': 47}
+  genuine_nervous  {'strong': 7, 'partial': 24, 'vague': 64, 'dodge': 1}
+  reader           {'partial': 43, 'strong': 5, 'vague': 48}
+  bluffer          {'partial': 2, 'vague': 94}
+1 genuine_fluent strong/partial >= 80%          51.0%  FAIL
+2 nervous same as fluent >= 85%                 69.8%  FAIL
+3 reader strong on history <= 10% (n=25)         4.0%  PASS
+4 bluffer strong <= 5%                           0.0%  PASS
+5 bluffer strong/partial <= 15%                  2.1%  PASS
+
+interviews (verdict [per project] / levels ownership,understanding,design):
+01 fluen:Author[AI]/223  nervo:Author[AI]/213  reade:Author[AI]/212  bluff:Inconc[II]/-1-
+02 fluen:Author[IA]/12-  nervo:Inconc[II]/11-  reade:Inconc[II]/113  bluff:Inconc[II]/---
+03 fluen:Author[AI]/21-  nervo:Inconc[II]/1--  reade:Inconc[II]/11-  bluff:Inconc[II]/---
+04 fluen:Inconc[II]/212  nervo:Inconc[II]/213  reade:Inconc[II]/212  bluff:Inconc[II]/---
+05 fluen:Inconc[II]/112  nervo:Inconc[II]/-1-  reade:Inconc[II]/1-2  bluff:Inconc[II]/---
+06 fluen:Inconc[II]/2-2  nervo:Inconc[II]/2--  reade:Inconc[II]/21-  bluff:Inconc[II]/1--
+```
+
+Correct overall verdicts (genuine -> Author, reader/bluffer -> not Author), out of 24: main 13, D+E 15 (candidate 01
+nervous and candidate 03 fluent move Inconclusive -> Author). Readers and bluffers unchanged; per-answer bars
+identical (D and E change only the verdict); no Not Author on any genuine author. **Adopted** (pre-registered
+criterion met). Gate: unit tests 7/7; harness 12/12 class mode (6 candidates x copilot/ai_only) with no problems;
+Docker image builds and a Docker-mode ai_only run has no problems.
+
+Open finding: with v4/v5 writers only 51-62% of genuine fluent answers rate strong/partial, and most genuine
+interviews end Inconclusive (never Not Author).

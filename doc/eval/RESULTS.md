@@ -290,3 +290,11 @@ Docker image builds and a Docker-mode ai_only run has no problems.
 
 Open finding: with v4/v5 writers only 51-62% of genuine fluent answers rate strong/partial, and most genuine
 interviews end Inconclusive (never Not Author).
+
+## Rejected on read sets v2-v5 (17 Dec): F' (plain words of the question's own code, non-history questions only)
+AI review of the 84 vague genuine-fluent answers in v4/v5: concepts in plain words (26), poor expected terms
+(21), honest "not used" / extension answers (29), numbers (8). F' credits plain words of the question's code region
+or commit, only on questions about what the code does. Correct overall verdicts (of 24) v2/v3/v4/v5: D+E 14/14/17/15,
+F' 14/14/17/15 (no verdict changes); bar 1 81.2/83.3/61.5/51.0 -> 85.4/86.5/65.6/57.3; bar 2 35.4/32.3/59.4/69.8 ->
+33.3/30.2/54.2/63.5; bar 5 11.5/9.4/7.3/2.1 -> 12.5/9.4/9.4/3.1. No verdict gain and worse nervous/fluent
+consistency -> not adopted.

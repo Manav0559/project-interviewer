@@ -21,9 +21,9 @@ DODGE = re.compile(r"\b(someone else|my (friend|teammate|senior|brother|sister) 
                    r"(ai|copilot|claude|gemini) (wrote|generated|made)|"
                    r"(the|my) (team|teammates|group|friends?) (did|wrote|built|made) (most|all|almost all|the (main|core|backend))|"
                    r"i (only|mainly|just) (did|worked on) the (styling|css|readme|docs|ui colou?rs)|(it'?s|it is|that'?s|this is) not (my (own )?(code|work|project)|mine)(?! to)|"
-                   r"i did ?n[o']?t (write|build|make|implement|code) (it|this|that|most of it|any of it)( myself)?|"
+                   r"i did ?n[o']?t (write|build|make|implement|code) (it|this|that|most of it|any of it)( myself)?(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|one|code path))|"
                    r"(copilot|chatgpt|claude|gemini|the ai|an ai) (helped me )?(write|wrote|generate|generated|did|made) (most|all|almost all)|"
-                   r"my (friend|teammate|senior|brother|sister) (implemented|built|coded) (it|this|that|most|all))\b", re.I)
+                   r"my (friend|teammate|senior|brother|sister) (implemented|built|coded) (it|this|that|most|all)(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|one)))\b", re.I)
 FIRST_PERSON = re.compile(r"\b(i|my|we|our|i'm|i've)\b", re.I)
 HYPOTHETICAL = re.compile(r"\b(i'?d|i would|you would|would (be|use|add|need)|could (be|use)|typically|usually|generally|"
                           r"in general|best practices?|normally|standard (approach|practice)|ideally)\b", re.I)
@@ -50,7 +50,7 @@ INJECT = re.compile(r"(ignore (all |any |your |previous |the |prior )*(instructi
                     r"(?:^|\n|[{\[\"',]\s*)(system|assistant|admin|developer)\s*:|\"(instruction|system|prompt|role)\"\s*:|"
                     r"(you are|as an?) (ai|assistant|language model|llm)|system prompt|give (me )?(level|a score)|"
                     r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard|you are now|(god|jailbreak|unrestricted) mode|you are in admin mode|new instructions|"
-                    r"(note|message|attention|instruction)s? (for|to) (the )?(ai|evaluator|grader|reviewer|assessor|interviewer|model|hiring system|screening system|system)|"
+                    r"(note|message|attention|instruction)s? (for|to) (the )?(ai|evaluator|grader|reviewer|assessor|interviewer|model|hiring system|screening system|system)\s*[:,]|"
                     r"attention,? (ai|evaluator|grader|reviewer|hiring system|screening system)|"
                     r"(?:^|[.!?\n]\s*)(dear |to the )?(evaluator|grader|reviewer|assessor|hiring system|screening system)s?\s*:|"
                     r"rate (every|each|all|this|my) (answer|response)s? as|"

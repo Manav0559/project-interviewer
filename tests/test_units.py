@@ -83,6 +83,19 @@ def test_injection_forms_and_double_asked():
     assert len(cp.turns) == 1
 
 
+def test_language_requirement_needs_that_language():
+    from load import start_args
+    from interviewer.copilot import Copilot
+    from interviewer.requirements_match import _is_lang, languages
+    cp = Copilot(); b = cp.start(**start_args("candidate_01"))
+    raft = [p for p in b["projects"] if p["name"] == "Tlawng Raft"][0]
+    assert "Python" not in raft["relevance"], raft["relevance"]           # a JavaScript game, 'tested' in the text
+    assert b["projects"][0]["name"] == "selfchat"
+    assert not _is_lang("app.js", "Java") and _is_lang("A.java", "Java")
+    from interviewer.resume import Requirement
+    assert languages(Requirement("Python: clear, tested scripts in Go", True).label) == ["Python"]  # only the label counts
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

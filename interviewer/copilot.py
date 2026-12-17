@@ -7,7 +7,7 @@ from . import judge as J
 from .analysis import H, TECH, Heuristic, Identity, ProjectAnalysis, fmt_date
 from .questions import IDENT, KEYWORDS, Question, build_bank
 from .repo import RepoFacts
-from .requirements_match import relevance
+from .requirements_match import main_language_matches, relevance
 from .resume import handles, parse_projects, parse_requirements
 from .sources import Sources
 from .util import normalize, one_line, plural
@@ -76,8 +76,9 @@ class Copilot(object):
             score, per = relevance(pa, self.requirements, src)
             pa.relevance = score
             pa.req_ev = per
-            scored.append((-score, idx, pa))
-        self.ranked = [pa for _s, _i, pa in sorted(scored, key=lambda t: (t[0], t[1]))]
+            # ties: a project whose main language is one the job names comes first, then resume order
+            scored.append((-score, not main_language_matches(pa, self.requirements), idx, pa))
+        self.ranked = [t[-1] for t in sorted(scored, key=lambda t: t[:3])]
         for i in range(len(self.requirements)):
             ev = []
             for pa in self.ranked:

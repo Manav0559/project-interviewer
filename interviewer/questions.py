@@ -12,7 +12,7 @@ import re
 from collections import Counter
 
 from .analysis import STOP, fmt_date
-from .util import git, one_line
+from .util import git, one_line, quote_cut
 
 KEYWORDS = set("""def class return import from if else elif for while try except finally with as pass break continue
 lambda yield none true false self this new var let const function public private protected static void int long
@@ -175,7 +175,7 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
         for c in pa.claims:
             if c["status"] == "contradicted":
                 ev = [e for e in c["evidence"] if e["type"] in ("code", "commit", "build", "resume")]
-                add("ownership", "Your resume says: \"%s\". Where is this in the %s repository, and how does it work?" % (one_line(c["claim"], 150).rstrip(".!?; "), repo),
+                add("ownership", "Your resume says: \"%s\". Where is this in the %s repository, and how does it work?" % (quote_cut(c["claim"], 150), repo),
                     "Claim check: %s." % c["why"], name, repo, ev, [], 2, "claim", 2 + base)
         # commit-level why / bug questions on the candidate's own commits
         mine = [c for c in pa.mine_commits if c.ins > 0 and c is not getattr(pa, "biggest", None) or (c.ins > 0 and not getattr(pa, "bulk", False))]
@@ -221,7 +221,7 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
         proj = top.project.name if top else None
         repo = top.facts.name if top and top.facts else None
         jd_ev = [src.jd(req.text)] if src.ok(src.jd(req.text)) else []
-        add("job_fit", "The job asks for this: \"%s\" Where have you done that in your projects, and what would you do differently now?" % one_line(req.text, 150),
+        add("job_fit", "The job asks for this: \"%s\" Where have you done that in your projects, and what would you do differently now?" % _ended(quote_cut(req.text, 150)),
             "Job fit: one level per concrete requirement; %s." % ("the repositories show related code" if ev else "the repositories show little for it"),
             proj, repo, jd_ev + ev[:1], [w for w in re.findall(r"[a-z]{4,}", req.label.lower()) if w not in STOP], 2,
             "jobfit:%d" % i, (16 if req.must else 30) + (0 if not ev else 6) + i,
@@ -259,3 +259,8 @@ def _extend_question(name, f, requirements, pa=None):
     if stores:
         return "If the data in %s grew a hundred times and had to survive a crash mid-write, what would you change in how it is stored?" % name
     return "If %s had to handle input a hundred times larger, what would break first in the current code, and how would you change it?" % name
+
+
+def _ended(text):
+    """A quoted sentence ends with a full stop unless it was cut (then it ends with the ellipsis)."""
+    return text if text.endswith("\u2026") else text + "."

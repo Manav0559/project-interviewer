@@ -36,7 +36,7 @@ for cid in sorted({q["candidate"] for q in qs}):
     cp = Copilot(); cp.start(**start_args(cid, mode="ai_only"))
     bank = {norm(b.text): b for b in cp.bank}
     for q in [x for x in qs if x["candidate"] == cid]:
-        Q = bank.get(norm(q["question"])) or cp._own_question(q["question"])
+        Q = bank.get(norm(q["question"])) or cp._bank_question(q["question"]) or cp._own_question(q["question"])
         got = {}
         vocab = cp.vocab_for(Q) if hasattr(cp, "vocab_for") else (cp.vocab.get(Q.repo, set()) if Q.repo else set().union(*cp.vocab.values()))
         absent = cp.absent.get(Q.repo, {}) if Q.repo else {}

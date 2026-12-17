@@ -253,6 +253,15 @@ def test_evidence_cites_only_related_answers():
     assert J.related(topic, t_sql) >= 2 and J.related(topic, t_ui) == 0
 
 
+def test_quotes_end_cleanly():
+    from interviewer.util import quote_cut
+    long = ("Built the complete backend of a canteen ordering system in plain Java with no external libraries: menu, "
+            "orders, wallet payments and notifications and a small admin page for the staff")
+    q = quote_cut(long, 150)
+    assert q.endswith("\u2026") and len(q) <= 151 and not q[:-1].rstrip().lower().endswith((" and", " with", " the"))
+    assert quote_cut("Short claim.", 150) == "Short claim"
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

@@ -26,6 +26,24 @@ def one_line(text, most=300):
     return text
 
 
+_DANGLING = {"and", "or", "with", "to", "the", "a", "an", "of", "for", "in", "on", "by", "from", "into", "using", "that", "which", "but"}
+
+
+def quote_cut(text, most=150):
+    """A short quote for a question: whole if it fits, else cut at the last clause boundary (or word) and never
+    ending on a dangling "and"/"with", then marked with an ellipsis."""
+    text = normalize(text).rstrip(" .!?;:")
+    if len(text) <= most:
+        return text
+    head = text[:most]
+    cut = max(head.rfind(sep) for sep in (". ", "; ", ", ", " - ", " (", ": "))
+    head = head[:cut] if cut >= most * 0.6 else head.rsplit(" ", 1)[0]
+    words = head.rstrip(" ,;:-(").split(" ")
+    while len(words) > 3 and words[-1].lower() in _DANGLING:
+        words.pop()
+    return " ".join(words).rstrip(" ,;:-(") + "\u2026"
+
+
 def git(repo_path, *args, check=True):
     """Run git read-only in a repository and return stdout as text."""
     done = subprocess.run(

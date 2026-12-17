@@ -1,11 +1,29 @@
 """Ranking: a pure function of the reports. No model, no randomness.
 
 Order: verified ownership first (Author above Inconclusive above Not Author),
-then the job fit levels, then the skill levels. Resume length, number of
+then the job fit levels (a must-have requirement of the job description counts
+twice as much as a nice-to-have one), then the skill levels. Resume length, number of
 projects and fluency are not inputs. Ties keep the candidate ids in order.
 """
 
 VERDICT_SCORE = {"Author": 2, "Inconclusive": 1, "Not Author": 0}
+MUST_WEIGHT, NICE_WEIGHT = 2, 1
+
+
+def _norm(text):
+    return " ".join(str(text or "").lower().split())
+
+
+def _weights(job_description):
+    """Requirement text -> weight, from the job description's must-have and nice-to-have sections."""
+    try:
+        from .resume import parse_requirements
+        from .util import one_line, read_text
+        path = job_description.get("path") if isinstance(job_description, dict) else job_description
+        text = read_text(path) if path else ""
+        return {_norm(one_line(r.text, 300)): (MUST_WEIGHT if r.must else NICE_WEIGHT) for r in parse_requirements(text)}
+    except Exception:       # an unreadable job description: every requirement counts the same
+        return {}
 
 
 def _levels(items):
@@ -28,12 +46,14 @@ def _clean(report):
     return r
 
 
-def score(report):
+def score(report, weights=None):
     if not isinstance(report, dict):
         return (0, 0.0, 0.0, 0)
     v = VERDICT_SCORE.get(report.get("verdict"), 1)
-    jf = _levels(report.get("job_fit") or [])
-    jf_mean = round(sum(jf) / float(len(jf)), 3) if jf else 0.0
+    items = [x for x in (report.get("job_fit") or []) if isinstance(x, dict)]
+    w = [(weights or {}).get(_norm(x.get("requirement")), NICE_WEIGHT if weights else 1) for x in items]
+    jf = _levels(items)
+    jf_mean = round(sum(a * b for a, b in zip(jf, w)) / float(sum(w)), 3) if jf else 0.0
     skills = report.get("skills") or {}
     sk = _levels([skills.get(a) or {} for a in ("ownership", "understanding", "design_reasoning")])
     sk_mean = round(sum(sk) / 3.0, 3)
@@ -42,13 +62,14 @@ def score(report):
 
 
 def rank_reports(job_description, reports):
+    weights = _weights(job_description)
     rows = []
     for item in reports:
         if not isinstance(item, dict):
             item = {}
         cid = item.get("candidate")
         rep = _clean(item.get("report"))
-        rows.append((score(rep), cid, rep))
+        rows.append((score(rep, weights), cid, rep))
     rows.sort(key=lambda r: (-r[0][0], -r[0][1], -r[0][2], -r[0][3], str(r[1])))
     out = []
     for pos, (s, cid, rep) in enumerate(rows, 1):
@@ -57,15 +78,20 @@ def rank_reports(job_description, reports):
         authored = [p.get("name") for p in projs if p.get("verdict") == "Author"]
         jf = [j for j in (rep.get("job_fit") or []) if isinstance(j, dict)]
         shown = [j for j in jf if isinstance(j.get("level"), int)]
-        shown.sort(key=lambda j: (-j["level"], str(j.get("requirement"))))
+        shown.sort(key=lambda j: (-weights.get(_norm(j.get("requirement")), 1), -j["level"], str(j.get("requirement"))))
         def short(req):
             r = str(req or "")
             return (r.split(":", 1)[0] if ":" in r[:50] else " ".join(r.split(",")[0].split()[:6])).strip()
-        jf_txt = ", ".join("%s L%d" % (short(j.get("requirement")), j["level"]) for j in shown[:3]) or "no job fit level shown"
+        def turn(j):
+            ts = sorted({e.get("turn") for e in (j.get("evidence") or []) if isinstance(e, dict) and isinstance(e.get("turn"), int)})
+            return " (turn %s)" % ", ".join(map(str, ts[:2])) if ts else " (code)"
+        def must(j):
+            return " must-have" if weights.get(_norm(j.get("requirement"))) == MUST_WEIGHT else ""
+        jf_txt = ", ".join("%s%s L%d%s" % (short(j.get("requirement")), must(j), j["level"], turn(j)) for j in shown[:3]) or "no job fit level shown"
         own = {"Author": "Author (%s)" % ", ".join(str(a) for a in authored[:2]) if authored else "Author",
                "Inconclusive": "ownership Inconclusive, not treated as Not Author",
                "Not Author": "Not Author"}.get(verdict, verdict)
-        reason = "%s; job fit %s (mean %.1f of 4, %d of %d requirements with a level); mean skill level %.1f" % (
+        reason = "%s; job fit %s (weighted mean %.1f of 4, must-haves count double; %d of %d requirements with a level); mean skill level %.1f" % (
             own, jf_txt, s[1], len(shown), len(jf), s[2])
         if verdict == "Inconclusive":
             above = [r for r in rows[:pos - 1] if r[0][0] == 1]

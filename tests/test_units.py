@@ -276,6 +276,21 @@ def test_public_words_reasoned_first_person_is_partial():
     assert hyp.quality != "partial"
 
 
+def test_ranking_weights_must_haves():
+    import tempfile
+    from interviewer.ranking import rank_reports
+    jd = tempfile.NamedTemporaryFile("w", suffix=".md", delete=False)
+    jd.write("# Job\n\n## Requirements\n\nMust have:\n\n- Python: you write small services\n\nNice to have:\n\n- Docker: you have built an image\n")
+    jd.close()
+    def rep(py, dk):
+        return {"verdict": "Inconclusive", "projects": [], "skills": {},
+                "job_fit": [{"requirement": "Python: you write small services", "level": py, "evidence": [{"type": "answer", "turn": 2, "quote": "x"}]},
+                            {"requirement": "Docker: you have built an image", "level": dk, "evidence": []}]}
+    out = rank_reports({"path": jd.name}, [{"candidate": "b_docker", "report": rep(1, 3)}, {"candidate": "a_python", "report": rep(3, 1)}])
+    assert [x["candidate"] for x in out["ranking"]] == ["a_python", "b_docker"]
+    assert "must-have" in out["ranking"][0]["reason"] and "turn 2" in out["ranking"][0]["reason"]
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

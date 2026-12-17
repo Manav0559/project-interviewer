@@ -73,6 +73,8 @@ class Copilot(object):
         for f in self.facts.values():
             if not any(ident.is_candidate(c) for c in f.commits):
                 ident.emails |= {c.email for c in ident.fallback_by_name(f.commits)}
+            else:
+                ident.emails |= {c.email.lower() for c in ident.aliases_by_account_name(f.commits)}
         self.ident = ident
         self.analyses = []
         for p in self.projects:

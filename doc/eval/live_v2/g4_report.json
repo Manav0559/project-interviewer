@@ -1,0 +1,423 @@
+{
+ "verdict": "Author",
+ "evidence": [
+  {
+   "type": "commit",
+   "repo": "jotter-api",
+   "commit": "d333faceb9dff11f30600071d8bece5066e58d0f"
+  },
+  {
+   "type": "code",
+   "repo": "jotter-api",
+   "path": "jotter/app.py",
+   "start_line": 10,
+   "end_line": 15
+  },
+  {
+   "type": "answer",
+   "turn": 1,
+   "quote": "You POST a JSON body with a title, an optional body and tags to /notes and get back the note with its id and created_at"
+  }
+ ],
+ "summary": "Verdict Author. Jotter API: Author, because the history shows the candidate's commits and 2 answers about it named details of the code. logtally: Inconclusive, because the history shows the candidate's commits, but the questions about that history (why changes were made, how bugs were found) got no answer that recounts what the candidate noticed, tried or ran into; reading the final code is not enough to decide. 3 resume claims contradicted by the repositories (see the brief); this concerns what was claimed, not who wrote the code. 8 questions asked.",
+ "projects": [
+  {
+   "name": "Jotter API",
+   "repo": "jotter-api",
+   "verdict": "Author",
+   "evidence": [
+    {
+     "type": "commit",
+     "repo": "jotter-api",
+     "commit": "d333faceb9dff11f30600071d8bece5066e58d0f"
+    },
+    {
+     "type": "code",
+     "repo": "jotter-api",
+     "path": "jotter/app.py",
+     "start_line": 10,
+     "end_line": 15
+    },
+    {
+     "type": "answer",
+     "turn": 1,
+     "quote": "You POST a JSON body with a title, an optional body and tags to /notes and get back the note with its id and created_at"
+    },
+    {
+     "type": "code",
+     "repo": "jotter-api",
+     "path": "README.md",
+     "start_line": 1,
+     "end_line": 8
+    },
+    {
+     "type": "answer",
+     "turn": 8,
+     "quote": "py with clean_note, which checks types and lengths and raises ValidationError, and read_note turns that and bad JSON into a 400 with an error message"
+    },
+    {
+     "type": "commit",
+     "repo": "jotter-api",
+     "commit": "0364c91f25925168cbb0362e3369b030f1bfeb24"
+    },
+    {
+     "type": "answer",
+     "turn": 2,
+     "quote": "The notes live in a dict in memory in NoteStore, and search is just a loop over all notes, so there is nothing to cache"
+    },
+    {
+     "type": "resume",
+     "quote": "Added a Redis caching layer for list and search requests, which cut read latency by about 40%."
+    }
+   ]
+  },
+  {
+   "name": "logtally",
+   "repo": "logtally",
+   "verdict": "Inconclusive",
+   "evidence": [
+    {
+     "type": "commit",
+     "repo": "logtally",
+     "commit": "c1db628ca8b9e4246d238fa704566131cc06b606"
+    },
+    {
+     "type": "answer",
+     "turn": 7,
+     "quote": "I ran it on a real log and it stopped with a ValueError partway through, because parse_line raises ValueError when a line does not match"
+    },
+    {
+     "type": "commit",
+     "repo": "logtally",
+     "commit": "d9726e1414e002597c942bc548b4676e1cf0188d"
+    }
+   ]
+  }
+ ],
+ "skills": {
+  "ownership": {
+   "level": 3,
+   "evidence": [
+    {
+     "type": "answer",
+     "turn": 7,
+     "quote": "I ran it on a real log and it stopped with a ValueError partway through, because parse_line raises ValueError when a line does not match"
+    },
+    {
+     "type": "commit",
+     "repo": "logtally",
+     "commit": "d9726e1414e002597c942bc548b4676e1cf0188d"
+    },
+    {
+     "type": "answer",
+     "turn": 2,
+     "quote": "The notes live in a dict in memory in NoteStore, and search is just a loop over all notes, so there is nothing to cache"
+    },
+    {
+     "type": "resume",
+     "quote": "Added a Redis caching layer for list and search requests, which cut read latency by about 40%."
+    }
+   ]
+  },
+  "understanding": {
+   "level": 1,
+   "evidence": [
+    {
+     "type": "answer",
+     "turn": 1,
+     "quote": "You POST a JSON body with a title, an optional body and tags to /notes and get back the note with its id and created_at"
+    },
+    {
+     "type": "code",
+     "repo": "jotter-api",
+     "path": "README.md",
+     "start_line": 1,
+     "end_line": 8
+    }
+   ]
+  },
+  "design_reasoning": {
+   "level": 3,
+   "evidence": [
+    {
+     "type": "answer",
+     "turn": 3,
+     "quote": "Right now it is all in memory so reads are already cheap, but if the notes moved to Postgres I would cache the results of"
+    },
+    {
+     "type": "code",
+     "repo": "jotter-api",
+     "path": "README.md",
+     "start_line": 1,
+     "end_line": 8
+    },
+    {
+     "type": "answer",
+     "turn": 4,
+     "quote": "I would wrap the store in a small CachedStore with the same methods, so make_server can take it like any store: search first looks up"
+    }
+   ]
+  }
+ },
+ "job_fit": [
+  {
+   "requirement": "Python: you can write, read and debug a small service without help.",
+   "level": 1,
+   "evidence": [
+    {
+     "type": "job_description",
+     "quote": "Python: you can write, read and debug a small service without help."
+    },
+    {
+     "type": "answer",
+     "turn": 6,
+     "quote": "py, NoteStore keeps a next_id counter that only goes up, and add takes it and increments it, so even after a delete an id is"
+    },
+    {
+     "type": "code",
+     "repo": "jotter-api",
+     "path": "demo.py",
+     "start_line": 1,
+     "end_line": 10
+    }
+   ]
+  },
+  {
+   "requirement": "REST APIs: you have built at least one HTTP API and can explain its status codes, validation and error handling.",
+   "level": 1,
+   "evidence": [
+    {
+     "type": "job_description",
+     "quote": "REST APIs: you have built at least one HTTP API and can explain its status codes, validation and error handling."
+    },
+    {
+     "type": "code",
+     "repo": "jotter-api",
+     "path": "jotter/app.py",
+     "start_line": 3,
+     "end_line": 3
+    },
+    {
+     "type": "answer",
+     "turn": 7,
+     "quote": "I ran it on a real log and it stopped with a ValueError partway through, because parse_line raises ValueError when a line does not match"
+    },
+    {
+     "type": "commit",
+     "repo": "logtally",
+     "commit": "d9726e1414e002597c942bc548b4676e1cf0188d"
+    }
+   ]
+  },
+  {
+   "requirement": "Docker: you can write a Dockerfile for a service and run it locally.",
+   "level": 1,
+   "evidence": [
+    {
+     "type": "job_description",
+     "quote": "Docker: you can write a Dockerfile for a service and run it locally."
+    },
+    {
+     "type": "code",
+     "repo": "jotter-api",
+     "path": "Dockerfile",
+     "start_line": 1,
+     "end_line": 9
+    },
+    {
+     "type": "answer",
+     "turn": 2,
+     "quote": "The notes live in a dict in memory in NoteStore, and search is just a loop over all notes, so there is nothing to cache"
+    },
+    {
+     "type": "resume",
+     "quote": "Added a Redis caching layer for list and search requests, which cut read latency by about 40%."
+    }
+   ]
+  },
+  {
+   "requirement": "Testing: you write unit tests for your own code and know what they do and do not cover.",
+   "level": 1,
+   "evidence": [
+    {
+     "type": "job_description",
+     "quote": "Testing: you write unit tests for your own code and know what they do and do not cover."
+    },
+    {
+     "type": "code",
+     "repo": "jotter-api",
+     "path": "tests/test_api.py",
+     "start_line": 35,
+     "end_line": 35
+    },
+    {
+     "type": "answer",
+     "turn": 3,
+     "quote": "Right now it is all in memory so reads are already cheap, but if the notes moved to Postgres I would cache the results of"
+    },
+    {
+     "type": "code",
+     "repo": "jotter-api",
+     "path": "README.md",
+     "start_line": 1,
+     "end_line": 8
+    }
+   ]
+  },
+  {
+   "requirement": "Redis: you have used it as a cache and can explain when cached data goes stale.",
+   "level": null,
+   "evidence": [
+    {
+     "type": "job_description",
+     "quote": "Redis: you have used it as a cache and can explain when cached data goes stale."
+    }
+   ]
+  },
+  {
+   "requirement": "PostgreSQL: you can design a small schema and write basic SQL queries.",
+   "level": null,
+   "evidence": [
+    {
+     "type": "job_description",
+     "quote": "PostgreSQL: you can design a small schema and write basic SQL queries."
+    }
+   ]
+  }
+ ],
+ "heuristics": [
+  {
+   "name": "jotter-api: share of added lines by the candidate's git identity",
+   "raw_value": 1.0,
+   "threshold": 0.5,
+   "verdict": "most added lines are the candidate's",
+   "source": "Majority rule: a project claimed as one's own should have most of its added lines written by the candidate's git identity."
+  },
+  {
+   "name": "jotter-api: largest single commit as a share of all added lines",
+   "raw_value": 0.213,
+   "threshold": 0.7,
+   "verdict": "history shows gradual growth",
+   "source": "One commit holding over 70% of all added lines in a project of 300+ lines means the history does not show how it was built (common for code copied or written elsewhere). Chosen on sample repos where genuine histories peak at 10-35%."
+  },
+  {
+   "name": "jotter-api: number of commits on main",
+   "raw_value": 14,
+   "threshold": 3,
+   "verdict": "enough history",
+   "source": "Fewer than 3 commits gives too little history to see how the project grew."
+  },
+  {
+   "name": "jotter-api: history length as a share of the period on the resume",
+   "raw_value": 1.0,
+   "threshold": 0.25,
+   "verdict": "history matches the claimed period",
+   "source": "The commit history should cover at least a quarter of the period the resume claims; less means the dates on the resume are not backed by the history."
+  },
+  {
+   "name": "jotter-api: commits made long after the claimed end date",
+   "raw_value": 2,
+   "threshold": 60,
+   "verdict": "2 commits after the claimed end (end of month 7), e.g. 0efe562 'add docstrings and comments'",
+   "source": "Commits more than 60 days after the claimed end date are reported (polish added later can be legitimate, so this is a note, not a penalty)."
+  },
+  {
+   "name": "jotter-api: largest author/committer date gap in days",
+   "raw_value": 0.0,
+   "threshold": 30,
+   "verdict": "no sign of rewritten dates",
+   "source": "Author and committer dates more than 30 days apart on the same commit suggest rewritten history."
+  },
+  {
+   "name": "logtally: share of added lines by the candidate's git identity",
+   "raw_value": 1.0,
+   "threshold": 0.5,
+   "verdict": "most added lines are the candidate's",
+   "source": "Majority rule: a project claimed as one's own should have most of its added lines written by the candidate's git identity."
+  },
+  {
+   "name": "logtally: largest single commit as a share of all added lines",
+   "raw_value": 0.298,
+   "threshold": 0.7,
+   "verdict": "history shows gradual growth",
+   "source": "One commit holding over 70% of all added lines in a project of 300+ lines means the history does not show how it was built (common for code copied or written elsewhere). Chosen on sample repos where genuine histories peak at 10-35%."
+  },
+  {
+   "name": "logtally: number of commits on main",
+   "raw_value": 6,
+   "threshold": 3,
+   "verdict": "enough history",
+   "source": "Fewer than 3 commits gives too little history to see how the project grew."
+  },
+  {
+   "name": "logtally: history length as a share of the period on the resume",
+   "raw_value": 0.359,
+   "threshold": 0.25,
+   "verdict": "history matches the claimed period",
+   "source": "The commit history should cover at least a quarter of the period the resume claims; less means the dates on the resume are not backed by the history."
+  },
+  {
+   "name": "logtally: largest author/committer date gap in days",
+   "raw_value": 0.0,
+   "threshold": 30,
+   "verdict": "no sign of rewritten dates",
+   "source": "Author and committer dates more than 30 days apart on the same commit suggest rewritten history."
+  },
+  {
+   "name": "logtally: tests claimed (8) vs found (8)",
+   "raw_value": 8,
+   "threshold": "8 +/- 2",
+   "verdict": "matches the claim",
+   "source": "A claimed test count within 10% (or 2 tests) of the count found in the build output or the test files is treated as matching; tests are often added after a resume is written."
+  },
+  {
+   "name": "answer judge: facts needed for a specific answer",
+   "raw_value": 3,
+   "threshold": "2 (one more on level 3-4 questions when no reason is given; the answer must name an expected term unless the question expects fewer than 2 new terms)",
+   "verdict": "3 in this interview (specific answer)",
+   "source": "Facts = expected terms of the question named in the answer (1 each) + other identifiers of the repository (0.75 each, a plain English word found in the code counts 0.5 of that, at most 4 in total); words the question, resume or job description already show count 0. Length, grammar and fluency are not counted. Chosen on independently written answer sets so that one precise sentence can be enough (doc/eval/RESULTS.md)."
+  },
+  {
+   "name": "answer judge: facts needed for a partly specific answer",
+   "raw_value": 4,
+   "threshold": "0.75 (or 0.5 with a reason given)",
+   "verdict": "4 in this interview (partly specific answer)",
+   "source": "Same fact count as above; chosen so that one named identifier of the repository makes an answer partly specific."
+  },
+  {
+   "name": "answer judge: visible repository words for a partly specific first-person account",
+   "raw_value": 0,
+   "threshold": "3, with a reason",
+   "verdict": "0 in this interview (answer partly specific this way)",
+   "source": "Words the question, resume or job description already show count 0 as facts, because anyone can repeat them. An answer that names at least this many of them, gives a reason, speaks of the candidate's own work in the first person and uses no hypothetical or generic quality wording (\"I would\", \"scalable\", \"best practice\") is partly specific, never specific. Measured once on an unread answer set: correct verdicts 14 -> 15 of 24, bluffer bars unchanged (doc/eval/RESULTS.md, P)."
+  },
+  {
+   "name": "answer judge: share of repository words that makes an answer a list",
+   "raw_value": 0,
+   "threshold": "more than 0.5 of the words, with 4 or more named",
+   "verdict": "0 in this interview (answer that was mostly a list)",
+   "source": "An answer that is mostly repository identifiers with little explanation around them is at most partly specific: naming files and functions can be copied from the repository; explaining what they do cannot. No answer in the four answer sets was affected; it stops keyword lists from being rated specific."
+  },
+  {
+   "name": "verdict: specific answers needed for Author",
+   "raw_value": 3,
+   "threshold": 1,
+   "verdict": "3 in this interview (specific answer)",
+   "source": "Author needs at least one specific answer about the project on top of a history that shows the candidate's work."
+  },
+  {
+   "name": "verdict: history answer needed for Author when history questions were asked",
+   "raw_value": 1,
+   "threshold": 1,
+   "verdict": "1 in this interview (history answer that counts)",
+   "source": "When questions about the project's history were asked, Author also needs one history answer that is at least partly specific and recounts what the candidate noticed, tried or got wrong (someone who only read the repository can describe the code but rarely knows this; measured on history questions: 3 of 100 reader answers vs 43 of 200 genuine ones, doc/eval/RESULTS.md)."
+  },
+  {
+   "name": "verdict: answers with nothing specific needed for Not Author",
+   "raw_value": 1,
+   "threshold": 3,
+   "verdict": "1 in this interview (answer with nothing specific)",
+   "source": "Not Author needs three answers about the project with nothing specific and none partly specific, on top of a history that does not show the candidate's work, and (for a single bulk commit) an answer disowning the work or naming technology the code lacks. Saying 'not sure' or 'I forgot' is never counted as disowning. One or two bad answers can be nerves, and false accusations cost more than missed cheaters."
+  }
+ ]
+}

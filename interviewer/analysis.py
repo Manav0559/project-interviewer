@@ -49,7 +49,7 @@ STOP = STOP | _COMMON
 TECH = {
     "tokio": r"\btokio\b", "serde": r"\bserde\b", "actix": r"\bactix", "axum": r"\baxum\b", "diesel": r"\bdiesel\b",
     "gorm": r"\bgorm\b", "cobra": r"spf13/cobra|\bcobra\b", "mongoose": r"\bmongoose\b", "prisma": r"\bprisma\b",
-    "sequelize": r"\bsequelize\b", "jpa": r"data-jpa|\bjpa\b|jakarta\.persistence|javax\.persistence", "hibernate": r"hibernate|jakarta\.persistence|javax\.persistence", "sqlalchemy": r"sqlalchemy",
+    "sequelize": r"\bsequelize\b", "jpa": r"data-jpa|\bjpa\b|jakarta\.persistence|javax\.persistence", "hibernate": r"\bhibernate\b|jakarta\.persistence|javax\.persistence", "sqlalchemy": r"\bsqlalchemy\b",
     # term in resume -> regex looked for in code/deps (case-insensitive)
     "redis": r"\bredis\b", "jwt": r"\bjwt\b|jsonwebtoken|\bpyjwt\b", "kubernetes": r"kubernetes|\bk8s\b|kind:\s*(deployment|service)|kubectl",
     "docker": r"^\s*FROM\s+\S+|docker", "postgresql": r"postgres|psycopg|\bpg\b", "postgres": r"postgres|psycopg",
@@ -542,13 +542,18 @@ class Identity(object):
     def is_candidate(self, c):
         if self._email_is_candidate(c.email):
             return True
-        # the author field is the account name itself ("Samplen" with a personal e-mail, next to commits from the
-        # account's noreply address); only for account names long enough not to collide
-        if c.name and any(_usable_key(name_key(h)) and name_key(c.name) == name_key(h) for h in self.handles):
-            return True
         # a commit the candidate co-authored (pair programming trailer) also counts as theirs
         return any(self._email_is_candidate(e) or (_usable_key(self.name_key) and name_key(n) == self.name_key)
                    for n, e in getattr(c, "coauthors", None) or [])
+
+    def aliases_by_account_name(self, commits):
+        """Commits whose author name is the linked account name ("Samplen" with a personal e-mail), taken only in a
+        repository where the account's own commits already match by e-mail, so another person who happens to use that
+        name elsewhere is never counted."""
+        if not any(self._email_is_candidate(c.email) for c in commits):
+            return []
+        keys = [name_key(h) for h in self.handles if _usable_key(name_key(h))]
+        return [c for c in commits if c.name and name_key(c.name) in keys]
 
     def fallback_by_name(self, commits):
         """Used only when no commit matches an account from the resume: compare the author field."""

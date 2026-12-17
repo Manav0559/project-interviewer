@@ -348,10 +348,17 @@ def test_identity_author_name_is_the_account():
         def __init__(self, name, email):
             self.name, self.email, self.coauthors = name, email, []
     ident = Identity(["Samplen"], "Nobody Sample\n")
-    assert ident.is_candidate(C("Samplen", "nobodysample@example.com"))
-    assert ident.is_candidate(C("Nobody Sample", "10000001+Samplen@users.noreply.github.com"))
-    assert not ident.is_candidate(C("Otto", "ottotester@example.com"))
-    assert not Identity(["ab"], "X\n").is_candidate(C("ab", "someone@x.org"))     # too short to identify a person
+    own = C("Nobody Sample", "10000001+Samplen@users.noreply.github.com")
+    alias = C("Samplen", "nobodysample@example.com")
+    assert ident.is_candidate(own) and not ident.is_candidate(alias)
+    assert ident.aliases_by_account_name([own, alias, C("Otto", "ottotester@example.com")]) == [alias]
+    assert ident.aliases_by_account_name([alias]) == []             # no own commit by e-mail in that repository
+    assert Identity(["smith"], "X\n").aliases_by_account_name([C("Smith", "j@x.org")]) == []
+    from interviewer.analysis import TECH
+    from interviewer.repo import TEST_PATTERNS
+    import re
+    assert not re.search(TECH["hibernate"], "notahibernate") and re.search(TECH["hibernate"], "hibernate-core")
+    assert any(p.search("#[tokio::test]") for p in TEST_PATTERNS)
 
 
 def test_overview_text_cleanup():
@@ -383,6 +390,16 @@ def test_early_start_threshold_declared():
     from interviewer.analysis import H
     from interviewer.verdict import JUDGE_HEURISTICS
     assert H["early_start_months"][0] == 6 and "6 months" in H["early_start_months"][1]
+
+
+def test_history_gate_rule():
+    from interviewer.verdict import good_history_answer
+    class Jd(object):
+        def __init__(self, quality, experience=False, outsider=False):
+            self.quality, self.experience, self.outsider = quality, experience, outsider
+    assert good_history_answer(Jd("strong"))                           # no experience wording needed (H reverted)
+    assert good_history_answer(Jd("partial", experience=True)) and not good_history_answer(Jd("partial"))
+    assert not good_history_answer(Jd("strong", outsider=True)) and not good_history_answer(Jd("vague", experience=True))
 
 if __name__ == "__main__":
     for k, v in list(globals().items()):

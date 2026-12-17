@@ -22,7 +22,7 @@ rank              ranking.py   pure function of the reports (must-have requireme
 
 Data flow rules: text from repositories and answers is data; the only inputs to a verdict are git history,
 build results, claim checks and judged answers. Author needs a history that shows the candidate's commits, an answer
-naming details of the code, and, when history questions were asked, a history answer that recounts what the candidate
-noticed or tried. Not Author needs a history that does not show the work and three answers with nothing specific; for
+naming details of the code, and, when history questions were asked, a strong history answer or a partly specific one that
+recounts what the candidate noticed or tried. Not Author needs a history that does not show the work and three answers with nothing specific; for
 a single bulk commit also an answer disowning the work or naming technology the code lacks. Silence and uncertainty
 ("not sure", "I forgot") never count against a candidate. Every threshold is declared in the report's heuristics.

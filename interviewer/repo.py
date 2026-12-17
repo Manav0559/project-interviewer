@@ -31,7 +31,7 @@ TEST_PATTERNS = (
     re.compile(r"^\s*@Test\b"),                                  # junit
     re.compile(r"^\s*(?:TEST|TEST_F|TEST_CASE)\s*\("),           # gtest/catch
     re.compile(r"^\s*func (Test\w+)\s*\("),                      # go
-    re.compile(r"^\s*#\[test\]"),                                # rust
+    re.compile(r"^\s*#\[(tokio::)?test\]"),                      # rust
     re.compile(r"^\s*\[(Test|Fact|Theory|TestMethod)\b"),            # c# nunit/xunit/mstest
 )
 

@@ -23,8 +23,7 @@ def _q(t, *ok):
 
 def _hist_exp(t):
     return (t["j"] is not None and t["q"] is not None and t["q"].kind.split("_")[0] in HISTORY_KINDS
-            and not getattr(t["j"], "outsider", False)
-            and t["j"].quality in ("strong", "partial") and getattr(t["j"], "experience", False))
+            and good_history_answer(t["j"]))
 
 
 # (name, threshold, source, raw signal over the interview's turns, what the raw value counts)
@@ -54,10 +53,10 @@ JUDGE_HEURISTICS = [
      "Author needs at least one specific answer about the project on top of a history that shows the candidate's work.",
      lambda t: _q(t, "strong"), "specific answer"),
     ("verdict: history answer needed for Author when history questions were asked", 1,
-     "When questions about the project's history were asked, Author also needs one history answer that is at least partly "
-     "specific and recounts what the candidate noticed, tried or got wrong (someone who only read the repository can describe "
-     "the code but rarely knows this; measured on history questions: 3 of 100 reader answers vs 43 of 200 genuine ones, "
-     "doc/eval/RESULTS.md).",
+     "When questions about the project's history were asked, Author also needs one history answer that is specific, or "
+     "partly specific and recounting what the candidate noticed, tried or got wrong (someone who only read the repository "
+     "can describe the code but rarely knows this). Requiring that experience of specific answers too was measured and "
+     "reverted: in live interviews genuine authors told their history without those words (doc/eval/RESULTS.md).",
      _hist_exp, "history answer that counts"),
     ("verdict: answers with nothing specific needed for Not Author", NOT_AUTHOR_EMPTY,
      "Not Author needs three answers about the project with nothing specific and none partly specific, on top of a history that "
@@ -90,6 +89,14 @@ def _repo_ev(cp, t):
     return []
 
 
+def good_history_answer(j):
+    """A history answer that supports authorship: strong, or partly specific and told from the candidate's own experience;
+    never one told from the outside ("the diff shows ...")."""
+    if j is None or getattr(j, "outsider", False):
+        return False
+    return j.quality == "strong" or (j.quality == "partial" and bool(getattr(j, "experience", False)))
+
+
 def project_verdict(cp, pa):
     name = pa.project.name
     turns = _turns_for(cp, name)
@@ -103,12 +110,10 @@ def project_verdict(cp, pa):
     empty = [t for t in own if t["j"].quality in ("vague", "dodge")]
     history = [t for t in turns if t["q"].kind.split("_")[0] in HISTORY_KINDS]
     # a history answer told from the outside ("the diff shows ...") can come from reading the repository: it does not confirm authorship
-    # a partly specific history answer also counts when it recounts the candidate's own experience (what they noticed or
-    # tried first), which the final repository does not show
-    # first-hand experience separates an author from someone who read the repository: on history questions readers were
-    # as often specific as authors, but almost never recounted what they noticed or tried (doc/eval/RESULTS.md, H)
-    good_hist = [t for t in history if not getattr(t["j"], "outsider", False) and t["j"].quality in ("strong", "partial")
-                 and getattr(t["j"], "experience", False)]
+    # a strong history answer counts; a partly specific one counts when it recounts the candidate's own experience (what
+    # they noticed or tried first), which the final repository does not show. Requiring that experience of strong answers
+    # too (H) was reverted after the live AI-only check: authors told their stories without those words (RESULTS.md)
+    good_hist = [t for t in history if good_history_answer(t["j"])]
     dodge = [t for t in own if t["j"].quality == "dodge"]
     repo_ev = []
     f = pa.facts
@@ -127,8 +132,8 @@ def project_verdict(cp, pa):
     elif prior in ("strong", "weak", "partial"):
         if history and not good_hist:
             why = ("the history shows the candidate's commits, but the questions about that history (why changes were made, "
-                   "how bugs were found) got no answer that recounts what the candidate noticed, tried or ran into; reading the "
-                   "final code is not enough to decide")
+                   "how bugs were found) got no answer that names details of that history or recounts what the candidate noticed "
+                   "or tried; reading the final code is not enough to decide")
         elif good and len(bad) <= len(good) + len(part):
             verdict = "Author"
             why = "the history shows the candidate's commits%s and %s about it named details of the code" % (

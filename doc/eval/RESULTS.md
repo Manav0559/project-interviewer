@@ -416,3 +416,26 @@ claims contradicted (1) or unverifiable (2, the history covers 25-80% of the cla
 and JPA. A resume start date 31 months before the first commit (Rust) is now raised as a question (declared
 threshold early_start_months = 6; a note, not a penalty).
 The answer sets v2-v7 give the same verdicts and bars as before these fixes.
+
+## Result (18 Dec): live AI-only check v2, and H reverted by the pre-registered rule
+Same six neutral personas, answered turn by turn by one AI agent (model C), on commit 38630d9 (reports in doc/eval/live_v2/).
+
+| candidate | persona | overall with H | overall with the earlier gate |
+|---|---|---|---|
+| 1 | genuine | Inconclusive | Author |
+| 2 | genuine, nervous | Inconclusive | Author |
+| 4 | genuine | Author | Author |
+| 6 | genuine | Author | Author |
+| 3 | reader | Inconclusive | Author (wrong) |
+| 5 | reader | Inconclusive | Inconclusive |
+
+The genuine authors of candidates 1 and 2 answered the history questions specifically (strong, levels 3 and 3) but
+without the words H looks for ("I noticed", "I tried first"). Over both live runs (all eight genuine interviews asked
+history questions) H reaches Author 6 of 8 times, the earlier gate (a strong history answer, or a partly specific one
+recounting experience) 8 of 8. By the rule fixed before the first live run, H is reverted to the earlier gate. The
+experience patterns were not changed to catch these answers (that would be tuning on them).
+
+Cost on the written answer sets (whose prompts told readers they cannot know how bugs were noticed, which favours H):
+correct verdicts v2 17 -> 12, v3 15 -> 13, v4 16 -> 16, v5 15 -> 16, v6 16 -> 15, v7 15 -> 13; bars unchanged;
+Not Author 0. The reader of candidate 3 reaches a false Author in both live runs with the earlier gate: a known limit
+(a reader who studied the commit diffs tells the same history an author would).

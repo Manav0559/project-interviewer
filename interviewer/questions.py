@@ -21,7 +21,7 @@ include define ifndef endif pragma namespace using template typename throw throw
 package interface null undefined async await export require module exports println printf print len range
 assert equal equals ok test tests expect should describe todo fixme""".split())
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]{3,}")
-FIX = re.compile(r"\b(fix|bug|crash|hang|wrong|broke|broken|leak|race|overflow|off by|lost)\w*", re.I)   # not bare "error": "error classes" is a feature
+FIX = re.compile(r"\b(fix|bug|crash|hang|wrong|broke|broken|leak|race|overflow|off by|lost)\w*|\berrors?\s+(on|when|if|after|with|in|for)\b", re.I)   # "error on empty input", not "error classes"
 WHY = re.compile(r"\b(instead of|rather than|switch(ed)? to|replace[ds]?|move[ds]? to|so that|so the|refactor|keep .* as|use .* for)\b", re.I)
 
 

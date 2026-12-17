@@ -473,7 +473,7 @@ class ProjectAnalysis(object):
 
 
 WEAK_PATH = re.compile(r"(^|/)(bench|benchmarks?|demos?|examples?|samples?|docs?)(/|\.[a-z]+$)", re.I)   # a folder or the whole file name
-COMMENT_LINE = re.compile(r"^\s*(#|//|/\*|\*|--|\"\"\"|\'\'\'|<!--)")
+COMMENT_LINE = re.compile(r"^\s*(#|//|/\*|\*(?=\s|/|$)|--|\"\"\"|\'\'\'|<!--)")
 
 
 def _hit_rank(h):

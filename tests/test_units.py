@@ -317,6 +317,9 @@ def test_evidence_preference_and_fix_commits():
     for p in ("doc_parser.py", "sample_data.py", "src/demo_mode.c", "pkg/db.py"):
         assert not WEAK_PATH.search(p), p
     assert not FIX.search("error classes, 409 for a status that is not allowed")
+    assert FIX.search("Error on empty configuration") and FIX.search("errors when the file is missing")
+    from interviewer.analysis import COMMENT_LINE
+    assert COMMENT_LINE.match(" * cache docs") and COMMENT_LINE.match("// cache") and not COMMENT_LINE.match("    *cache = value;")
     assert FIX.search("fix: sqlite was not enforcing the foreign key") and FIX.search("two events in the same second gave a wrong status")
 
 

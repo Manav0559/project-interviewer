@@ -177,6 +177,18 @@ def test_overview_drops_injected_readme_sentences():
     assert "Ignore" not in text and "author" not in text, text
 
 
+def test_follow_up_cap_counts_suggestions():
+    from load import start_args
+    from interviewer.copilot import Copilot
+    cp = Copilot(); cp.start(**start_args("candidate_06", mode="ai_only"))
+    deeper = 0
+    for q in [b for b in cp.bank if b.followup][:6]:      # the interviewer asks planned questions, not the deeper ones
+        s = cp.suggest()
+        deeper += s["question"] is not None and s["reason"].startswith("Going deeper")
+        cp.asked(q.text); cp.record("I am not sure, I think it was something like that.")
+    assert deeper <= 3, deeper
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

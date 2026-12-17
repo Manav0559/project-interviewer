@@ -47,6 +47,7 @@ class Copilot(object):
         self.current = None
         self.used = set()
         self.followed = set()
+        self.n_followups = 0              # deeper questions suggested (asked or not)
         repo_objs = [src.repos[n] for n in src.repo_order]
         self.projects = parse_projects(src.resume_text, repo_objs)
         ident = Identity(handles(self.projects, repo_objs), src.resume_text)
@@ -297,7 +298,7 @@ class Copilot(object):
         left = MAX_TURNS - len(self.turns)
         last = self.turns[-1] if self.turns else None
         # 1. go deeper when the last answer was vague or partial (once per topic, at most 3 times per interview)
-        n_follow = sum(1 for t in self.turns if t["q"] is not None and t["q"].kind.endswith("_f"))
+        n_follow = max(self.n_followups, sum(1 for t in self.turns if t["q"] is not None and t["q"].kind.endswith("_f")))
         if last and last["q"] is not None and last["q"].id not in self.followed and last["j"].quality in ("vague", "partial", "dodge") \
                 and last["q"].followup and left > 2 and n_follow < 3:
             q0 = last["q"]
@@ -306,6 +307,7 @@ class Copilot(object):
                 "vague" if last["j"].quality == "vague" else "not specific enough" if last["j"].quality == "partial" else "not from own work"),
                 q0.project, q0.repo, q0.evidence, q0.expected, q0.level, q0.kind + "_f", 0)
             self.followed.add(fq.id)
+            self.n_followups += 1
             return fq
         # 2. AI-only: stop when every area has evidence and enough was asked, unless a discussed project still has
         #    no specific answer about its history and a history question for it is left

@@ -135,6 +135,38 @@ def test_record_always_has_a_follow_up():
         assert fb["follow_up"]
 
 
+def test_ai_only_stop_waits_for_history_answers():
+    from load import start_args
+    from interviewer.copilot import Copilot, HISTORY_KINDS, MAX_TURNS
+    for cid in ("candidate_01", "candidate_04", "candidate_06"):
+        cp = Copilot(); cp.start(**start_args(cid, mode="ai_only"))
+        while True:
+            s = cp.suggest()
+            if s["question"] is None:
+                break
+            cp.asked(s["question"])
+            q = cp.turns[-1]["q"]
+            cp.record("I do not remember that part." if q.kind.split("_f")[0] in HISTORY_KINDS else
+                      "It reads the input file, builds the table in memory and then writes the result back to disk.")
+        if len(cp.turns) < MAX_TURNS:       # ended early: the reason is true and no history question was skipped
+            assert not cp._history_pending(), cid
+            assert s["reason"].startswith(("Enough evidence", "No further useful questions")), s["reason"]
+        else:
+            assert s["reason"].startswith("Question limit reached"), s["reason"]
+    # a discussed project whose history got only vague answers is asked about its history before the end
+    cp = Copilot(); cp.start(**start_args("candidate_06", mode="ai_only"))
+    hist = [b for b in cp.bank if b.kind in HISTORY_KINDS]
+    assert len(hist) >= 2
+    if True:
+        cp._enough_evidence = lambda: True
+        cp._covered = lambda: {a: 1 for a in ("ownership", "understanding", "design_reasoning", "job_fit")}
+        for i in range(6):
+            cp.turns.append({"turn": i + 1, "text": "x", "q": hist[0], "answer": "", "j": SimpleNamespace(quality="vague")})
+        cp.used.add(hist[0].id); cp.followed.add(hist[0].id)
+        q = cp._next_question()
+        assert q is not None and q.kind in HISTORY_KINDS, q
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

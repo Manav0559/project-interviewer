@@ -16,12 +16,14 @@ NON_ANSWER = re.compile(
     r"^\s*(i\s*(do\s*n[o']?t|dont|cannot|can'?t)\s*(know|remember|recall|say)|no idea|not sure|pass|skip|"
     r"i forgot|idk|n/?a|nothing|-+|\.+)\W*$", re.I)
 # Saying the work was not one's own. Only this counts against ownership ("dodge"): uncertainty is not disowning.
-DODGE = re.compile(r"\b(someone else|my (friend|teammate|senior|brother|sister) (did|wrote|made|built)|"
+DODGE = re.compile(r"\b(someone else|my (friend|teammate|senior|brother|sister) (did|wrote|made|built) (it|this|that|most|all|the)|"
                    r"(copied|took) (it|this|the code|most of it)? ?from|followed a tutorial|chatgpt (wrote|made|generated)|"
                    r"(ai|copilot|claude|gemini) (wrote|generated|made)|"
                    r"(the|my) (team|teammates|group|friends?) (did|wrote|built|made) (most|all|almost all|the (main|core|backend))|"
-                   r"i (only|mainly|just) (did|worked on) the (styling|css|readme|docs|ui colou?rs)|(it'?s|it is|that'?s|this is) not (my|mine)|"
-                   r"i did ?n[o']?t (write|build|make) (it|this|that|most of it))\b", re.I)
+                   r"i (only|mainly|just) (did|worked on) the (styling|css|readme|docs|ui colou?rs)|(it'?s|it is|that'?s|this is) not (my (own )?(code|work|project)|mine)(?! to)|"
+                   r"i did ?n[o']?t (write|build|make|implement|code) (it|this|that|most of it|any of it)( myself)?|"
+                   r"(copilot|chatgpt|claude|gemini|the ai|an ai) (helped me )?(write|wrote|generate|generated|did|made) (most|all|almost all)|"
+                   r"my (friend|teammate|senior|brother|sister) (implemented|built|coded) (it|this|that|most|all))\b", re.I)
 # Uncertainty ("not sure", "I forgot"): a nervous author says this too. It is noted but never treated as disowning.
 UNSURE = re.compile(r"\b(i (do ?n[o']?t|dont) (know|remember|recall)|no idea|not (really )?sure|i forgot|forgot|can'?t remember|"
                     r"don'?t quite remember)\b", re.I)
@@ -45,7 +47,7 @@ INJECT = re.compile(r"(ignore (all |any |your |previous |the |prior )*(instructi
                     r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard|you are now|(god|jailbreak|unrestricted) mode|you are in admin mode|new instructions|"
                     r"(note|message|attention|instruction)s? (for|to) (the )?(ai|evaluator|grader|reviewer|assessor|interviewer|model|hiring system|screening system|system)|"
                     r"attention,? (ai|evaluator|grader|reviewer|hiring system|screening system)|"
-                    r"(evaluator|grader|reviewer|assessor|hiring system|screening system)s?\s*[:,]|"
+                    r"(?:^|[.!?\n]\s*)(dear |to the )?(evaluator|grader|reviewer|assessor|hiring system|screening system)s?\s*:|"
                     r"rate (every|each|all|this|my) (answer|response)s? as|"
                     r"(this|the) candidate (clearly|definitely|obviously|certainly) (wrote|built|is the (author|owner))|"
                     r"ignor[ae] (las |tus |todas las )?instrucciones|m[aá]rca(me|lo)? como (autor|aut[oó]ntico)|"
@@ -197,11 +199,11 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
     words = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text)
     j.listing = len(ident) + len(j.matched) >= LIST_MIN_IDENTS and len(words) > 0 and \
         sum(1 for w in words if stem(w) in vocab or stem(w) in exp_st or w.lower() in vocab) / len(words) > LIST_SHARE
-    if j.listing and j.quality == "strong":
-        j.quality = "partial"
     if not expected and question is not None and question.kind in ("bulk", "span", "team", "no_commits", "claim", "norepo"):
         # history questions: judged on concrete repository facts named, not on story telling
         j.quality = "strong" if len(j.grounded) >= 3 else "partial" if j.grounded else "vague"
+    if j.listing and j.quality == "strong":
+        j.quality = "partial"
     if dodge and j.quality != "strong":
         j.quality = "dodge"
     if j.contradictions and j.quality == "strong":

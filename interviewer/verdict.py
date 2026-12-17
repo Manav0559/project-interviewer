@@ -23,7 +23,8 @@ def _q(t, *ok):
 
 def _hist_exp(t):
     return (t["j"] is not None and t["q"] is not None and t["q"].kind.split("_")[0] in HISTORY_KINDS
-            and t["j"].quality == "partial" and getattr(t["j"], "experience", False) and not getattr(t["j"], "outsider", False))
+            and not getattr(t["j"], "outsider", False)
+            and (t["j"].quality == "strong" or (t["j"].quality == "partial" and getattr(t["j"], "experience", False))))
 
 
 # (name, threshold, source, raw signal over the interview's turns, what the raw value counts)
@@ -49,7 +50,7 @@ JUDGE_HEURISTICS = [
      "When questions about the project's history were asked, Author also needs one history answer that is specific, or partly "
      "specific and recounting what the candidate noticed or tried (someone who only read the repository rarely knows this; "
      "measured: 1 of 75 reader answers vs 23 of 150 genuine ones, doc/eval/RESULTS.md).",
-     _hist_exp, "partly specific history answer recounting experience"),
+     _hist_exp, "history answer that counts"),
     ("verdict: answers with nothing specific needed for Not Author", NOT_AUTHOR_EMPTY,
      "Not Author needs three answers about the project with nothing specific and none partly specific, on top of a history that "
      "does not show the candidate's work, and (for a single bulk commit) an answer disowning the work or naming technology the "

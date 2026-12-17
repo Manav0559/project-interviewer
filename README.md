@@ -20,11 +20,13 @@ Class mode: `--class submission.py:MyCopilot`. Standard input/output without Doc
 
 | Script | What it checks |
 |---|---|
+| `tests/test_units.py` | unit tests for the judge, verdict rules, evidence, ranking and repository conventions |
+| `tests/eval_set.py SET` | answer judge and full interviews on one answer set in `doc/eval/` (results in `doc/eval/RESULTS.md`) |
 | `tests/eval_judge.py` | answer judge on independently written answers vs the pre-registered bar (`doc/eval/BAR.md`) |
 | `tests/eval_e2e.py` | full AI-only interviews answered in four styles (fluent author, nervous author, code reader, bluffer) |
 | `tests/eval_trust.py` | repository injection, renamed resume, injected answers: verdicts and levels must not change |
 | `tests/eval_robust.py` | odd resume layouts, a large repository, hostile answers |
 | `tests/eval_personas.py` | synthetic personas over all samples |
-| `tools/latency.py` | preparation time, time per suggestion, peak memory in Docker mode |
+| `tools/latency.py` | preparation time, time per suggestion, peak memory in Docker mode (writes `doc/LATENCY.md`) |
 
-Layout: `interviewer/` (code), `doc/` (architecture, raw results, latency data), `tests/`, `tools/`.
+Layout: `interviewer/` (code), `doc/` (architecture, evaluation results, latency report), `tests/`, `tools/`.

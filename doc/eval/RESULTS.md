@@ -298,3 +298,10 @@ or commit, only on questions about what the code does. Correct overall verdicts 
 F' 14/14/17/15 (no verdict changes); bar 1 81.2/83.3/61.5/51.0 -> 85.4/86.5/65.6/57.3; bar 2 35.4/32.3/59.4/69.8 ->
 33.3/30.2/54.2/63.5; bar 5 11.5/9.4/7.3/2.1 -> 12.5/9.4/9.4/3.1. No verdict gain and worse nervous/fluent
 consistency -> not adopted.
+
+## Rejected on read sets v2-v5 (17 Dec): G (a vague answer recounting first-hand experience becomes partial)
+Proposed by an independent review (counterfactual on v4/v5 only: +3 fluent, +4 nervous, 0 reader, 0 bluffer).
+Counted on all read sets (answers promoted, by style): v2 bluffer 9 / fluent 2 / nervous 8; v3 bluffer 9 / fluent 3 /
+nervous 6; v4 fluent 3 / nervous 1; v5 nervous 3. Bluffers in v2/v3 tell invented debugging stories, so bar 5 would
+fail (v2 11.5% -> ~21%). With at least one code fact also required: bluffers +3/+1 for genuine +4/+6/+3/+1. Not adopted;
+experience stays a verdict-level signal for history answers that are already partly specific (E).

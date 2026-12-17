@@ -519,6 +519,7 @@ class Identity(object):
         self.name_key = name_key(first) if len(first) < 60 else ""
 
     def _email_is_candidate(self, email):
+        email = (email or "").lower()
         local = email.split("@")[0]
         if email.endswith("users.noreply.github.com"):        # "12345+handle@users.noreply.github.com"
             local = local.split("+", 1)[-1]
@@ -526,6 +527,10 @@ class Identity(object):
 
     def is_candidate(self, c):
         if self._email_is_candidate(c.email):
+            return True
+        # the author field is the account name itself ("Samplen" with a personal e-mail, next to commits from the
+        # account's noreply address); only for account names long enough not to collide
+        if c.name and any(_usable_key(name_key(h)) and name_key(c.name) == name_key(h) for h in self.handles):
             return True
         # a commit the candidate co-authored (pair programming trailer) also counts as theirs
         return any(self._email_is_candidate(e) or (_usable_key(self.name_key) and name_key(n) == self.name_key)

@@ -341,6 +341,18 @@ def test_duration_claims_parse_years():
     assert parse("Developed the server over more than a year of work") == ("a", "year") and NUMWORDS["a"] == 1
     assert parse("a six-week project") == ("six", "week") and parse("over the summer") is None
 
+
+def test_identity_author_name_is_the_account():
+    from interviewer.analysis import Identity
+    class C(object):
+        def __init__(self, name, email):
+            self.name, self.email, self.coauthors = name, email, []
+    ident = Identity(["Samplen"], "Nobody Sample\n")
+    assert ident.is_candidate(C("Samplen", "nobodysample@example.com"))
+    assert ident.is_candidate(C("Nobody Sample", "10000001+Samplen@users.noreply.github.com"))
+    assert not ident.is_candidate(C("Otto", "ottotester@example.com"))
+    assert not Identity(["ab"], "X\n").is_candidate(C("ab", "someone@x.org"))     # too short to identify a person
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

@@ -2,12 +2,14 @@
 
 import re
 
-from .analysis import COMMENT_LINE, STOP, TECH
+from .analysis import COMMENT_LINE, STOP, TECH, _hit_rank
 
 # requirement word -> how the repository can show it
 SIGNALS = [
     (r"\btest", "tests"),
-    (r"\b(git|version control|commit)", "history"),
+    (r"\b(git(?!hub|lab)|version control|commit)", "history"),
+    (r"\b(github actions|gitlab ci|ci\b|ci/cd|continuous integration|release automation|goreleaser|jenkins)",
+     r"path:(^|/)(\.github/workflows/|\.gitlab-ci|\.goreleaser|jenkinsfile|\.circleci/)"),
     (r"\b(rest|http|api|endpoint|web service)", r"\b(GET|POST|PUT|DELETE|route|endpoint|http|status_code|HTTPServer|express|app\.(get|post))\b"),
     (r"\b(sql|database|postgres|mysql|sqlite|relational)", r"(?i)\b(select\s|insert into|create table|sqlite3?|psycopg|jdbc|sequelize|knex)"),
     (r"\b(docker|container)", "file:Dockerfile"),
@@ -91,6 +93,12 @@ def match(req, pa, src):
                 if p.split("/")[-1].lower() == name:
                     ev.append(src.code(repo, p, 1, min(10, len(f.repo.file_lines(p) or [1]))))
                     break
+        elif how.startswith("path:"):
+            rx = re.compile(how[5:], re.I)
+            for p in f.files:
+                if rx.search(p):
+                    ev.append(src.code(repo, p, 1, min(10, len(f.repo.file_lines(p) or [1]))))
+                    break
         elif how.startswith("ext:"):
             exts = tuple(how[4:].split(","))
             for p in f.files:
@@ -98,9 +106,10 @@ def match(req, pa, src):
                     ev.append(src.code(repo, p, 1, min(10, len(f.repo.file_lines(p) or [1]))))
                     break
         else:
-            hits = f.grep(how, paths=f.source_files(), flags=0, limit=1)
-            if hits:
-                ev.append(src.code(repo, hits[0][0], hits[0][1]))
+            hits = f.grep(how, paths=f.source_files(), flags=0, limit=20)
+            if hits:       # code in the project's own folders first: not comments, scripts under dot-folders, demos
+                h = min(hits, key=lambda h: (h[0].startswith(".") or "/." in h[0],) + _hit_rank(h))
+                ev.append(src.code(repo, h[0], h[1]))
     ev = [e for e in ev if e and src.ok(e)]
     if langs:
         ev = [e for e in ev if e["type"] != "code" or "SQL" in langs or any(_is_lang(e["path"], l) for l in langs)]

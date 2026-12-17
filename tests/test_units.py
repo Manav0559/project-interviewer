@@ -373,6 +373,10 @@ def test_requirement_signals_for_other_ecosystems():
     cli = [how for trig, how in SIGNALS if re.search(trig, "command-line tools")]
     assert cli and re.search(cli[0], 'import "github.com/spf13/cobra"') and re.search(cli[0], "use clap::Parser;")
     assert re.search(TECH["jpa"], "spring-boot-starter-data-jpa") and not re.search(TECH["jpa"], "jpeg")
+    hist = [trig for trig, how in SIGNALS if how == "history"][0]
+    assert not re.search(hist, "release automation with github actions") and re.search(hist, "git: clean commits")
+    ci = [how for trig, how in SIGNALS if re.search(trig, "github actions")]
+    assert ci and re.search(ci[0][5:], ".github/workflows/release.yml", re.I)
 
 
 def test_early_start_threshold_declared():

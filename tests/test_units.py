@@ -157,14 +157,13 @@ def test_ai_only_stop_waits_for_history_answers():
     cp = Copilot(); cp.start(**start_args("candidate_06", mode="ai_only"))
     hist = [b for b in cp.bank if b.kind in HISTORY_KINDS]
     assert len(hist) >= 2
-    if True:
-        cp._enough_evidence = lambda: True
-        cp._covered = lambda: {a: 1 for a in ("ownership", "understanding", "design_reasoning", "job_fit")}
-        for i in range(6):
-            cp.turns.append({"turn": i + 1, "text": "x", "q": hist[0], "answer": "", "j": SimpleNamespace(quality="vague")})
-        cp.used.add(hist[0].id); cp.followed.add(hist[0].id)
-        q = cp._next_question()
-        assert q is not None and q.kind in HISTORY_KINDS, q
+    cp._enough_evidence = lambda: True
+    cp._covered = lambda: {a: 1 for a in ("ownership", "understanding", "design_reasoning", "job_fit")}
+    for i in range(6):
+        cp.turns.append({"turn": i + 1, "text": "x", "q": hist[0], "answer": "", "j": SimpleNamespace(quality="vague")})
+    cp.used.add(hist[0].id); cp.followed.add(hist[0].id)
+    q = cp._next_question()
+    assert q is not None and q.kind in HISTORY_KINDS, q
 
 
 if __name__ == "__main__":

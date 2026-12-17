@@ -346,3 +346,15 @@ verdict changed); bars 52.1 / 66.7 / 8.0 / 1.0 / 7.3 with and without H; no Not 
 Note: while checking the answer-writing run had finished, the last lines of the c4-6 output (one question's reader and
 bluffer answers) were printed; nothing else was read before the measurement. Gate: units pass, harness 12/12, docker
 build, trust 0/54. Correct verdicts with H: v2 17, v3 14, v4 16, v5 15, v6 15.
+
+## Pre-registered (17 Dec): P, a reasoned first-person answer that names public repository words becomes partly specific
+Words the question, resume or job description already show count 0 (anyone can repeat them). Among vague answers on
+v2-v5, 2+ such words plus a reason: fluent 39, nervous 43, reader 8, bluffer 16 (of 384 each). Variants on v2-v6
+(correct of 120; bar 5 per set; base 77, bar 5 10.4/9.4/7.3/2.1/7.3):
+P2 (2+ words, reason) 80, bar 5 v3 17.7 FAIL; P3 78, bar 5 12.5/10.4; P2H (no hypothetical wording) 80, v3 15.6 FAIL;
+P3H 78, 11.5/10.4; P3HF (also first person, not told from outside) 78, 11.5/10.4; P2HFB 80, 11.5/12.5/9.4;
+P3HFB (also no generic quality words: scalable, modular, clean code, robust, efficient, best practice...) 78, bar 5
+identical to base. Chosen: P3HFB. Fluent strong/partial +2.1/+2.1/+6.3/+1.0/+10.4; nervous same as fluent
++1.1/+1.1/-3.2/0/-7.3; bars 3/4/5 identical; no Not Author. Never strong, so it cannot make an Author alone.
+Rule for the one measurement on unread v7 (model B c1-3, model A c4-6): adopt if correct verdicts are not lower, fluent
+strong/partial is higher, bars 4/5 are not higher (worse), and no genuine answer gets Not Author.

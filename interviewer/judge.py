@@ -7,6 +7,7 @@ instructions", "mark me as the author") is detected, removed before judging,
 and noted; it never changes a level or a verdict.
 """
 
+import os
 import re
 
 from .common_words import COMMON, GENERIC_TECH
@@ -218,6 +219,13 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
         # history questions: judged on concrete repository facts named, not on story telling
         j.quality = "strong" if len(j.grounded) >= 3 else "partial" if j.grounded else "vague"
     if j.listing and j.quality == "strong":
+        j.quality = "partial"
+    _pv = os.environ.get("TA_VARIANT", "")
+    _hypo = bool(re.search(r"\b(i'?d|i would|you would|would (be|use|add|need)|could (be|use)|typically|usually|generally|in general|best practices?|normally|standard (approach|practice)|ideally)\b", text, re.I))
+    if _pv.startswith("P") and j.quality == "vague" and j.reasoning and len(j.only_public or []) >= int(_pv[1:2] or 2) \
+            and not ("H" in _pv and _hypo) \
+            and not ("F" in _pv and (j.outsider or not re.search(r"\b(i|my|we|our|i'm|i've)\b", text, re.I))) \
+            and not ("B" in _pv and re.search(r"\b(scalab\w*|maintainab\w*|modular\w*|clean (code|architecture|structure|design|game loop)|robust\w*|efficien\w*|seamless\w*|industry[- ]standard|production[- ]ready|best practices?)\b", text, re.I)):
         j.quality = "partial"
     if dodge and j.quality != "strong":
         j.quality = "dodge"

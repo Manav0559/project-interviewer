@@ -362,3 +362,12 @@ Measured once on unread v7 (17 Dec; model A's first c4-6 run returned an empty s
 verdicts 14 -> 15 of 24; fluent strong/partial 59.4 -> 63.5; nervous same as fluent 59.4 -> 55.2; bars 3/4/5 4.0/0.0/3.1
 unchanged; no Not Author. Adopted (rule met). Correct verdicts with P: v2 17, v3 15, v4 15, v5 15, v6 16, v7 15.
 Declared as a heuristic in every report. Gate: units pass, harness 12/12, docker build, trust 0/54.
+
+## Pre-registered (17 Dec, late): live AI-only check with neutral personas (diagnostic, not tuning)
+Answer sets v4-v7 were written from prompts that tell authors to recount how bugs were noticed and tell readers they
+cannot know it; H keys on that. Live check: AI agents (model C) play candidates in AI-only mode, answering the system's own
+questions one at a time, with neutral personas ("you built this repository, answer naturally" / "you read this
+repository last night") and no hint about what each style knows. Rule for H, fixed before any answer is seen: if,
+over the genuine-author interviews where history questions were asked, Author is reached fewer times with H than with
+the earlier gate (a strong history answer, or a partly specific one recounting experience), H is reverted to the
+earlier gate. Also recorded: verdicts, turns, end reason, repeated questions, wrong feedback, any Not Author.

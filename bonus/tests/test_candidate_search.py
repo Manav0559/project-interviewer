@@ -66,8 +66,7 @@ def test_vague_job_is_refused_with_reasons():
 def test_requirements_extracted():
     p = cs.assess(JD)
     assert not p["refused"]
-    assert [r["terms"] for r in p["must"]] == [["python"], ["postgresql", "sqlite", "sql"]] or \
-        all(r["terms"] for r in p["must"]), p
+    assert "python" in p["must"][0]["terms"] and {"sql", "sqlite"} <= set(p["must"][1]["terms"]), p
     assert len(p["must"]) == 2 and len(p["nice"]) == 1 and "docker" in p["nice"][0]["terms"]
 
 
@@ -86,6 +85,13 @@ def test_search_and_verify():
     assert res["shortlist"] == ["alice"]
     text = json.dumps(res)
     assert "@" not in text                                   # no e-mail address is ever stored
+
+
+def test_burst_history_is_unclear():
+    t = table()
+    t["/repos/alice/shop-api/commits"] = commits(40, 1)          # 40 commits in one day
+    by = {c["login"]: c for c in cs.run(JD, FakeGH(t))["candidates"]}
+    assert by["alice"]["status"] == "unclear", by["alice"]["reasons"]
 
 
 def test_cache_does_not_keep_errors():

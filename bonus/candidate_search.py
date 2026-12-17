@@ -61,7 +61,8 @@ DEP_FILES = ("requirements.txt", "pyproject.toml", "setup.py", "Pipfile", "packa
              "pom.xml", "build.gradle", "build.gradle.kts", "Gemfile", "composer.json")
 MIN_SHARE = 0.6        # share of the commits made by the person
 MIN_COMMITS = 8        # fewer commits: the history is too thin to judge authorship
-MIN_SPAN_DAYS = 7      # first to last commit
+MIN_SPAN_DAYS = 30     # first to last commit: shorter histories are a burst, not a project grown over time
+MAX_PER_DAY = 15       # more commits per active day than this looks like a bulk or generated history
 
 
 # ---------------------------------------------------------------- step 1: the job description
@@ -75,9 +76,8 @@ def terms_of(text):
             if re.search(r"(?<![A-Za-z0-9-])%s(?![A-Za-z0-9+#-])" % {"r": "R", "c": "C", "go": "Go"}[t], text):
                 found.append(t)
             continue
-        if re.search(r"(?<![a-z0-9])%s(?![a-z0-9+#])" % re.escape(t), low):
-            if not any(t in f for f in found):
-                found.append(t)
+        if re.search(r"(?<![a-z0-9])%s(?![a-z0-9+#])" % re.escape(t), low):   # a whole word, not "sql" inside "postgresql"
+            found.append(t)
     return found
 
 
@@ -201,6 +201,9 @@ def verify(gh, login, full_name, plan):
         authorship = "thin"
         reasons.append("history too thin to judge authorship: %d commits over %d days (needs %d over %d)" % (
             mine, span, MIN_COMMITS, MIN_SPAN_DAYS))
+    elif len(commits) / float(len(set(dates)) or 1) > MAX_PER_DAY:
+        authorship = "thin"
+        reasons.append("burst history: %d commits on %d active days (more than %d a day)" % (len(commits), len(set(dates)), MAX_PER_DAY))
     else:
         reasons.append("made %d of %d commits (%.0f%%) over %d days" % (mine, total, share * 100, span))
     # what the repository shows

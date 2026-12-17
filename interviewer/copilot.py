@@ -174,7 +174,9 @@ class Copilot(object):
                         break
                     continue
                 para.append(s)
-            desc = one_line(" ".join(para), 260)
+            # sentences addressed to an AI reviewer are data, never repeated in the brief
+            kept = [x for x in re.split(r"(?<=[.!?])\s+", " ".join(para)) if x.strip() and not J.INJECT.search(x)]
+            desc = one_line(" ".join(kept), 260)
         hist = "%s between %s and %s" % (plural(len(f.commits), "commit"), fmt_date(f.commits[0].adate), fmt_date(f.commits[-1].adate)) if f.commits else "no commits"
         tests = ", %s found in the test files" % plural(len(f.tests), "test") if f.tests else ""
         return one_line("%s Written in %s; %s, %s files%s." % ((desc + ".").replace("..", ".") if desc else "", langs, hist, len(f.files), tests), 500)

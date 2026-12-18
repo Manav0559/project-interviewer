@@ -485,7 +485,7 @@ odd-input candidates in that image), before/after below.
   after its projects ("Skills: Python, SQL" on its own line) gained a phantom project named after that line. After:
   the phantom is gone in all ten odd-input candidates; projects of the ten real resumes identical; answer sets
   v2-v7 identical (12, 13, 16, 16, 15, 13 of 24 correct; bars unchanged); no Not Author for a genuine author.
-- (next commit) AI review of the change: "Work History:" was not a known section name, so it still became a
+- f3c8248: AI review of the change: "Work History:" was not a known section name, so it still became a
   project; section names extended (work/employment history, technologies, tools, tech stack, frameworks). Accepted
   risk, recorded: a project literally titled "Skills: ..." in the projects section ends the section. Gate identical.
 
@@ -744,7 +744,8 @@ the documented cost of never accusing a genuine author, like the pretender in th
 v14: the v10 prompt, written by a different model (A, not B), committed unread. It measures b7ffee0 once
 for robustness across answer writers: correct verdicts, bars, verdicts by style and the Not Author count are
 recorded. A genuine author judged Not Author would be a hard-rule bug (fixed, then measured on a fresh set); any
-other result is recorded as evidence, not tuned on.
+other result is recorded as evidence, not tuned on (superseded below: v14 became a design set, and v15 measured
+the outcome).
 - e974519: correction. The per-file rule of f34cc6c (adopted on v13) had silently turned candidate 2's lifecycle claim back
   to verified: a teammate's sweeping refactor ("Store money as paise") also touched the candidate's own test file, so
   "some changed file is the candidate's" blocked the check. The blind measurement could not see this, since claim
@@ -779,7 +780,8 @@ longer (50 words against 41) but name fewer repository words not already public 
 describe the code wrongly (one describes interpolation where the code uses nearest rank). One judge-side miss was
 found: expected words taken from C++ diffs keep their edge underscores ("slots_", "used_"), so "slots" never matches
 them; letting them match without underscores changes no verdict on any set (v2-v14), so it is not adopted. The gap
-is in the answers, not the judge; no change is made from v14.
+is in the answers, not the judge; no change is made from v14 (refined in the next paragraph: model A wrote those
+answers without opening the repositories).
 Correction to the diagnosis above: model A never opened the repositories. Its only commands read the question file
 (each question with a short code excerpt), so its "genuine author" answers were written with no more knowledge than a
 reader shown that excerpt, which also explains the wrong "interpolation" answer. On v14, fluent and reader answers
@@ -802,8 +804,9 @@ Author and no bluffer reached Author.
 
 ### Live interviews with a different model as the author (19 Dec, freeze head)
 Three AI-only interviews driven turn by turn by tools/live_interview.py, with model B (not model C) playing the
-genuine author of candidates 1, 3 and 6: it could read that candidate's repositories and git history in a sandbox,
-never this code, and saw the interview so far with each question (doc/eval/live_v4: transcripts and reports). All
+genuine author of candidates 1, 3 and 6, working in a folder holding only that candidate's repositories (never this
+code; its tool use was not logged, so which files or history it read is not known, though its answers name details
+from them), and saw the interview so far with each question (doc/eval/live_v4: transcripts and reports). All
 three are judged Author overall (candidate 1: both projects Author; candidates 3 and 6: the main project Author, the
 second asked about once and Inconclusive under the two-answer rule). With model C as the author: 10 of 10 Author over
 three earlier runs. So genuine authors who know their code are recognised with either model; the low fluent rate of

@@ -63,6 +63,15 @@ def _is_inline_label(line):
     return name in _STANDARD and "project" not in name
 
 
+# written inside a project as often as after the last one ("Tech Stack: React, Node" under a title)
+_TECH_LABELS = {"technologies", "tools", "tech stack", "frameworks", "languages"}
+
+
+def _is_tech_line(line):
+    m = _INLINE_LABEL.match(line)
+    return bool(m) and not _BULLET.match(line) and " ".join(m.group(1).lower().split()) in _TECH_LABELS
+
+
 def _month_index(text):
     """(start, end) as year*12+month-1, from the dates written on a line, or (None, None)."""
     found = [(int(y), _MONTHS[m[:3].lower()]) for m, y in _DATE.findall(text)]
@@ -145,6 +154,8 @@ def parse_projects(resume_text, repos):
     if start is not None:
         cur = None
         for line in lines[start:]:
+            if projects and _is_tech_line(line):
+                continue            # neither a project nor the end of the section: the next project may follow
             if _is_header(line) or _is_inline_label(line):
                 break
             if not line.strip():

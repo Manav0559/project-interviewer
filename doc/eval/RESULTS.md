@@ -790,7 +790,7 @@ v14 result measures the system on authors who do not know their code, and it sta
 no Not Author). Ranking does not read claim statuses (ranking.py uses verdicts, levels and job fit only), so the team
 claim check changes no ranking.
 
-### Pre-registered (19 Dec), before answer set v15 is opened
+### Pre-registered (18 Dec), before answer set v15 is opened
 v15: the v10 prompt, written by model A, committed unread. Its one purpose: a second model A measurement of the freeze
 head (judging code unchanged since 964081c), to see whether fluent authors reaching Author 1 of 6 on v14 is stable.
 Nothing is tuned on it; a genuine author judged Not Author would be a hard-rule bug.
@@ -802,7 +802,7 @@ same picture as the model B sets. v14's "fluent authors 1 of 6" was not stable: 
 the "authors" never saw the code. Across five fresh sets from two writers (v11-v15) no genuine author was judged Not
 Author and no bluffer reached Author.
 
-### Live interviews with a different model as the author (19 Dec, freeze head)
+### Live interviews with a different model as the author (18 Dec, freeze head)
 Three AI-only interviews driven turn by turn by tools/live_interview.py, with model B (not model C) playing the
 genuine author of candidates 1, 3 and 6, working in a folder holding only that candidate's repositories (never this
 code; its tool use was not logged, so which files or history it read is not known, though its answers name details

@@ -839,3 +839,15 @@ under src/build ignored; "background job" taken for a job-fit question.
 Rule for v16: these are corrections, adopted if the full gate passes and, measured once on v16 against the previous
 code (b7d3a99), no genuine author is judged Not Author, bluffer bars 4 and 5 are not worse, and correct verdicts are not
 lower. If a bar is worse, the change responsible is found on read sets and reconsidered, and v16 is not used again.
+A second model reviewed the fixes before v16 was read and found seven more cases; four were fixed (814d0e7): "whether
+someone else wrote", reuse of one's own existing code, "system prompt" in an ordinary answer, and a Languages section
+after a blank line. Left as they are: "built data pipelines for two years" stays unverifiable (a missed duration is safer
+than a false contradiction), and a requirement labelled "Testing" does not look for debugging evidence.
+
+### Measured once on v16 (writer model B, unread until now)
+Previous code (b7d3a99) and fixed code (814d0e7) give identical results: 13 of 24 correct; bars 71.9, 52.1, 8.0, 0.0,
+4.2%; no genuine author judged Not Author; readers reach a false Author 3 of 6, bluffers 0 of 6. Adopted by the rule. On
+v2-v15 one answer changes (a fluent v3 answer no longer counted as disowning) and no verdict does. So the
+answer sets never contained the sentences that broke the hard rule: they could not have found this defect, and passing
+them is not evidence that no other such sentence exists. Gate: 44 unit tests, harness 18/18, clean-tree Docker build,
+edge 38/38, trust 0 of 54, claim statuses as pinned, ranking in Docker without problems.

@@ -875,3 +875,13 @@ PostgreSQL, which the code lacks). Put into an otherwise vague interview, 10 of 
 did the frontend". The first point of the rule becomes stricter: only an answer that disowns the work can lead to Not
 Author. Naming a technology that the code lacks shows a false claim, which the report already lists as a contradicted
 claim and describes as "what was claimed, not who wrote the code"; it no longer counts as evidence about the author.
+
+### Result on the unread half (65566e7 against 9715fa2)
+Honest sentences counted as disowning: 0 of 71 with both. Admissions found: 7 of 48 against 2 of 48, both old ones kept. The
+rule asked for fewer false hits, so the new disowning pattern is NOT adopted by this measurement: the set could not
+separate the two (model B wrote 32 of the 240 requested sentences). The first point of the rule (only an admission leads
+to Not Author) does not depend on it.
+
+One more measurement, announced before its sentences are ordered: a new, larger set, written in batches and used whole,
+never read before it is measured. Same condition: fewer honest sentences counted as disowning than 9715fa2, and at least 90% of the
+admissions that 9715fa2 finds still found. If it is a tie again, the old pattern comes back; there is no third set.

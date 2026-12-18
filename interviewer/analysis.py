@@ -26,6 +26,7 @@ H = {
     "span_ratio": (0.25, "The commit history should cover at least a quarter of the period the resume claims; less means the dates on the resume are not backed by the history."),
     "test_count_tolerance": (0.1, "A claimed test count within 10% (or 2 tests) of the count found in the build output or the test files is treated as matching; tests are often added after a resume is written."),
     "tutorial_lines": (2, "Two or more lines in the README, a manifest or code comments with words a course or tutorial writes into its code (\"Chapter 3\", \"as we saw in the video\", \"the solution is on the course site\") raise a question; one line can be a quotation, so it does not."),
+    "feature_other_commits": (2, "In a project with other committers, a claimed feature is contradicted when at least two commits by other people each name two or more of its specific words and no commit of the candidate's names two (checked only when the candidate has commits of their own there)."),
     "early_start_months": (6, "A first commit more than 6 months after the start date on the resume is reported as a question (work often starts before the repository does, so this is a note, not a penalty)."),
     "late_commit_days": (60, "Commits more than 60 days after the claimed end date are reported (polish added later can be legitimate, so this is a note, not a penalty)."),
     "date_gap_days": (30, "Author and committer dates more than 30 days apart on the same commit suggest rewritten history."),
@@ -474,6 +475,13 @@ class ProjectAnalysis(object):
                                                      "the history backs the duration" if ok else "the history covers only part of it"))
                     results.append(("verified" if ok else "unverifiable", [src.commit(repo, c0.sha), src.commit(repo, c1.sha)],
                                     "the history spans %.0f of the %d days claimed" % (have, need_days)))
+        # 7b. in a project with other committers: a feature whose commits are all someone else's
+        other = self._feature_by_others(text)
+        if other:
+            commits, n_terms = other
+            results.append(("contradicted", [src.commit(repo, c.sha) for c in commits[:2]],
+                             "the commits that name this feature are by other people (%s), none by the candidate" %
+                             "; ".join("%s: '%s'" % (c.name, c.subject[:60]) for c in commits[:2])))
         # 8. feature claims: look for a matching commit or code; when another check already verified the claim,
         #    the matching code is added to its evidence (the status does not change)
         ev, why = self._feature_match(text)
@@ -540,19 +548,34 @@ class ProjectAnalysis(object):
             return len(f.tests), [src.code(repo, first[0], first[1])]
         return None, []
 
+    def _feature_by_others(self, text):
+        """(commits, terms) when at least two commits by other people each name two or more of the claim's specific
+        terms and no commit of the candidate's names two; else None. Runs only when the candidate has commits of
+        their own in the project, so an unlinked identity never makes a claim look like someone else's work."""
+        mine = getattr(self, "mine_commits", [])
+        if not getattr(self, "others", None) or not mine:
+            return None
+        terms = _claim_terms(text)
+        if len(terms) < 2:
+            return None
+        stems = [t[:-1] if t.endswith("s") and len(t) > 4 else t for t in terms]
+
+        def named(c):
+            subj = c.subject.lower()
+            return sum(1 for t in stems if re.search(r"(?<![a-z])" + re.escape(t), subj))
+
+        if any(named(c) >= 2 for c in mine):
+            return None
+        theirs = sorted((c for c in self.facts.commits if not self.mine(c) and named(c) >= 2),
+                        key=lambda c: (-named(c), c.adate))
+        if len(theirs) < H["feature_other_commits"][0]:
+            return None
+        return theirs, named(theirs[0])
+
     def _feature_match(self, text):
         """Verified only when most of the specific things the claim names appear in the code."""
-        from .common_words import GENERIC_TECH
         f, src = self.facts, self.src
-        terms = []
-        for w in re.findall(r"[A-Za-z][A-Za-z0-9_+-]*", text):
-            low = w.lower()
-            if low in STOP or low in GENERIC_TECH or len(low) < 3 or low.isdigit():
-                continue
-            if len(low) < 5 and not w.isupper():
-                continue
-            if low not in terms:
-                terms.append(low)
+        terms = _claim_terms(text)
         if not terms:
             return [], ""
         code = f.source_files() + [p for p in f.files if "test" in p.lower()]
@@ -578,6 +601,21 @@ class ProjectAnalysis(object):
             if miss:
                 why += " (not found: %s)" % ", ".join(t for t, _h in miss[:3])
         return ev, why
+
+
+def _claim_terms(text):
+    """The specific words of a claim (no stop words, no generic technology words, no short lower-case words)."""
+    from .common_words import GENERIC_TECH
+    terms = []
+    for w in re.findall(r"[A-Za-z][A-Za-z0-9_+-]*", text):
+        low = w.lower()
+        if low in STOP or low in GENERIC_TECH or len(low) < 3 or low.isdigit():
+            continue
+        if len(low) < 5 and not w.isupper():
+            continue
+        if low not in terms:
+            terms.append(low)
+    return terms
 
 
 WEAK_PATH = re.compile(r"(^|/)(bench|benchmarks?|demos?|examples?|samples?|docs?)(/|\.[a-z]+$)", re.I)   # a folder or the whole file name

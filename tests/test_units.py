@@ -478,6 +478,13 @@ def test_one_answer_is_not_enough_for_author():
     assert MIN_PROJECT_ANSWERS == 2
     assert any(h[0] == "verdict: answers about the project needed for Author" for h in JUDGE_HEURISTICS)
 
+
+def test_team_feature_claims_follow_the_commits_that_name_them():
+    from interviewer.analysis import _claim_terms, H
+    assert H["feature_other_commits"][0] == 2
+    assert _claim_terms("Implemented menu search filters by price and category.")[:3] == ["menu", "search", "filters"] or \
+        {"search", "filters", "price", "category"} <= set(_claim_terms("Implemented menu search filters by price and category."))
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

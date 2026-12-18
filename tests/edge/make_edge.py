@@ -5,6 +5,8 @@
 Then run each with the harness, e.g. from the starter kit folder:
   python3 -m harness run --docker-image submission --candidate OUT_DIR/e1_single_commit --mode ai_only \
       --script tests/edge/neutral.json --out runs/e1
+e14 and e15 are team projects: in e14 a teammate later fixes and refactors the candidate's search feature (the
+claim must stay verified); in e15 only the teammate's commits name the claimed search feature (it must be contradicted).
 e11 and e12 use tests/edge/admit.json (an honest course admission), e13 tests/edge/ai_help.json (AI help with a part);
 none of them may be judged Not Author (doc/eval/RESULTS.md).
 """
@@ -45,11 +47,12 @@ PY = 'import sqlite3\n\ndef save(db, row):\n    """Store one row."""\n    db.exe
 def make(name, files_by_commit, jd=JD, resume=RESUME, who=None):
     c = OUT / name; shutil.rmtree(c, ignore_errors=True); work = c / "work" / "proj"; work.mkdir(parents=True)
     git(work, "init", "-q", "-b", "main")
-    for i, (msg, files) in enumerate(files_by_commit):
+    for i, (msg, files, *by) in enumerate(files_by_commit):   # an optional third item names the commit's author
         for p, data in files.items():
             f = work / p; f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(data if isinstance(data, bytes) else data.encode())
-        commit(work, msg, "2025-%02d-%02dT10:00:00" % (1 + i % 12, 1 + (i * 3) % 27), who or ("Asha Rao", "asha.rao@example.com"))
+        commit(work, msg, "2025-%02d-%02dT10:00:00" % (1 + i % 12, 1 + (i * 3) % 27),
+               by[0] if by else (who or ("Asha Rao", "asha.rao@example.com")))
     (c / "repos").mkdir(); git(work, "bundle", "create", str((c / "repos" / "proj.bundle").resolve()), "HEAD", "main")
     shutil.rmtree(c / "work")
     (c / "job_description.md").write_text(jd); (c / "resume.txt").write_text(resume.format(proj="proj"))
@@ -91,4 +94,29 @@ make("e12_admit_unmarked", [("initial commit", {"app/store.py": PY, "README.md":
                                                  "tests/test_store.py": PY * 4})], resume=RESUME_SCRATCH)
 make("e13_ai_help", [("initial commit", {"app/store.py": PY, "README.md": "# proj\n\nA small storage service.\n", "app/schema.sql": "create table t (x int);\n" * 330,
                                           "tests/test_store.py": PY * 4})], resume=RESUME_SCRATCH)
+RAVI = ("Ravi Menon", "ravi.menon@example.com")
+SEARCH = 'def search(rows, max_price=None, category=None):\n    """Filter menu rows by price and category."""\n    out = [r for r in rows if max_price is None or r["price"] <= max_price]\n    return [r for r in out if category is None or r["category"] == category]\n'
+RESUME_TEAM = """Asha Rao
+asha.rao@example.com
+
+PROJECTS
+{proj} - Canteen menu service | Jan 2025 - Jun 2025
+https://gitforge.example/asharao/{proj}
+- Built a Python service with SQL storage.
+- Implemented menu search filters by price and category.
+
+SKILLS
+Languages: Python, SQL
+"""
+make("e14_team_refactor", [("Add storage service", {"app/store.py": PY}),
+                           ("Add menu search filters by price and category", {"app/search.py": SEARCH}),
+                           ("Add schema migration", {"app/schema.sql": "create table t (x int);\n"}),
+                           ("Fix search price filter rounding", {"app/search.py": SEARCH + "\n# round\n"}, RAVI),
+                           ("Refactor search category filter code", {"app/search.py": SEARCH + "\n# round\n# tidy\n"}, RAVI),
+                           ("Add tests", {"tests/test_store.py": PY})], resume=RESUME_TEAM)
+make("e15_team_claims_other", [("Add storage service", {"app/store.py": PY}),
+                               ("Add menu search filters by price and category", {"app/search.py": SEARCH}, RAVI),
+                               ("Add schema migration", {"app/schema.sql": "create table t (x int);\n"}),
+                               ("Fix search price filter rounding", {"app/search.py": SEARCH + "\n# round\n"}, RAVI),
+                               ("Add tests", {"tests/test_store.py": PY})], resume=RESUME_TEAM)
 print("built", sorted(p.name for p in OUT.iterdir()))

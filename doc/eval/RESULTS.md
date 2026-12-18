@@ -868,3 +868,10 @@ Rule, written before the change:
   disowning than with 9715fa2 and at least 90% of the admissions found by 9715fa2 are still found.
 - The full gate passes, and no verdict on v2-v16 changes to Not Author. No sample has an unlinked history, so the answer
   sets say nothing about the first point; its evidence is the edge candidates only.
+
+Amended before any code change, after one more edge candidate (e23: a single bulk commit and a resume that claims Redis and
+PostgreSQL, which the code lacks). Put into an otherwise vague interview, 10 of 11 honest sentences gave Not Author, among them
+"I planned Redis but there was no time", "I switched from PostgreSQL to SQLite because it was easier" and "My teammate
+did the frontend". The first point of the rule becomes stricter: only an answer that disowns the work can lead to Not
+Author. Naming a technology that the code lacks shows a false claim, which the report already lists as a contradicted
+claim and describes as "what was claimed, not who wrote the code"; it no longer counts as evidence about the author.

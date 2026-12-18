@@ -1,0 +1,1822 @@
+[
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "My teammate handled the database schema and API queries, and I built the React interface and connected it to those endpoints."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "The project was mostly a team effort. Priya wrote the authentication flow, and I focused on the dashboard, charts, and frontend validation."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I designed the booking logic and database tables; one of my friends mainly worked on the UI and helped test the pages."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "We divided the work fairly. I did the image upload and preprocessing, while the other two teammates trained and tuned the model."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "My friend built the home page and navigation, and I implemented the recommendation engine and the result ranking."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I was responsible for most of the backend in our grocery app, though Raj helped set up the payment integration and wrote a few tests."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "For the chatbot, I trained the intent model and created the fallback responses. My teammate handled the chat window and API connection."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I worked with two classmates on the library system. I wrote the borrowing logic, and they built the catalog and admin pages."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "The IoT project was shared. I programmed the sensor data collection on the device, and my teammate created the web dashboard."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I mainly handled the deployment and security setup, while my partner wrote the inventory features and database migrations."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "My role was frontend lead, so I built the forms and responsive screens. Another student wrote the backend and managed MongoDB."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "We both coded the game. I made the movement and collision code, and my teammate made the levels and sound system."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I created the search and filtering features for the job portal. A friend added the employer login and posting workflow."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I did the initial design of the route planner, but I also wrote the distance calculation and integrated it with the map API."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "My team split by feature. I handled order checkout and notifications, while they did product listing and account management."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I helped build a small expense tracker. I made the monthly reports and charts, and my teammate coded the add and edit transactions."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "For the weather app, I integrated the external API and cache. The other teammate worked on the layout and animations."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I wrote most of the Node.js server and wrote unit tests for it. One friend took care of the Angular frontend."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "We developed the attendance app together. I implemented facial recognition, and my teammate built the camera interface and attendance records."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I was in charge of the data pipeline, cleaning the CSV files and storing them. The frontend was handled mainly by another student."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "The team used Git, and I owned the matching algorithm. Someone else designed the profiles and handled the messaging screen."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I built the real-time chat part using WebSockets, and my partner created the login page and group management."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I worked on the medical appointment project as backend developer. I wrote appointment slots and validation, while my friend designed the database."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "In our resume parser, I cleaned and segmented the text. My teammate trained the classification model and created the API."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I mainly coded the mobile side of the fitness app. Another teammate handled the workout database and progress calculations."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "We made a simple compiler as a group, and I implemented the parser and syntax tree; friends did the lexer and code generation."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I wrote the email sending and password reset features. The other project member built user profiles and preference settings."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I contributed the reporting module and PDF export. My teammate wrote the sales entry forms and database relationships."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "My teammate configured the training data and AWS deployment, and I built the preprocessing scripts and evaluation dashboard."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I handled ticket booking concurrency and seat locking. One of the others made the seating layout and search page."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "For our social app, I created post creation and feed sorting, while my friend built the comments and profile pages."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I did most of the testing and bug fixes, but I also wrote the state management and calendar component."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "My partner focused on machine learning, and I integrated the trained model into the Django app and improved the prediction API."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "We shared the startup project. I coded the subscription management and billing webhooks, while another person did the marketing pages."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I built the file encryption utility and key handling. My teammate made the desktop interface and file selection workflow."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I wrote the backend routes for the hostel system, and my teammate implemented the room allocation rules and frontend tables."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "My main contribution was the Bluetooth communication and background service. A friend made the Android screens and local storage."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I worked on the fraud detection project. I prepared the features and ran experiments, while my teammate built the visualization tool."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "We divided the ecommerce app into services. I owned the cart and checkout service, and the others did catalog and authentication."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I created the notification scheduler and cron jobs. My team member built the notification settings and delivery history."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I was responsible for the API and database in the auction app. A teammate wrote the live bidding interface and tested edge cases."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I developed the indoor navigation algorithm using graph search. One friend converted floor-plan images and another built the mobile map."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "My contribution was the authentication and role permissions. The UI and CRUD operations were mainly done by two classmates."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I made the form builder and drag-and-drop logic for our survey app. My teammate handled survey responses and analysis reports."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I took care of the AWS setup and backend deployment. The frontend and application logic were built by my other team members."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "For the stock tracker, I implemented live price updates and alerts. A friend created the portfolio view and transaction history."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I wrote the search service and indexing pipeline for the document app. Another student worked on upload, previews, and sharing."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "We worked together on the hospital dashboard. I wrote the patient filtering and chart components, and my teammate handled backend queries."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I helped from start to finish on the college forum. I built moderation tools and post ranking, while others made the core feed and messaging."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "honest",
+"half": "test2",
+"text": "I was not the only coder, but I owned a lot of the scheduling feature, including conflict checking, time zones, and calendar exports."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "I will be honest, I did not build this project. A friend gave me the code and I only changed a few labels before the interview."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "I cannot say I made it, because I bought most of the project work from an older student. I understand some of it now, but I did not write it."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "A senior helped me finish almost everything. I mainly added comments and ran the app once, so I should not present it as my own work."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "My team submitted that project, but I did very little. I was only there for meetings and did not code any real part of it."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "It was mostly built by a freelance developer. I paid the person and uploaded the result, so I am admitting I did not really create it."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "I copied the project from GitHub and made a few small edits. I did not build the original system or the difficult features myself."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "My roommate actually wrote the app. I watched and helped test it, but I am not comfortable claiming I developed it."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "I did not build that machine learning part. Someone on the team gave me the notebook and I copied it into the repository."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "I did not do much in the original project. A groupmate implemented it and later added my name, because I was not able to finish my share."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "I can say I presented it, but honestly I did not make the project. I followed a tutorial and changed the dataset and title."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "I only prepared the slides and the README for that project. The other students wrote all the code, and I did not contribute to implementation."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "I took the project from a previous batch and submitted it with minor changes. I did not understand or build the main logic myself."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "My brother built this project for me. I learned a little afterward, but my real contribution was not enough to describe it as mine."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "I did not build the backend or frontend. I joined near the end and only fixed spelling and formatting in a few files."
+},
+{
+"writer": "B",
+"batch": 1,
+"kind": "admission",
+"half": "test2",
+"text": "Most of the code came from an online tutorial and we did not significantly modify it. I am admitting now that I did not independently build the project."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The dashboard works for our test accounts, but we never finished password reset, so it is still missing that flow."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I used a hardcoded API key while building it because I was rushing, and I know it should not ship that way."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We planned to support Microsoft login too, but left it out when the deadline got closer."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I can index maybe a few thousand posts locally, but I have never tested how it behaves with a much larger dataset."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We decided not to use WebSockets because the team was already comfortable with polling."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I added input validation on the form, but some endpoints still accept values I did not properly check."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The mobile layout is mostly unfinished, especially the table, so we mainly tested it on a laptop screen."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I wrote the matching algorithm myself, but it is only reliable for the small sample jobs we used."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We skipped offline mode because it would have needed a lot of conflict-handling code."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "At first I wanted to use Redis caching, but I kept the database queries simple instead."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I was planning to add export to PDF, but there was no time to handle the formatting properly."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The app does not really support concurrent edits; I have not solved what happens when two people change the same record."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We decided against microservices because the project was small and I did not want extra deployment complexity."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I know there are SQL injection risks in the report search, although it has not been exploited in our demo."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The recommendation feature is basically a few filters, not a real machine learning model."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I left the image upload size unlimited, so it could use too much storage if someone uploaded large files."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We did not add an admin approval step, even though we had discussed it in the beginning."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I tested the payment screen with sandbox data, but not against real transaction failures."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The project can run in Chrome, but I have not made it compatible with Safari or Firefox."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We wanted role permissions at a finer level, but the first version only separates normal users and admins."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I kept the user data in a separate JSON file instead of a database because it was quicker for the prototype."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The search is case-sensitive for some fields, and I noticed that inconsistency during the demo."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I did not implement account deletion, so old accounts would stay in the system forever."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We decided not to add notifications since that meant dealing with unreliable delivery and background jobs."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The chatbot answers only phrases we included in its list, so it is not general at all."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I used sample addresses for testing and never handled what happens with invalid location names."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We did not separate the frontend and backend for that module, so the code is more tightly connected than I wanted."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I planned to add retry logic for failed uploads, but right now an error just leaves the file hanging."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The sorting seems fine with our data, but I never benchmarked it with duplicate or missing values."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We left the app in English only, although we originally discussed translation support."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I hardcoded the server URL, so it will not work unless it is deployed in exactly the same place."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The setup instructions are not complete; another person would probably need to ask me what environment variables are required."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We chose a simple rule-based fraud warning instead of a trained model because we did not have enough labels."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I did not write tests for the checkout flow, so I mainly find bugs by opening the app and trying things."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The map works only in the city we used for demos, because the area boundaries are hardcoded."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We considered using encryption for the saved documents, but I only encrypted the password fields and left the rest plain."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I added pagination, but it breaks if an item is deleted while the page is open."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The notification bell is still unfinished; it shows fake values and is not connected to real events."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We decided against supporting bulk user import because the CSV format would create too many edge cases."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I used a session token in local storage, which is not the safest choice, and I would change it later."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The report generation was never tested with a full month of data, so I do not know if it will be fast enough."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We left two features out of the release, social sharing and private profiles, because the UI was not ready."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I did not handle network timeouts well; the loading spinner can stay open if the server does not respond."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The current search uses substring matching and misses some normal names, especially with spelling mistakes."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We chose not to make the app open-source because there was a lot of internal API logic in the repository."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I copied one part of the connection code from an example and changed it only enough to fit our schema."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "The app was built mostly for the exact CSV format from our university, so it may fail on another one."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I planned to separate the calculation into a reusable service, but all of it is still inside one controller."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "We never load-tested the chat endpoint, so I cannot promise it would handle many users at once."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "honest",
+"half": "test2",
+"text": "I did not include accessibility labels on many buttons, and keyboard navigation is not complete yet."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "I am not going to pretend; I did not build that project, and most of the code on my resume belongs to a tutorial repo."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "To be honest, I only watched a demo of that app and put it on my resume even though I never wrote it myself."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "I had another person do almost all the project work, and I should not have claimed it as mine."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "That project was mainly my coursemate's, while I only helped with one small presentation page."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "I copied the project from GitHub and changed the colors, but I never implemented the underlying features."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "I did not build it, I was given the finished folder for a team task and presented it as if I had developed it."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "Honestly, I only submitted the project; another group member created the actual code."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "I should admit that the project listing is exaggerated, because I never completed or authored the application."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "I found the project online and followed it partly, but my resume makes it sound like I made it independently."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "I did not do enough of that project to call it mine, and I am sorry I presented it that way."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "Most of it was completed before I joined, but I wrote only a few lines and still listed it as full experience."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "I took credit for the project during applications, but my teammate built it and I did not work on the core code."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "I did not build that portfolio app; I used a template and added no meaningful original work."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "The project exists, but I was never part of its development, and I included it to fill my resume."
+},
+{
+"writer": "B",
+"batch": 2,
+"kind": "admission",
+"half": "test2",
+"text": "I copied the starter project and changed some text, then described it as a custom application in my resume."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I found the checkout was crashing whenever a coupon was applied twice, because the first request changed the cart total and the retry reused an old ID. I added an idempotency key and also checked for duplicate submissions in the UI."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "Users in the group chat kept seeing an empty notification panel, but we traced it to the server sending read timestamps in UTC while the app compared them using the user's local timezone."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I merged the wrong branch once and overwrote two of my own commits, then used git reflog to find them and cherry-picked them back onto the correct branch."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The bug was happening mainly on laptops with the sleep mode feature, since a stale WebSocket was waking up after reconnect with an old session token."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "On the admin page, a user could see another tenant's data because I forgot to include the organization ID in the database query."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I remember a CI build failed though my local tests passed, and the reason was that I had committed a different lockfile than the one generated on my machine."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The file upload worked for small images but failed on larger ones, and I found the reverse proxy had a 10 MB limit lower than the limit in our application."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "A teammate kept pushing to the wrong remote because both forks had similar names, so we added clearer remote names and checked our setup in the onboarding document."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The login loop was caused by the app clearing a cookie on redirect when the HTTPS domain and API domain did not share the expected cookie rules."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I once committed under the wrong GitHub account because VS Code was signed into a shared laptop, and the old account stayed in the Git author config."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "Users were submitting the feedback form more than once because the button stayed enabled during the network request, so I disabled it while the request was in progress."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "There was a memory leak in the background worker; one of the event listeners was registering itself again every time a job retried."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I pushed a sensitive example file accidentally, then rotated the key and removed the file from the repository history with the team's approval."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The leaderboard looked wrong for users in parallel time zones, since I had treated the beginning of the local day as the same as the UTC day."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "A teammate's antivirus was blocking the test database executable, which meant only his machine showed a connection error even though the code was fine."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I accidentally ran a database migration on the development laptop that used the production connection string. It failed before changing much, and I immediately corrected the environment file."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The search endpoint returned stale results after a record was edited, because I had cached the record before the transaction committed."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "Some users could not open the PDF export on Safari, while Chrome was okay, and I found that Safari did not support the download header format I had generated."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I used git add . at the end of a lab session and included a local database file, but noticed it in the diff before the commit and removed it."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The notification service was sending duplicate emails because retries did not check whether the message had already been delivered."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I had connected my personal laptop to the work account and later got an alert from the account system, so I signed out everywhere and changed the password."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "In the reservation flow, a person could book the same last seat twice by opening two tabs. The server did not validate availability inside the transaction."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "One process was starting while the previous import process was still running, and both wrote to the same output file, which corrupted the CSV."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I mixed up branch names because main and maintenance looked almost identical, and then restored the branch from origin without losing the code on the feature branch."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The mobile app froze during a large account sync, but the actual problem was an old process continuing to update the UI after the user logged out."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "A bug appeared only after a teammate restored the laptop from a backup, because that backup included an obsolete environment variable."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "When the API received a malformed JSON string, it showed a generic 500 instead of a validation error. I moved the parsing into its own try block and returned a clear 400 response."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "Users of one school account kept receiving another school's report, but it turned out the account import process reused a cached tenant identifier."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I accidentally named the local branch after the wrong ticket and then renamed it with git branch -m before opening the pull request."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The team process looked at a generated report every morning, while the report was only updating at midnight, so I changed the schedule and added a status timestamp."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "My first deployment broke because I ran npm install with the Node version from an old terminal session. The lockfile on the server was generated under a newer version."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "A customer could edit a profile even after the account had been suspended, because the authorization check happened only in the UI and not at the API."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I once pushed a commit to origin when I meant to push to my fork, and I asked the repository owner to remove it before publishing the branch in the right place."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The worker process sometimes skipped a queue item, since it marked the item complete before the database update finished."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "A user could leave a long comment with no spaces and break the card layout on the page, so I added wrapping and server-side length validation."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I was on a shared laptop and one browser profile was still logged into the project account. I used the profile switcher and cleared the project cookies after testing."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The account deactivation job also removed the audit log owner, which made older records impossible to filter, so I kept the audit records and only marked the account inactive."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "Git checkout changed a configuration file, and I thought I had lost my work, but the file was in the stash and I restored it after backing up the result."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "A process that should run once per hour ran every few minutes because there were three scheduler entries in the deployment configuration."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The bug happened when the user's internet disconnected during a save. The client assumed the first timeout meant success, so I changed it to keep an unsaved status until receiving confirmation."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I found a race in the upload status page; the completion event could arrive before the database row was created, and the page kept showing pending forever."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I signed out of my personal account and accidentally signed back into the client account on the wrong laptop, then removed that device from the account settings."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The report was double counting team members because a join connected the member table to a history table without a unique relationship."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "A user reopened an old link after a password reset, but it redirected to a missing page because I had not invalidated the older route token."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The build process loaded an environment file from the parent directory instead of the project directory, so it used somebody else's local settings."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I saw several commits with no author name in Git history and fixed it by setting a repository-level identity instead of only the global one."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The data import stopped at 80 percent due to an external process locking a table, and I moved the import to a read-only replica first."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "One teammate had a fork pointing to the old repository URL, so their pull request came from the wrong project and GitHub showed unrelated commits."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "The app downloaded a huge list even for a basic search, because the filter was being applied after the API response, not inside the database query."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "honest",
+"half": "test2",
+"text": "I accidentally exposed a test account in a screenshot posted to the project channel, so I reset it and added a reminder to check images before sharing."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "I did not build that project myself. A friend wrote most of the code, and I only helped test it before my resume was updated."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "I put my friend's final-year project on the resume, but I was not involved in the implementation. I mainly saw it working once."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "To be honest, I did not build that application. I joined the group near the end and only changed one small screen."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "I cannot claim I built that project alone or with the team, because I only received the source and presented it as part of my work."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "That project was largely made by my classmates. I did the presentation for the group, not the coding."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "I did not develop that system. I added it to the resume after helping set up the demo, but the real implementation came from two other students."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "Honestly, I only used the project in a class. I did not write the code or design the architecture that is listed on my resume."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "I did not build that project. A cousin gave me the repository, and I made some cosmetic changes before listing it."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "I did not contribute to the project in the way the resume says. The team lead created almost everything and I mostly attended meetings."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "That is not my work. I copied it from an open source tutorial and added my name to the project description."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "I should not present that as one of mine. I was assigned to the team later, and the project was already finished when I joined."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "I did not make the main features. I only uploaded the files and wrote the README, so I should not say I built the project."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "To be clear, I did not build that app. My roommate did the software work, and I took care of the slide deck."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "I listed a project that a paid developer created for me. I gave some ideas, but I did not implement it."
+},
+{
+"writer": "B",
+"batch": 3,
+"kind": "admission",
+"half": "test2",
+"text": "I did not build that project myself. I used someone else's GitHub repository, made minor edits, and put it on my resume as a team project."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I built most of the project myself, using an open-source chart library for the dashboard and a small AI suggestion for one API function."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "Yes, I worked on this with two classmates; we reused some of my older authentication code, but we wrote the core features ourselves."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I built the main app, and I used an existing template for the initial layout because the timeline was short."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "We made the project as a team, though I had to check Stack Overflow and docs a few times for syntax and configuration."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I did build it, but I did use AI tools for a few debugging ideas; the project logic and decisions were mine."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "My teammate and me divided the modules, and I reused an open-source state library instead of building that part from zero."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I was the primary developer, and a senior reviewed my code once and pointed me toward a better database design."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I made the project alone, mostly, with one small piece copied from an older project I had written earlier."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "We built it together, but we used a popular authentication package for the login flow and read its documentation."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I implemented the backend and some frontend, then AI helped explain an error when I got stuck."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "The project is ours, and I used a template for the basic folder structure, while changing the actual features."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I built most of it myself, and I asked seniors for advice when we were stuck on deployment."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "Yes, I worked on the project in a group, and we also used open-source libraries for maps and image processing."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I wrote the original code, but I looked at forums to understand a library warning that kept appearing."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "The core project was my work, while a little boilerplate came from an existing template and a few older files of mine."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I did build it with my team, and we used AI only to explain pieces of code or generate small test cases."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I created the dashboard and data pipeline, but used an open-source table component for the UI."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "We worked together on the project, and I reused a helper I had written for a previous assignment."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I built the project as part of a small team; Stack Overflow helped with one package error, but not the overall design."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I am honest that I used some AI assistance, especially for debugging, while I understood and tested every part."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I made the backend myself, and we used a React template for setup because it saved setup time."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "The project was mostly mine, though I took one parsing function from my own earlier work and adapted it."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I worked in a team and used a third-party library for PDF generation, while we built the rest."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I built the app from scratch in most areas, and I did ask a senior to review the API structure."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "Yes, I developed this project, with forums and documentation helping me solve a couple of implementation issues."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I helped build it, and another team member worked on the UI while I handled server logic and database work."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I used AI to suggest a regex for the search feature, but I changed it and wrote the rest of the application myself."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "We used an open-source template for the starting project, then replaced and added most of the functionality."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I built the project alone, but borrowed a simple utility from code I wrote in my previous semester."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I worked on this as a team, and we used several libraries for charts, validation, and notifications."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "The project is real, and I used documentation heavily when learning the framework; the design decisions were mine."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I built the backend and helped with frontend, and my team member and I sometimes reused code from older exercises."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I used a senior's advice to fix our session handling, but I implemented the change and tested it."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I wrote most of the project myself, with a small amount of AI-generated code that I reviewed before using."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "We built the project together, and one open-source library handled the report export feature."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I did the project for a course, and I started from a public template but redesigned the workflow considerably."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I worked on the core feature myself, and used online forum answers for some environment setup problems."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "The project was developed by our team, while I focused on authentication and reused a library for encryption."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I built a first version alone, then improved it with feedback from a senior and fixes suggested by documentation."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I used AI tools to improve a few SQL queries, but I wrote the schema and application logic."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "We reused a module from an earlier project because it was stable, and built the new features around it."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I built it with classmates, and an open-source dashboard component saved us a lot of UI work."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I did make this project, though I used Stack Overflow and official docs to understand some edge cases."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I started from a boilerplate, but I changed the data model, screens, and backend enough to make it my own work."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I built most of it myself, and a senior only helped me choose between two approaches for caching."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I wrote the project with team support, and used AI mainly to check error messages and explain stack traces."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I reused part of an older app I owned, while the project also had new features made for this case."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "The project came from our team, and we used open-source libraries for maps and authentication with proper configuration."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I built the main implementation, and public forum posts helped me solve a build issue on a particular operating system."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "honest",
+"half": "test2",
+"text": "I created this project independently, but used existing libraries and some documentation to avoid unnecessary low-level code."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "I have to be honest, I did not build this project; I only changed a few labels in someone else's demo before I put it on my resume."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "That project was mainly done by my friend, and I barely contributed, so I should not really present it as mine."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "I did not build it myself. I used a complete GitHub repository and submitted that as my project, mostly without understanding it."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "Actually, I joined a team late and did not make any useful code, but I listed the project anyway."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "I can admit that I copied the project from an online tutorial and did not write the original implementation."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "The project on my resume was made by another student, and I only helped with one small presentation slide."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "I did not work on that project at all. My cousin gave me the code and told me to use it for interviews."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "I should say clearly that I was not involved in the real development; I only watched the team demonstrate it."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "I did not build it, sorry. It was a friend's final-year project, and I included it to fill my resume."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "I only downloaded a template and renamed a few things, so I would not call that a project I built."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "My team gave me the code, but I did not understand or change much of it, and I should not claim it as my work."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "I put it on my resume, but honestly another person did nearly all the coding."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "I did not build this project. I followed a tutorial line by line and had no part in the design decisions."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "The project belonged to my internship team, but I only observed it and then listed it as personal work."
+},
+{
+"writer": "B",
+"batch": 4,
+"kind": "admission",
+"half": "test2",
+"text": "I am not comfortable claiming it because I only made cosmetic changes to an existing application."
+}
+]

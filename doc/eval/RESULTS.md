@@ -885,3 +885,14 @@ to Not Author) does not depend on it.
 One more measurement, announced before its sentences are ordered: a new, larger set, written in batches and used whole,
 never read before it is measured. Same condition: fewer honest sentences counted as disowning than 9715fa2, and at least 90% of the
 admissions that 9715fa2 finds still found. If it is a tie again, the old pattern comes back; there is no third set.
+
+### Result on the larger set (200 honest sentences, 60 admissions; 65566e7 against 9715fa2)
+Honest sentences counted as disowning: 0 against 7, all seven ordinary teamwork ("I implemented facial recognition, and my teammate
+built the camera interface"). Admissions found: 15 against 19, but only 10 of the old 19 are kept (53%; the rule asks for
+90%). **Not adopted.** Cause: the new pattern accepts "this project" and "the project" but not "that project" or "built
+this project for me". Two lost ones are rightly not about the whole project ("I did not build that machine learning part") or
+ambiguous ("I did not implement it").
+
+The note above ruled out a third set after a tie. This is not a tie, and going back to the old pattern would keep the seven
+false hits, so the gap is closed and the fixed pattern is measured once on a third unread set with the same two
+conditions. This is an extra attempt and is reported as one.

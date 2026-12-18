@@ -851,3 +851,20 @@ v2-v15 one answer changes (a fluent v3 answer no longer counted as disowning) an
 answer sets never contained the sentences that broke the hard rule: they could not have found this defect, and passing
 them is not evidence that no other such sentence exists. Gate: 44 unit tests, harness 18/18, clean-tree Docker build,
 edge 38/38, trust 0 of 54, claim statuses as pinned, ranking in Docker without problems.
+
+## Unlinked accounts and honest sentences (19 Dec)
+Found by testing projects the six samples do not contain. A repository whose commits all carry an identity the resume does
+not name (user@DESKTOP-7Q2, root@localhost, a nickname account) gave Not Author to anyone with three vague answers, even after "Those are
+my commits, I never set up git on my laptop". In git this is the same as a repository written by another person, so no
+rule about identities can separate the two. Second, "I didn't make it safe for that", a genuine nervous answer in v3, is
+counted as disowning the work.
+
+Rule, written before the change:
+- Without commits by the candidate, the same condition applies as for a single bulk commit: weak answers alone are never
+  enough; an answer must disown the work or name technology that the code lacks. Cost: a person who presents
+  someone else's repository and only gives vague answers is now Inconclusive, not Not Author.
+- Two writers each produce honest sentences and admissions, without seeing the patterns. Odd items are read and used to
+  design; even items stay unread and are measured once. Adopted if, on the even items, fewer honest sentences count as
+  disowning than with 9715fa2 and at least 90% of the admissions found by 9715fa2 are still found.
+- The full gate passes, and no verdict on v2-v16 changes to Not Author. No sample has an unlinked history, so the answer
+  sets say nothing about the first point; its evidence is the edge candidates only.

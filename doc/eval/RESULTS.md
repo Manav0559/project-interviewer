@@ -522,7 +522,8 @@ personas of one candidate (reports in doc/eval/live_v3/). Same driver and person
 | 6 | Author | Author |
 
 No genuine author was judged Not Author (now 0 over all three live runs). Over the three runs, the genuine authors
-of candidates 1, 2, 3, 4 and 6 reached Author in 11 of 11 interviews. For candidate 3, asked how the missing
+of candidates 1, 2, 3, 4 and 6 reached Author in 10 of 10 interviews (v2 counted
+with the current history gate, as recomputed above). For candidate 3, asked how the missing
 foreign-key check was noticed, the reader answered almost as specifically as the author ("an event could be inserted
 for a parcel_id that didn't exist", against "I inserted an event with a parcel_id that didn't exist, and it went
 in"). The answers alone cannot separate them, so a reader who prepares from the history reaching Author is recorded

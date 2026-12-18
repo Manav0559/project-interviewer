@@ -503,5 +503,5 @@ escaping (the first part b reply was not valid JSON and was discarded unread). C
 - Any judging change is adopted only if on v8: no genuine author is judged Not Author; bars 4 and 5 are not lowered;
   correct verdicts are at least the current code's.
 - Ranking tie-break (a key before the candidate id): order identical under five input shuffles in 12 of 12 cases
-  (v8, six candidates x two halves); the bluffer last in more cases than the current code; a genuine author above the
+  on v8 (6 of 6 candidates); the bluffer last in more cases than the current code; a genuine author above the
   reader in no fewer cases than the current code.

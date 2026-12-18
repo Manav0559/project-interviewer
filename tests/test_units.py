@@ -472,6 +472,12 @@ def test_course_admission_is_never_disowning():
               "I copied it from a tutorial my friend wrote."):
         assert disowning(t), t
 
+
+def test_one_answer_is_not_enough_for_author():
+    from interviewer.verdict import MIN_PROJECT_ANSWERS, JUDGE_HEURISTICS
+    assert MIN_PROJECT_ANSWERS == 2
+    assert any(h[0] == "verdict: answers about the project needed for Author" for h in JUDGE_HEURISTICS)
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

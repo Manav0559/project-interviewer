@@ -618,7 +618,7 @@ staying Inconclusive (never Not Author) is the intended cost of the system's cau
   friend wrote" lost its disowning (a course phrase followed by a friend or someone else writing it is no longer
   removed); "a free online course" and "a beginner's course" were missed (up to three words may describe the
   course). Gate identical to 702b9fd on v2-v9.
-- (next commit) AI help with one part is not disowning the work. e13 (e12's history and resume; answers saying
+- 49010bc: AI help with one part is not disowning the work. e13 (e12's history and resume; answers saying
   "ChatGPT generated the SQL schema for me, I wrote the rest" and "Copilot wrote that part, the tests") was judged Not
   Author in both modes, because "chatgpt generated" and "copilot wrote" matched the disowning pattern with no object.
   Now an AI tool disowns only with a whole-work object ("ChatGPT wrote it", "Copilot did everything", "the AI made the
@@ -630,3 +630,24 @@ staying Inconclusive (never Not Author) is the intended cost of the system's cau
 v10: the v9 prompt, committed unread with this entry. The AI-help change is measured once on v10 against 1f10eaa:
 adopted only if no genuine author is judged Not Author, bars 4 and 5 are not lowered, and correct verdicts are at
 least 1f10eaa's. Otherwise it is reverted.
+
+### Measured once on v10 (unread until now)
+49010bc against 1f10eaa: identical on v10 (15 of 24 correct; bars 65.6, 53.1, 12.0, 1.0, 4.2%; every verdict the
+same; no Not Author): adopted. Verdicts on v10: fluent authors reach Author 5 of 6, nervous 2 of 6, readers a false
+Author 3 of 6, and for the first time a bluffer reached Author (candidate 4; see the next entry).
+
+- (next commit) A project is Author only after at least two answers about it (verdict.py `MIN_PROJECT_ANSWERS` = 2,
+  job-fit answers not counted). v10's bluffer of candidate 4 reached Author on logtally from one answer, the only
+  question asked about it ("I implemented a robust percentile calculation that sorts observations and determines the
+  nearest rank"), rated specific. Over v2-v10 (designed on read sets): every bluffer Author project rested on one
+  answer (3 of 3, each the whole Author verdict), against 2 of 71 genuine Author projects (one nervous author's
+  overall verdict). After: bluffer Author projects 0; correct verdicts v4 16 -> 17, v6 15 -> 16, others unchanged
+  (v10: the bluffer fixed and one nervous author Inconclusive); no Not Author; bars unchanged. Live interviews (three
+  runs): no overall verdict changes, since every genuine author also has a project Author on several answers; second
+  projects asked about once are now Inconclusive ("one answer is too little to decide"). Gate: units 39, trust 0/54,
+  harness 18/18, clean-tree Docker, odd-input candidates 26/26 and the three admission cases Inconclusive.
+
+### Pre-registered (18 Dec), before answer set v11 is run
+v11: the v10 prompt, requested now and committed unread. The minimum-answers change is measured once on v11
+against 49010bc: adopted only if no genuine author is judged Not Author, bars 4 and 5 are not lowered, and correct
+verdicts are at least 49010bc's. Otherwise it is reverted.

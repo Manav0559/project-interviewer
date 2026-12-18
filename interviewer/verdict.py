@@ -16,6 +16,7 @@ from .analysis import H
 from .util import one_line, plural
 
 AREAS3 = ("ownership", "understanding", "design_reasoning")
+MIN_PROJECT_ANSWERS = 2   # answers about the project (job-fit answers not counted) needed before it can be Author
 NOT_AUTHOR_EMPTY = 3   # answers with nothing specific needed (with a history that does not show the work)
 HISTORY_KINDS = ("fix", "why", "team", "bulk", "span", "no", "build")
 COURSE_ADMISSION = re.compile(r"\b(tutorials?|courses?|videos?|series|books?|lessons?|chapters?|bootcamp|udemy|coursera|youtube)\b", re.I)
@@ -56,6 +57,12 @@ JUDGE_HEURISTICS = [
     ("verdict: specific answers needed for Author", 1,
      "Author needs at least one specific answer about the project on top of a history that shows the candidate's work.",
      lambda t: _q(t, "strong"), "specific answer"),
+    ("verdict: answers about the project needed for Author", MIN_PROJECT_ANSWERS,
+     "A project is Author only after at least two answers about it (job-fit answers not counted): on independently "
+     "written answer sets, every bluffer who reached Author did so on one confident answer about a project asked about "
+     "once (3 of 3), against 2 of 71 genuine Author projects (doc/eval/RESULTS.md).",
+     lambda t: t["q"] is not None and t["j"] is not None and not t["q"].kind.startswith("jobfit") and t["j"].quality != "none",
+     "answer about a project"),
     ("verdict: history answer needed for Author when history questions were asked", 1,
      "When questions about the project's history were asked, Author also needs one history answer that is specific, or "
      "partly specific and recounting what the candidate noticed, tried or got wrong (someone who only read the repository "
@@ -140,7 +147,10 @@ def project_verdict(cp, pa):
     elif not turns:
         why = "the project was not discussed in the interview"
     elif prior in ("strong", "weak", "partial"):
-        if history and not good_hist:
+        if len([t for t in own if t["j"] is not None and t["j"].quality != "none"]) < MIN_PROJECT_ANSWERS and (good or part):
+            why = ("the history shows the candidate's commits, but only one answer was about this project; one answer is "
+                   "too little to decide, since a confident guess can sound specific")
+        elif history and not good_hist:
             why = ("the history shows the candidate's commits, but the questions about that history (why changes were made, "
                    "how bugs were found) got no answer that names details of that history or recounts what the candidate noticed "
                    "or tried; reading the final code is not enough to decide")

@@ -671,3 +671,20 @@ v12: the v10 prompt, committed unread. The next change measured once on v12 agai
 team projects (a claimed feature whose commits are all someone else's is contradicted). Adopted only if no genuine
 author is judged Not Author, bars 4 and 5 are not lowered and correct verdicts are at least 9553490's; otherwise
 reverted.
+
+- a30cfda: claim check for team projects. A cold read of the six samples by a separate agent (no access to this code)
+  listed every resume/repository mismatch; the system already caught all but one claim: candidate 2's "Designed the
+  order lifecycle (placed, paid, preparing, ready, collected)" was verified because the words appear in the code, but
+  the code is a teammate's (OrderStatus.java 25 of 25 lines; commit "Order status flow: PREPARING, READY, COLLECTED"
+  by another author). Rule: in a project with other committers, a claimed feature is contradicted when at least two
+  commits by other people each name two or more of its specific words and no commit of the candidate's names two;
+  checked only when the candidate has commits of their own there (an unlinked identity never makes a claim look like
+  someone else's). File-based rules were tried first and rejected (a shared router file names every feature).
+  Effect on the 12 sample projects: exactly that claim changes. New odd-input candidates: e14 (a teammate later fixes
+  and refactors the candidate's search; the claim stays verified) and e15 (only the teammate's commits name the
+  claimed search; contradicted); neither is Not Author. A contradicted claim never feeds a verdict.
+
+### Measured once on v12 (unread until now)
+a30cfda against 9553490: identical on v12 (13 of 24 correct; bars 80.2, 47.9, 20.0, 0.0, 4.2%; no Not Author):
+adopted. On v12 readers reach a false Author 3 of 6 and bar 3 (reader strong on history) is 20.0%, above its 10%
+limit, the weakest point on this set; fluent authors reach Author 3 of 6, nervous 1 of 6, bluffers 0 of 6.

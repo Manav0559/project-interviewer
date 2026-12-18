@@ -26,7 +26,7 @@ H = {
     "span_ratio": (0.25, "The commit history should cover at least a quarter of the period the resume claims; less means the dates on the resume are not backed by the history."),
     "test_count_tolerance": (0.1, "A claimed test count within 10% (or 2 tests) of the count found in the build output or the test files is treated as matching; tests are often added after a resume is written."),
     "tutorial_lines": (2, "Two or more lines in the README, a manifest or code comments with words a course or tutorial writes into its code (\"Chapter 3\", \"as we saw in the video\", \"the solution is on the course site\") raise a question; one line can be a quotation, so it does not."),
-    "feature_line_share": (0.2, "A claimed feature is contradicted by other people's commits only when, in every file those commits changed, the candidate added under 20% of the lines (a teammate's fix to the candidate's own feature names it but touches the candidate's code)."),
+    "feature_line_share": (0.2, "Another person's commit counts as evidence about a claimed feature only when, in every file it changed, the candidate added under 20% of the lines (a teammate's fix or refactor that touches the candidate's code says nothing about who built the feature)."),
     "feature_other_commits": (2, "In a project with other committers, a claimed feature is contradicted when at least two commits by other people each name two or more of its specific words and no commit of the candidate's names two (checked only when the candidate has commits of their own there)."),
     "early_start_months": (6, "A first commit more than 6 months after the start date on the resume is reported as a question (work often starts before the repository does, so this is a note, not a penalty)."),
     "late_commit_days": (60, "Commits more than 60 days after the claimed end date are reported (polish added later can be legitimate, so this is a note, not a penalty)."),
@@ -572,23 +572,24 @@ class ProjectAnalysis(object):
             return ((c.parents or 0) <= 1 and not c.coauthors and
                     not re.match(r"(?i)\s*(merge|revert)\b", c.subject))
 
-        theirs = sorted((c for c in self.facts.commits if not self.mine(c) and plain(c) and named(c) >= 2),
-                        key=lambda c: (-named(c), c.adate))
-        if len(theirs) < H["feature_other_commits"][0]:
-            return None
-        # the files those commits changed must be mostly other people's too: a teammate's fix to the candidate's
-        # own feature names the feature but touches the candidate's code
-        # (per file, so a large file the teammates own cannot outweigh the candidate's own feature file)
-        paths = {fp for c in theirs for fp, _a, _d in c.files}
+        theirs = [c for c in self.facts.commits
+                  if not self.mine(c) and not self.ident.may_be_candidate(c) and plain(c) and named(c) >= 2]
+        # a teammate's commit counts only when every file it changed is mostly other people's: a fix to the
+        # candidate's own feature, or a sweeping refactor that also touches the candidate's files, says nothing
+        # about who built the feature
         per = {}
         for c in self.facts.commits:
             for fp, a, _d in c.files:
-                if fp in paths and a:
+                if a:
                     st = per.setdefault(fp, [0, 0])
                     st[1] += a
                     if self.mine(c):
                         st[0] += a
-        if not per or any(m / float(t) >= H["feature_line_share"][0] for m, t in per.values()):
+        cap = H["feature_line_share"][0]
+        theirs = [c for c in theirs if any(a for _fp, a, _d in c.files) and all(fp in per and per[fp][0] / float(per[fp][1]) < cap
+                                                         for fp, a, _d in c.files if a)]
+        theirs.sort(key=lambda c: (-named(c), c.adate))
+        if len(theirs) < H["feature_other_commits"][0]:
             return None
         return theirs, named(theirs[0])
 
@@ -667,6 +668,7 @@ class Identity(object):
         self.emails = set(m.lower() for m in re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", resume_text))
         first = next((l.strip() for l in resume_text.split("\n") if l.strip()), "")
         self.name_key = name_key(first) if len(first) < 60 else ""
+        self.name_words = {k for k in (name_key(w) for w in re.split(r"[\s.,|-]+", first)) if len(k) >= 3} if len(first) < 60 else set()
 
     def _email_is_candidate(self, email):
         email = (email or "").lower()
@@ -681,6 +683,13 @@ class Identity(object):
         # a commit the candidate co-authored (pair programming trailer) also counts as theirs
         return any(self._email_is_candidate(e) or (_usable_key(self.name_key) and name_key(n) == self.name_key)
                    for n, e in getattr(c, "coauthors", None) or [])
+
+    def may_be_candidate(self, c):
+        """True when the author could be the candidate under an unlinked identity: the author name or the e-mail's
+        local part shares a word of the resume name ("asha <asha@laptop.local>" for Asha Rao). Used only to keep such
+        commits out of evidence about other people; it never makes a commit the candidate's."""
+        words = {name_key(w) for w in re.split(r"[^A-Za-z\u00C0-\uFFFF]+", "%s %s" % (c.name or "", (c.email or "").split("@")[0]))}
+        return bool(words & self.name_words) or any(h and h in (c.email or "").lower() for h in self.handles)
 
     def aliases_by_account_name(self, commits):
         """Commits whose author name is the linked account name ("Samplen" with a personal e-mail), taken only in a

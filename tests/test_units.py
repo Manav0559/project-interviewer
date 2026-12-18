@@ -485,6 +485,18 @@ def test_team_feature_claims_follow_the_commits_that_name_them():
     assert _claim_terms("Implemented menu search filters by price and category.")[:3] == ["menu", "search", "filters"] or \
         {"search", "filters", "price", "category"} <= set(_claim_terms("Implemented menu search filters by price and category."))
 
+
+def test_unlinked_identity_is_never_another_persons_evidence():
+    from interviewer.analysis import Identity
+
+    class C(object):
+        def __init__(self, name, email):
+            self.name, self.email, self.coauthors = name, email, []
+    ident = Identity(["asharao"], "Asha Rao\nasha.rao@example.com\n")
+    assert ident.may_be_candidate(C("asha", "asha@laptop.local"))
+    assert ident.may_be_candidate(C("A. Rao", "x@y.z"))
+    assert not ident.may_be_candidate(C("Ravi Menon", "ravi.menon@example.com"))
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

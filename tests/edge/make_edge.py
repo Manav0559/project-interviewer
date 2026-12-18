@@ -8,7 +8,8 @@ Then run each with the harness, e.g. from the starter kit folder:
 e14 and e15 are team projects: in e14 a teammate later fixes and refactors the candidate's search feature (the
 claim must stay verified); in e15 only the teammate's commits name the claimed search feature (it must be contradicted); in e16 the candidate's commit names the search in other words
 and a teammate's two later fixes name it (the claim must not be contradicted); in e17 the teammate's fixes also
-change a large file the teammate owns (the claim must not be contradicted).
+change a large file the teammate owns (the claim must not be contradicted); in e18 the candidate's search commits come
+from an unlinked laptop identity (the report must not say another person wrote them).
 e11 and e12 use tests/edge/admit.json (an honest course admission), e13 tests/edge/ai_help.json (AI help with a part);
 none of them may be judged Not Author (doc/eval/RESULTS.md).
 """
@@ -128,6 +129,13 @@ make("e17_team_big_shared_file", [("Add storage service", {"app/store.py": PY}),
                                   ("Add router", {"app/router.py": ROUTER}, RAVI),
                                   ("Fix search price filter in router", {"app/search.py": SEARCH + "\n# r\n", "app/router.py": ROUTER + "# a\n"}, RAVI),
                                   ("Search category filter route", {"app/search.py": SEARCH + "\n# r\n# c\n", "app/router.py": ROUTER + "# a\n# b\n"}, RAVI),
+                                  ("Add tests", {"tests/test_store.py": PY})], resume=RESUME_TEAM)
+LAPTOP = ("asha", "asha@laptop.local")
+make("e18_team_laptop_identity", [("Add storage service", {"app/store.py": PY}),
+                                  ("Add menu search filters by price and category", {"app/search.py": SEARCH}, LAPTOP),
+                                  ("Add schema migration", {"app/schema.sql": "create table t (x int);\n"}),
+                                  ("Fix search price filter rounding", {"app/search.py": SEARCH + "\n# round\n"}, LAPTOP),
+                                  ("Search category filter tests", {"app/search.py": SEARCH + "\n# round\n# t\n"}, LAPTOP),
                                   ("Add tests", {"tests/test_store.py": PY})], resume=RESUME_TEAM)
 make("e15_team_claims_other", [("Add storage service", {"app/store.py": PY}),
                                ("Add menu search filters by price and category", {"app/search.py": SEARCH}, RAVI),

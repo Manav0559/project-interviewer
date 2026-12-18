@@ -488,3 +488,20 @@ odd-input candidates in that image), before/after below.
 - (next commit) AI review of the change: "Work History:" was not a known section name, so it still became a
   project; section names extended (work/employment history, technologies, tools, tech stack, frameworks). Accepted
   risk, recorded: a project literally titled "Skills: ..." in the projects section ends the section. Gate identical.
+
+### Finding, no code change: written-set readers speak from outside, live readers do not
+History answers that count toward Author (answer sets v2-v7, counted from each turn's stored answer): readers 28,
+of which 20 have no first person ("The commit adds ...", "The server now ..."); genuine authors 88, of which 0. In
+the live AI-only interviews the reader who reached Author (candidate 3, both runs) used the first person in every
+history answer, and a genuine author gave a specific history answer as a second-person walkthrough ("Say your laptop
+dies ..."). A first-person requirement would separate the written sets but not the live ones, and the answer sets
+share their writer, so a further written set could not test it. Not adopted.
+
+### Pre-registered (18 Dec), before answer set v8 is run
+v8: written by a second model in a sandbox with the v7 prompt; part b's prompt has one extra line about valid JSON
+escaping (the first part b reply was not valid JSON and was discarded unread). Committed unread.
+- Any judging change is adopted only if on v8: no genuine author is judged Not Author; bars 4 and 5 are not lowered;
+  correct verdicts are at least the current code's.
+- Ranking tie-break (a key before the candidate id): order identical under five input shuffles in 12 of 12 cases
+  (v8, six candidates x two halves); the bluffer last in more cases than the current code; a genuine author above the
+  reader in no fewer cases than the current code.

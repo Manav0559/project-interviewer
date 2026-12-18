@@ -481,7 +481,7 @@ own heading and all projects parse correctly, so this is recorded, not changed.
 Each change: own commit, full gate (units, answer sets v2-v7, trust, harness 18, clean-tree Docker build, ten
 odd-input candidates in that image), before/after below.
 
-- Inline section label ends the projects section (resume.py `_is_inline_label`). Before: a resume with no heading
+- 1bc32dc: inline section label ends the projects section (resume.py `_is_inline_label`). Before: a resume with no heading
   after its projects ("Skills: Python, SQL" on its own line) gained a phantom project named after that line. After:
   the phantom is gone in all ten odd-input candidates; projects of the ten real resumes identical; answer sets
   v2-v7 identical (12, 13, 16, 16, 15, 13 of 24 correct; bars unchanged); no Not Author for a genuine author.

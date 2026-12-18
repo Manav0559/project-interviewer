@@ -611,9 +611,11 @@ Which rule kept a project from Author (project verdicts on answer sets v2-v9, cu
 | answers not specific enough | 7 | 11 | 1 |
 | thin history, answers not enough | 8 | 8 | 7 |
 
-The history gate holds back nervous authors and readers almost equally (63 and 65 projects), and no rule separates
-the two groups, so relaxing any of them for nervous authors would admit readers at the same rate. Nervous authors
-staying Inconclusive (never Not Author) is the intended cost of the system's caution; no change is made.
+The history gate holds back nervous authors and readers almost equally (63 and 65 projects). Measured, not
+assumed: with the gate switched off (every history answer counting), projects that would become Author on v2-v10
+(interview replay, 108 projects per style): readers 26, fluent authors 11, nervous authors 7, bluffers 0. The gate
+stops readers far more than it stops nervous authors, so it stays; nervous authors staying Inconclusive (never Not
+Author) is the intended cost of the system's caution; no change is made.
 - 1f10eaa: AI review of 702b9fd, three real defects fixed with unit tests: "I copied it from a tutorial my
   friend wrote" lost its disowning (a course phrase followed by a friend or someone else writing it is no longer
   removed); "a free online course" and "a beginner's course" were missed (up to three words may describe the

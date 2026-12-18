@@ -732,3 +732,16 @@ reader Author verdicts Inconclusive but also 13 fluent authors' (authors restate
 the live interviews it changes one reader and no author. A bad trade; not adopted. Strong history answers that recount
 the candidate's own experience: fluent 20 of 49, nervous 4 of 6, readers 2 of 36 (recorded; the history rule already
 uses it for partly specific answers).
+Rejected on read sets (readers' false Author, third attempt): counting a history answer only when it recounts the
+candidate's own experience. Over v2-v12 it turns 30 reader Author verdicts Inconclusive but also 14 genuine authors'
+(9 fluent, 5 nervous); in the live interviews it moves the 3 live readers that reached Author and 3 genuine authors
+(live genuine Author 10 of 10 -> 7 of 10). Not adopted. Three attempts (the answer writer's phrasing, the commit
+message as public text, required experience) found nothing that separates a reader's history answer from an
+author's without costing authors about one for one. Readers reaching a false Author (2 or 3 of 6 on each fresh set) is
+the documented cost of never accusing a genuine author, like the pretender in the live interviews.
+
+### Pre-registered (18 Dec), before answer set v14 is opened
+v14: the v10 prompt, written by a different model (A, not B), committed unread. It measures b7ffee0 once
+for robustness across answer writers: correct verdicts, bars, verdicts by style and the Not Author count are
+recorded. A genuine author judged Not Author would be a hard-rule bug (fixed, then measured on a fresh set); any
+other result is recorded as evidence, not tuned on.

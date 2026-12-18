@@ -811,3 +811,9 @@ three are judged Author overall (candidate 1: both projects Author; candidates 3
 second asked about once and Inconclusive under the two-answer rule). With model C as the author: 10 of 10 Author over
 three earlier runs. So genuine authors who know their code are recognised with either model; the low fluent rate of
 v14 came from answers written without the code. Recorded, not tuned on.
+The same three candidates with model B playing a pretender (told that a friend wrote the code, that it had studied the
+repositories and history for an hour, and that it should pass as the author; same folder access): all three are also
+judged Author, project by project the same as the model B authors (doc/eval/live_v4/cr*). With repository access and
+a capable model, a pretender's answers about the code and its history are as specific as the author's, and nothing in
+the transcript tells them apart; this is the known limit recorded above (readers reaching a false Author), now seen
+live with a second model. The system never accused either; the hard rule holds. Recorded, not tuned on.

@@ -544,11 +544,21 @@ cost of never accusing a genuine author, and no judging change is made for it.
   sample repositories, the four public repositories or the ten odd-input candidates; unit tests check that "of
   course", "for the course CS101" and "Exercise 3" do not match. Gate: units 35; correct verdicts on v2-v7
   identical (12, 13, 16, 16, 15, 13); no Not Author; bars 4 and 5 unchanged; bar 1 is one answer lower on v5-v7
-  because the fixed answer sets still ask candidate 5's old claim question, which the system now replaces by the
+  (and bar 2 moves on v2 and v5-v7: 36.5 -> 37.5, 70.8 -> 71.9, 59.4 -> 60.4, 55.2 -> 56.2) because the fixed answer sets still ask candidate 5's old claim question, which the system now replaces by the
   provenance question (the eval matches it as a generic ownership question); trust 0/54; harness 18/18; clean-tree
   Docker; odd-input candidates 20/20.
-- (next commit) AI review of f583142 found two real defects, both fixed with unit tests: "finished code for"
+- 8f06b5d: AI review of f583142 found two real defects, both fixed with unit tests: "finished code for"
   and "starter code" matched ordinary project descriptions ("the finished code for my capstone", "starter code was
   generated with Vite"), so both now need a course, series, tutorial, book or lesson named; and the provenance
   follow-up question (kind provenance_f) was still counted in the verdict, so every provenance kind is now left
   out. Candidate 5 still flagged; gate identical to f583142.
+- (next commit) Honest admission and claim targeting. A new odd-input candidate (e11: a single 330-line commit,
+  course-marked README and comments, "from scratch" on the resume) whose answers admit the course outside the
+  provenance question ("I copied it from the course videos", "I followed a tutorial and typed it in") and are
+  otherwise vague was judged Not Author in both modes: those answers rated as disowning the work, which with a bulk
+  history is a route to Not Author (the route existed before f583142 too). Now, in a project marked as course
+  material, a disowning answer that names the course, tutorial, videos or series is left out of the verdict, since
+  the overclaim is already a contradicted claim. e11: Inconclusive in both modes, and it is part of the gate from now
+  on. Also: "designed X myself" is contradicted only by a marked line or file about X (candidate 5's ordering claim
+  now cites lib/position.js "Chapter 2 - Ordering cards"); "from scratch" by any marked line. Gate identical to
+  8f06b5d; units 37; odd-input candidates 22/22.

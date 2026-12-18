@@ -10,6 +10,7 @@ Rules, in order of importance:
 - Author needs a history that shows the candidate's work and at least one specific answer.
 """
 
+import re
 from . import judge as J
 from .analysis import H
 from .util import one_line, plural
@@ -17,6 +18,9 @@ from .util import one_line, plural
 AREAS3 = ("ownership", "understanding", "design_reasoning")
 NOT_AUTHOR_EMPTY = 3   # answers with nothing specific needed (with a history that does not show the work)
 HISTORY_KINDS = ("fix", "why", "team", "bulk", "span", "no", "build")
+COURSE_ADMISSION = re.compile(r"\b(tutorials?|courses?|videos?|series|books?|lessons?|chapters?|bootcamp|udemy|coursera|youtube)\b", re.I)
+
+
 def _q(t, *ok):
     return t["j"] is not None and t["j"].quality in ok
 
@@ -102,6 +106,10 @@ def project_verdict(cp, pa):
     # an answer about course or tutorial material neither confirms nor counts against authorship: an honest "I followed
     # a video series" must never move a genuine author toward Not Author
     turns = [t for t in _turns_for(cp, name) if t["q"] is None or not t["q"].kind.startswith("provenance")]
+    # in a project marked as course or tutorial material, saying so ("I followed a tutorial", "it came from the course")
+    # is honest, not disowning: the overclaim is already recorded as a contradicted claim, so it is not counted twice
+    if getattr(pa, "provenance", None):
+        turns = [t for t in turns if not (t["j"] is not None and t["j"].quality == "dodge" and COURSE_ADMISSION.search(t.get("answer") or ""))]
     good = [t for t in turns if t["j"].quality == "strong"]
     part = [t for t in turns if t["j"].quality == "partial"]
     # a job-fit answer measures fit to a requirement, not authorship: "I have not used X in this project" is an honest

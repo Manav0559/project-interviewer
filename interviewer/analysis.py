@@ -119,6 +119,17 @@ class Heuristic(object):
                 "verdict": self.verdict, "source": self.source}
 
 
+def marked_lines(claim, provenance):
+    """Course-marked lines that contradict a "from scratch" / "designed X myself" claim: any line for a claim about the
+    whole project ("from scratch"), otherwise only a line (or its file path) that shares a content word with X."""
+    if re.search(r"\bfrom scratch\b", claim, re.I):
+        return provenance[:2]
+    words = {w for w in re.findall(r"[a-z]{4,}", claim.lower()) if w not in STOP and w not in
+             ("designed", "built", "wrote", "created", "implemented", "myself", "came", "scheme", "own")}
+    stems = {w[:5] for w in words}
+    return [h for h in provenance if stems & {w[:5] for w in re.findall(r"[a-z]{4,}", (h[0] + " " + h[2]).lower())}][:2]
+
+
 class ProjectAnalysis(object):
     """Everything known about one resume project before the interview."""
 
@@ -431,9 +442,11 @@ class ProjectAnalysis(object):
                 results.append(("verified", ev, "no third-party dependency is declared"))
         # 5b. "from scratch" / "designed it myself" vs course or tutorial material in the repository
         if SCRATCH.search(text) and self.provenance:
-            p0, i0, t0 = self.provenance[0]
-            results.insert(0, ("contradicted", [src.code(repo, p, i, i) for p, i, _t in self.provenance[:2]],
-                               "the repository reads as course or tutorial material (%s: \"%s\")" % (p0, one_line(t0, 80))))
+            marked = marked_lines(text, self.provenance)
+            if marked:
+                p0, i0, t0 = marked[0]
+                results.insert(0, ("contradicted", [src.code(repo, p, i, i) for p, i, _t in marked],
+                                   "the repository reads as course or tutorial material (%s: \"%s\")" % (p0, one_line(t0, 80))))
         # 6. sole authorship words vs history
         if SOLO.search(text) and getattr(self, "others", None):
             if self.line_share < H["line_share_owner"][0]:

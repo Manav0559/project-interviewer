@@ -440,6 +440,20 @@ def test_tutorial_and_scratch_patterns():
     import inspect, interviewer.verdict as V          # follow-up kinds ("provenance_f") are left out of the verdict too
     assert 'kind.startswith("provenance")' in inspect.getsource(V.project_verdict)
 
+
+def test_course_admission_is_not_disowning_in_a_flagged_project():
+    from interviewer.verdict import COURSE_ADMISSION
+    assert COURSE_ADMISSION.search("I copied it from the course videos") and COURSE_ADMISSION.search("I followed a tutorial")
+    assert not COURSE_ADMISSION.search("my friend wrote most of it") and not COURSE_ADMISSION.search("ChatGPT wrote it")
+
+
+def test_myself_claims_need_a_marked_line_about_the_feature():
+    from interviewer.analysis import marked_lines
+    prov = [("README.md", 50, "Solutions are on the course site."), ("lib/position.js", 3, "// Chapter 2 - Ordering cards")]
+    assert marked_lines("Designed the card ordering scheme myself", prov) == [prov[1]]
+    assert marked_lines("Designed the login flow myself", prov) == []
+    assert marked_lines("Built the whole board from scratch", prov) == prov
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

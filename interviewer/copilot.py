@@ -491,12 +491,12 @@ class Copilot(object):
                     pa, best = cand, s
         if pa is None and self.ranked:
             pa = self.ranked[0]
-        if re.search(r"\b(job|role|requirements?|company|position)\b", low):   # before 'would you': a job question
+        if _HIRING.search(low):   # before 'would you': a job question
             area, level = "job_fit", 2
         elif re.search(r"\b(why|trade-?off|instead|choose|chose|decid|alternative|would you|what if|if you had|change|scale|extend)\b", low):
             area = "design_reasoning"
             level = 4 if re.search(r"\b(would you|what if|if you had|extend|scale|new|add)\b", low) else 3
-        elif re.search(r"\bteam\b", low):
+        elif re.search(r"\b(job|role|requirements?|company|position|team)\b", low):
             area, level = "job_fit", 2
         elif re.search(r"\b(you wrote|did you|your part|commit|history|who wrote|first|built|bug|debug|fix)\b", low):
             area, level = "ownership", 2
@@ -652,6 +652,10 @@ class Copilot(object):
         return rank_reports(job_description, reports)
 
 
+# a question about the job applied for, not "a background job" or "the player position"
+_HIRING = re.compile(r"\b((this|our|your) (role|position|company)|(for|in|to|suit|fit) (this|the) (job|role|position)\b"
+                     r"(?! (of|queue|scheduler|runner|handler|worker))|job (description|posting|requires?|requirements?|asks|needs)|"
+                     r"(the|this) (job|role|position) (asks|needs|requires?|involves)|requirements?)\b")
 _STRING = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|`[^`]*`')
 _COMMENT = re.compile(r"(#|//|--\s).*$")
 

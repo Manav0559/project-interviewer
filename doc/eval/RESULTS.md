@@ -792,3 +792,10 @@ claim check changes no ranking.
 v15: the v10 prompt, written by model A, committed unread. Its one purpose: a second model A measurement of the freeze
 head (judging code unchanged since 964081c), to see whether fluent authors reaching Author 1 of 6 on v14 is stable.
 Nothing is tuned on it; a genuine author judged Not Author would be a hard-rule bug.
+
+### Measured once on v15 (writer model A, unread until now)
+The freeze head on v15: 16 of 24 correct; bars 67.7, 56.2, 12.0, 0.0, 4.2%; no genuine author judged Not Author.
+Verdicts: fluent authors reach Author 5 of 6, nervous 2 of 6, readers a false Author 3 of 6, bluffers 0 of 6, the
+same picture as the model B sets. v14's "fluent authors 1 of 6" was not stable: it came from one writing run in which
+the "authors" never saw the code. Across five fresh sets from two writers (v11-v15) no genuine author was judged Not
+Author and no bluffer reached Author.

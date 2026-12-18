@@ -86,6 +86,23 @@ PERF = re.compile(r"(\d[\d,.]*\s*(?:million|thousand|k|m)?\s*(?:reads|writes|req
                   r"(?:cut|reduced|improved|faster|lower)\w*[^.]{0,40}?\d+\s*%|\d+\s*%[^.]{0,30}?(?:faster|latency|less|reduction))", re.I)
 DURATION = re.compile(r"(?:over|for|across)(?: more than| over| about| nearly| almost)? (\w+) (weeks?|months?|years?)|"
                       r"()()(\w+)[- ](week|month|year) (project|effort)", re.I)
+# a period is the project's duration only when the text says work was done over it: not "2 years of sales data", not
+# "users stay signed in for a year"
+_WORK = re.compile(r"\b(built|build\w*|develop\w*|creat\w*|design\w*|work\w*|wrote|written|implement\w*|made|maintain\w*|led|"
+                   r"research\w*|project|effort|solo|team)\b", re.I)
+_NOT_WORK = re.compile(r"\b(signed|logged|stay\w*|stor\w+|kept|keep\w*|retain\w*|cach\w+|valid|expir\w*|data|dataset|records?|logs?|"
+                       r"histor\w+|prices?|transactions?|backtest\w*)\b[^.;]{0,30}$", re.I)
+
+
+def duration_claim(text):
+    """The match of a stated project duration in a claim, or None."""
+    for m in DURATION.finditer(text):
+        if m.group(6) or (_WORK.search(text[:m.start()]) and not _NOT_WORK.search(text[:m.start()])
+                          and not re.match(r"['’]|\s+(of|worth)\b", text[m.end():])):
+            return m
+    return None
+
+
 NUMWORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12}
 
 
@@ -456,7 +473,7 @@ class ProjectAnalysis(object):
                 results.append(("contradicted", ev, "%d other people wrote %d%% of the added lines" % (
                     len(self.others), round((1 - self.line_share) * 100))))
         # 7. duration claims vs history
-        dm = DURATION.search(text)
+        dm = duration_claim(text)
         if dm and self.facts.commits:
             n = dm.group(1) or dm.group(3) or dm.group(5)
             unit = dm.group(2) or dm.group(4) or dm.group(6)
@@ -704,8 +721,9 @@ class Identity(object):
         name elsewhere is never counted."""
         if not any(self._email_is_candidate(c.email) for c in commits):
             return []
-        keys = [name_key(h) for h in self.handles if _usable_key(name_key(h))]
-        return [c for c in commits if c.name and name_key(c.name) in keys]
+        # the handle itself, not its letters: "rahul2004" must not match a teammate whose git name is "Rahul"
+        keys = {h.strip().casefold() for h in self.handles if _usable_key(name_key(h))}
+        return [c for c in commits if c.name and c.name.strip().casefold() in keys]
 
     def fallback_by_name(self, commits):
         """Used only when no commit matches an account from the resume: compare the author field."""

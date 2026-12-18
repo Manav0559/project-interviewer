@@ -763,3 +763,6 @@ author judged Not Author. Verdicts: fluent authors reach Author 1 of 6, nervous 
 set, against 2-3 readers of 6 on the model B sets), but genuine authors are recognised far less: the judge rates 8 of
 96 fluent answers written by model A specific (strong), against about 20 on the model B sets. The system's errors move
 toward caution (Inconclusive), never toward accusing a genuine author.
+v14 becomes a design set: the gap above concerns the loop's main goal (fair results across answer writers), so the
+"not tuned on" line is superseded. Any change from it is measured once on v15 (writer model A, same prompt, requested
+now and committed unread before any judge change).

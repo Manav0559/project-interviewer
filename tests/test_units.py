@@ -429,6 +429,18 @@ def test_ranking_states_exact_ties():
     assert "tied on every ranking score with b" in r[1]["reason"] and "tied" not in r[0]["reason"]
 
 
+def test_contradicted_claims_are_named_and_never_change_the_order():
+    from interviewer.ranking import rank_reports
+    from interviewer.verdict import _start_of
+    assert _start_of("Added a cache.") == "Added a cache"
+    assert _start_of("one two three four five six seven eight nine ten eleven twelve, thirteen").endswith("twelve ...")
+    rep = {"verdict": "Inconclusive", "job_fit": [], "projects": [], "skills": {}, "summary": "Verdict Inconclusive."}
+    bad = dict(rep, summary='Verdict Inconclusive. 2 resume claims contradicted by the repositories: "A" (p); "B" (p).')
+    r = rank_reports("", [{"candidate": "a", "report": bad}, {"candidate": "b", "report": rep}])["ranking"]
+    assert [x["candidate"] for x in r] == ["a", "b"]
+    assert "2 resume claims contradicted" in r[0]["reason"] and "contradicted" not in r[1]["reason"]
+
+
 def test_tutorial_and_scratch_patterns():
     from interviewer.analysis import TUTORIAL, SCRATCH, H
     for line in ("// Chapter 3 - The server", "Solutions are on the course site.", "// Exercise 3.2: add a route",

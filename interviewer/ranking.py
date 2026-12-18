@@ -4,10 +4,17 @@ Order: verified ownership first (Author above Inconclusive above Not Author),
 then the job fit levels (a must-have requirement of the job description counts
 twice as much as a nice-to-have one), then the skill levels. Resume length, number of
 projects and fluency are not inputs. Ties keep the candidate ids in order.
+Resume claims the repositories contradict are stated in the reason and never
+change the order: a wrong claim check must not cost a candidate a place.
 """
+import re
 
 VERDICT_SCORE = {"Author": 2, "Inconclusive": 1, "Not Author": 0}
 MUST_WEIGHT, NICE_WEIGHT = 2, 1
+
+
+# the sentence verdict.build_report writes in the summary
+_CONTRADICTED = re.compile(r"\b(\d+) resume claims? contradicted by the repositories")
 
 
 def _norm(text):
@@ -106,5 +113,9 @@ def rank_reports(job_description, reports):
         if tied:
             reason += "; tied on every ranking score with %s, so the order among them follows the candidate id only" % (
                 ", ".join(tied[:3]))
+        m = _CONTRADICTED.search(str(rep.get("summary") or ""))
+        if m:
+            n = int(m.group(1))
+            reason += "; %d resume claim%s contradicted by the repositories (see the report; does not change the place)" % (n, "" if n == 1 else "s")
         out.append({"candidate": cid, "reason": reason + "."})
     return {"ranking": out}

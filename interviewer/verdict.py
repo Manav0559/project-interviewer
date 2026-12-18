@@ -190,6 +190,14 @@ def project_verdict(cp, pa):
     return verdict, ev, why
 
 
+MAX_NAMED_CLAIMS = 3         # contradicted claims named in the summary (the count is always the full one)
+
+
+def _start_of(claim, words=12):
+    w = str(claim).split()
+    return " ".join(w).rstrip(".") if len(w) <= words else " ".join(w[:words]).rstrip(",;:.") + " ..."
+
+
 def build_report(cp):
     src = cp.src
     projects, reasons = [], []
@@ -264,11 +272,14 @@ def build_report(cp):
         heur.append({"name": name, "raw_value": n, "threshold": thr,
                      "verdict": "%d in this interview (%s)" % (n, unit), "source": source})
     # summary
-    contra = [c for pa in cp.ranked for c in pa.claims if c["status"] == "contradicted"]
+    contra = [(pa.project.name, c) for pa in cp.ranked for c in pa.claims if c["status"] == "contradicted"]
     inj = [t["turn"] for t in cp.turns if t["j"] is not None and t["j"].injection]
     parts = ["Verdict %s." % overall] + reasons
     if contra:
-        parts.append("%s contradicted by the repositories (see the brief); this concerns what was claimed, not who wrote the code." % plural(len(contra), "resume claim"))
+        named = "; ".join('"%s" (%s)' % (_start_of(c["claim"]), name) for name, c in contra[:MAX_NAMED_CLAIMS])
+        more = len(contra) - MAX_NAMED_CLAIMS
+        parts.append("%s contradicted by the repositories: %s%s. This concerns what was claimed, not who wrote the code; the evidence is in the brief." % (
+            plural(len(contra), "resume claim"), named, " and %d more" % more if more > 0 else ""))
     if gaps:
         parts.append("No level for " + "; ".join(gaps) + ".")
     if inj:

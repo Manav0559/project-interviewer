@@ -817,3 +817,9 @@ judged Author, project by project the same as the model B authors (doc/eval/live
 a capable model, a pretender's answers about the code and its history are as specific as the author's, and nothing in
 the transcript tells them apart; this is the known limit recorded above (readers reaching a false Author), now seen
 live with a second model. The system never accused either; the hard rule holds. Recorded, not tuned on.
+
+### Report wording: contradicted claims are named (18 Dec)
+The final summary now names up to three resume claims the repositories contradict (before: only their number), and the
+ranking reason states the number. Neither changes a verdict, a level or the order: a wrong claim check must not cost a
+candidate a place. Checked on v2-v15 (identical output) and on 62 interview reports: no field other than the summary
+differs, and 11 summaries change. No blind set was used, since no judging code changed.

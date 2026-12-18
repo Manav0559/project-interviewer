@@ -49,6 +49,19 @@ def _is_header(line):
     return s.rstrip("*_ ").endswith(":") and len(t) <= 3 and t[-1] in _SECTION_WORDS
 
 
+_INLINE_LABEL = re.compile(r"^\s*\**([A-Za-z][A-Za-z ]{1,30}?)\**\s*:\s*\S")
+
+
+def _is_inline_label(line):
+    """A section name written inline before its content ("Skills: Python, SQL"), which ends the projects section
+    in a resume with no heading after it. A project title is never a standard section name."""
+    m = _INLINE_LABEL.match(line)
+    if not m or _BULLET.match(line):
+        return False
+    name = " ".join(m.group(1).lower().split())
+    return name in _STANDARD and "project" not in name
+
+
 def _month_index(text):
     """(start, end) as year*12+month-1, from the dates written on a line, or (None, None)."""
     found = [(int(y), _MONTHS[m[:3].lower()]) for m, y in _DATE.findall(text)]
@@ -131,7 +144,7 @@ def parse_projects(resume_text, repos):
     if start is not None:
         cur = None
         for line in lines[start:]:
-            if _is_header(line):
+            if _is_header(line) or _is_inline_label(line):
                 break
             if not line.strip():
                 continue

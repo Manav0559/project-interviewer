@@ -439,3 +439,14 @@ Cost on the written answer sets (whose prompts told readers they cannot know how
 correct verdicts v2 17 -> 12, v3 15 -> 13, v4 16 -> 16, v5 15 -> 16, v6 16 -> 15, v7 15 -> 13; bars unchanged;
 Not Author 0. The reader of candidate 3 reaches a false Author in both live runs with the earlier gate: a known limit
 (a reader who studied the commit diffs tells the same history an author would).
+
+Which verdicts moved with the revert (answer sets v2-v7, 6 candidates x 4 styles each): readers reaching a false
+Author 3 of 36 with H, 18 of 36 with the earlier gate (v2 1->6, v3 2->5, v4 0->1, v5 0->2, v6 0->1, v7 0->3); genuine
+answers reaching Author 27 of 72 with H, 33 of 72 with the earlier gate. These sets' reader prompts said readers cannot
+know how bugs were noticed, so they overstate how often H stops a reader; in the live interviews H stopped 1 of 4 readers.
+
+## Ranking check (18 Dec)
+Answer sets v6 and v7, each candidate's four styles ranked against its own job description, inputs shuffled five
+times: the order is the same for every input order in 12 of 12 cases; the bluffer is last in 10 of 12; a genuine
+author is above the reader in 10 of 12. Both exceptions are candidate 5, where every style is Inconclusive and the
+place rests on job fit alone: the nervous author's partly specific job-fit answers rank below the bluffer's.

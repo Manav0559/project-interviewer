@@ -38,10 +38,14 @@ def languages(label):
     return out
 
 
+def _names(low, term):
+    return re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", low) is not None
+
+
 def match(req, pa, src):
     """List of evidence objects from one project that relate to the requirement (may be empty).
 
-    Only the requirement's label decides what counts (incidental words of its text, such as 'tested' in
+    Only the requirement's label decides what counts, unless it is just a category (incidental words of its text, such as 'tested' in
     'Python: clear, tested scripts', do not), and a requirement that names a language accepts only code in that
     language (SQL also inside code of another language: an embedded query is SQL)."""
     f = pa.facts
@@ -49,6 +53,8 @@ def match(req, pa, src):
         return []
     repo = f.name
     low = req.label.lower()
+    if not (languages(low) or any(_names(low, t) for t in TECH) or any(re.search(t, low) for t, _h in SIGNALS)):
+        low = req.text.lower()      # "Backend: REST APIs": the label is only a category, the text says what is needed
     langs = languages(req.label)
     ev = []
     for lang in langs:
@@ -57,7 +63,7 @@ def match(req, pa, src):
             ev.append(src.code(repo, files[0], 1, min(10, len(f.repo.file_lines(files[0]) or [1]))))
     # technologies named in the requirement: a declared dependency or the code itself
     for term, rx in sorted(TECH.items()):
-        if not re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", low) or any(re.search(t, term) for t, _h in SIGNALS):
+        if not _names(low, term) or any(re.search(t, term) for t, _h in SIGNALS):
             continue          # Docker, SQL databases, Redis ... have their own, stricter signal below
         dep = sorted(d for d in f.deps if re.search(rx, d, re.I))
         if dep:

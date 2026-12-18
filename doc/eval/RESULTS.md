@@ -720,3 +720,15 @@ verdicts Inconclusive with no genuine verdict changed. But in the 18 live AI-pla
 two live readers reaching Author) the phrase occurs 0 times: it is how the writer of the answer sets phrases readers,
 not how readers answer, and every blind set so far comes from that writer. Not adopted, for the same reason as the
 first-person finding.
+
+### Measured once on v13 (unread until now)
+f34cc6c (team claim check with the review fixes) against 6169a36: identical on v13 (16 of 24 correct; bars 60.4,
+50.0, 4.0, 0.0, 5.2%; no Not Author): adopted. Verdicts on v13: fluent authors reach Author 5 of 6, nervous 1 of 6,
+readers a false Author 2 of 6, bluffers 0 of 6.
+
+Rejected on read sets (readers' false Author, second attempt): treating the full message of the asked commit as
+public text (anyone reading git log sees it), so that restating it never counts as a fact. Over v2-v12 it turns 13
+reader Author verdicts Inconclusive but also 13 fluent authors' (authors restate their own commit messages too); in
+the live interviews it changes one reader and no author. A bad trade; not adopted. Strong history answers that recount
+the candidate's own experience: fluent 20 of 49, nervous 4 of 6, readers 2 of 36 (recorded; the history rule already
+uses it for partly specific answers).

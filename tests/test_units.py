@@ -496,6 +496,8 @@ def test_unlinked_identity_is_never_another_persons_evidence():
     assert ident.may_be_candidate(C("asha", "asha@laptop.local"))
     assert ident.may_be_candidate(C("A. Rao", "x@y.z"))
     assert not ident.may_be_candidate(C("Ravi Menon", "ravi.menon@example.com"))
+    li = Identity(["lwei"], "Li Wei\nli.wei@example.com\n")
+    assert li.may_be_candidate(C("Li", "li@home.local"))
 
 if __name__ == "__main__":
     for k, v in list(globals().items()):

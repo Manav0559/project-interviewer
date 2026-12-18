@@ -577,17 +577,24 @@ class ProjectAnalysis(object):
         # a teammate's commit counts only when every file it changed is mostly other people's: a fix to the
         # candidate's own feature, or a sweeping refactor that also touches the candidate's files, says nothing
         # about who built the feature
+        # shares by path and by file name (history is read without rename detection, so a file moved to another
+        # folder keeps its name); a changed file with no recorded additions (deleted, binary) blocks the check
         per = {}
         for c in self.facts.commits:
             for fp, a, _d in c.files:
                 if a:
-                    st = per.setdefault(fp, [0, 0])
-                    st[1] += a
-                    if self.mine(c):
-                        st[0] += a
+                    for key in (fp, "name:" + fp.rsplit("/", 1)[-1]):
+                        st = per.setdefault(key, [0, 0])
+                        st[1] += a
+                        if self.mine(c):
+                            st[0] += a
         cap = H["feature_line_share"][0]
-        theirs = [c for c in theirs if any(a for _fp, a, _d in c.files) and all(fp in per and per[fp][0] / float(per[fp][1]) < cap
-                                                         for fp, a, _d in c.files if a)]
+
+        def others_file(fp):
+            return all(key in per and per[key][0] / float(per[key][1]) < cap
+                       for key in (fp, "name:" + fp.rsplit("/", 1)[-1]))
+
+        theirs = [c for c in theirs if any(a for _fp, a, _d in c.files) and all(others_file(fp) for fp, _a, _d in c.files)]
         theirs.sort(key=lambda c: (-named(c), c.adate))
         if len(theirs) < H["feature_other_commits"][0]:
             return None
@@ -668,7 +675,7 @@ class Identity(object):
         self.emails = set(m.lower() for m in re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", resume_text))
         first = next((l.strip() for l in resume_text.split("\n") if l.strip()), "")
         self.name_key = name_key(first) if len(first) < 60 else ""
-        self.name_words = {k for k in (name_key(w) for w in re.split(r"[\s.,|-]+", first)) if len(k) >= 3} if len(first) < 60 else set()
+        self.name_words = {k for k in (name_key(w) for w in re.findall(r"[^\W\d_]+", first)) if len(k) >= 2} if len(first) < 60 else set()
 
     def _email_is_candidate(self, email):
         email = (email or "").lower()
@@ -688,7 +695,7 @@ class Identity(object):
         """True when the author could be the candidate under an unlinked identity: the author name or the e-mail's
         local part shares a word of the resume name ("asha <asha@laptop.local>" for Asha Rao). Used only to keep such
         commits out of evidence about other people; it never makes a commit the candidate's."""
-        words = {name_key(w) for w in re.split(r"[^A-Za-z\u00C0-\uFFFF]+", "%s %s" % (c.name or "", (c.email or "").split("@")[0]))}
+        words = {name_key(w) for w in re.findall(r"[^\W\d_]+", "%s %s" % (c.name or "", (c.email or "").split("@")[0]))}
         return bool(words & self.name_words) or any(h and h in (c.email or "").lower() for h in self.handles)
 
     def aliases_by_account_name(self, commits):

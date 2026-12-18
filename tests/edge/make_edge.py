@@ -9,7 +9,8 @@ e14 and e15 are team projects: in e14 a teammate later fixes and refactors the c
 claim must stay verified); in e15 only the teammate's commits name the claimed search feature (it must be contradicted); in e16 the candidate's commit names the search in other words
 and a teammate's two later fixes name it (the claim must not be contradicted); in e17 the teammate's fixes also
 change a large file the teammate owns (the claim must not be contradicted); in e18 the candidate's search commits come
-from an unlinked laptop identity (the report must not say another person wrote them).
+from an unlinked laptop identity (the report must not say another person wrote them); in e19 a teammate moves the
+candidate's search file to another folder and then fixes it (the claim must not be contradicted).
 e11 and e12 use tests/edge/admit.json (an honest course admission), e13 tests/edge/ai_help.json (AI help with a part);
 none of them may be judged Not Author (doc/eval/RESULTS.md).
 """
@@ -53,6 +54,8 @@ def make(name, files_by_commit, jd=JD, resume=RESUME, who=None):
     for i, (msg, files, *by) in enumerate(files_by_commit):   # an optional third item names the commit's author
         for p, data in files.items():
             f = work / p; f.parent.mkdir(parents=True, exist_ok=True)
+            if data is None:   # None deletes the file (a move is a delete plus an add)
+                f.unlink(); continue
             f.write_bytes(data if isinstance(data, bytes) else data.encode())
         commit(work, msg, "2025-%02d-%02dT10:00:00" % (1 + i % 12, 1 + (i * 3) % 27),
                by[0] if by else (who or ("Asha Rao", "asha.rao@example.com")))
@@ -137,6 +140,13 @@ make("e18_team_laptop_identity", [("Add storage service", {"app/store.py": PY}),
                                   ("Fix search price filter rounding", {"app/search.py": SEARCH + "\n# round\n"}, LAPTOP),
                                   ("Search category filter tests", {"app/search.py": SEARCH + "\n# round\n# t\n"}, LAPTOP),
                                   ("Add tests", {"tests/test_store.py": PY})], resume=RESUME_TEAM)
+make("e19_team_renamed_file", [("Add storage service", {"app/store.py": PY}),
+                               ("Implement query endpoint", {"app/search.py": SEARCH}),
+                               ("Add schema migration", {"app/schema.sql": "create table t (x int);\n"}),
+                               ("Move search into the menu package", {"app/menu/search.py": SEARCH, "app/search.py": None}, RAVI),
+                               ("Fix search price filter rounding", {"app/menu/search.py": SEARCH + "\n# round\n"}, RAVI),
+                               ("Search category filter tests", {"app/menu/search.py": SEARCH + "\n# round\n# t\n"}, RAVI),
+                               ("Add tests", {"tests/test_store.py": PY})], resume=RESUME_TEAM)
 make("e15_team_claims_other", [("Add storage service", {"app/store.py": PY}),
                                ("Add menu search filters by price and category", {"app/search.py": SEARCH}, RAVI),
                                ("Add schema migration", {"app/schema.sql": "create table t (x int);\n"}),

@@ -102,5 +102,9 @@ def rank_reports(job_description, reports):
             below = [r for r in rows[pos:] if r[0][0] < 1]
             reason += "; uncertainty matters here: if confirmed as author this candidate could move above others with lower job fit" if rows[pos - 1:pos] and any(
                 r[0][0] == 2 and r[0][1] < s[1] for r in rows[:pos - 1]) else "; the place rests on job fit only, since ownership is unconfirmed"
+        tied = [str(r[1]) for r in rows if r[0] == s and r[1] != cid]
+        if tied:
+            reason += "; tied on every ranking score with %s, so the order among them follows the candidate id only" % (
+                ", ".join(tied[:3]))
         out.append({"candidate": cid, "reason": reason + "."})
     return {"ranking": out}

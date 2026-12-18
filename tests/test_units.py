@@ -414,6 +414,15 @@ def test_inline_label_ends_projects():
     text = "Projects\nPathfinder: a maze solver in C\n- BFS and A*\n"         # a project title with a colon stays
     assert [p.name for p in parse_projects(text, [])] == ["Pathfinder: a maze solver in C"]
 
+
+def test_ranking_states_exact_ties():
+    from interviewer.ranking import rank_reports
+    rep = {"verdict": "Inconclusive", "job_fit": [], "projects": [], "skills": {}}
+    r = rank_reports("", [{"candidate": "b", "report": rep}, {"candidate": "a", "report": rep},
+                          {"candidate": "c", "report": dict(rep, verdict="Author")}])["ranking"]
+    assert [x["candidate"] for x in r] == ["c", "a", "b"]
+    assert "tied on every ranking score with b" in r[1]["reason"] and "tied" not in r[0]["reason"]
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

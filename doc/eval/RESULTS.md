@@ -505,3 +505,8 @@ escaping (the first part b reply was not valid JSON and was discarded unread). C
 - Ranking tie-break (a key before the candidate id): order identical under five input shuffles in 12 of 12 cases
   on v8 (6 of 6 candidates); the bluffer last in more cases than the current code; a genuine author above the
   reader in no fewer cases than the current code.
+- Ranking tie-break not adopted; exact ties are stated instead. In the candidate 5 cases where the bluffer was not last,
+  the nervous author's and the bluffer's reports are identical (all nine answers vague, same scores), so no key taken
+  from the report can order them except by chance. The ranking reason now says when a candidate is tied on every
+  ranking score with others and that the order among them follows the candidate id only. Gate identical; harness
+  rank in Docker without problems.

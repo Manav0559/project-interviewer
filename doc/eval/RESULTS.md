@@ -448,5 +448,9 @@ know how bugs were noticed, so they overstate how often H stops a reader; in the
 ## Ranking check (18 Dec)
 Answer sets v6 and v7, each candidate's four styles ranked against its own job description, inputs shuffled five
 times: the order is the same for every input order in 12 of 12 cases; the bluffer is last in 10 of 12; a genuine
-author is above the reader in 10 of 12. Both exceptions are candidate 5, where every style is Inconclusive and the
-place rests on job fit alone: the nervous author's partly specific job-fit answers rank below the bluffer's.
+author is above the reader in 10 of 12. Exceptions, with the ranking scores (verdict, weighted job fit, mean skill):
+- candidate 5 (v6 and v7): all four styles Inconclusive; the bluffer and the nervous author both score (1, 0.0, 0.0),
+  an exact tie broken by the candidate id, so the bluffer is not last only by that tie-break. In v6 the reader
+  (1, 1.0, 1.67) is above the fluent author (1, 1.0, 1.0) on skill levels.
+- candidate 6 (v6): the reader and the fluent author are both Author; the reader (2, 0.83, 2.0) ranks above the
+  fluent author (2, 0.83, 1.67) on skill levels. A reader reaching Author is the cost of the history-gate revert above.

@@ -427,13 +427,18 @@ def test_ranking_states_exact_ties():
 def test_tutorial_and_scratch_patterns():
     from interviewer.analysis import TUTORIAL, SCRATCH, H
     for line in ("// Chapter 3 - The server", "Solutions are on the course site.", "// Exercise 3.2: add a route",
-                 "As we saw in the video, the store keeps", "Finished code for the PlainStack series", "starter code"):
+                 "As we saw in the video, the store keeps", "Finished code for the PlainStack series Kanban Without Frameworks",
+                 "starter code from the course"):
         assert TUTORIAL.search(line), line
     for line in ("Of course this could be faster", "Built for the course CS101 at our college", "Exercise 3: graphs",
-                 "chapters of a book reader app", "the video player component", "# follow the steps"):
+                 "chapters of a book reader app", "the video player component", "# follow the steps",
+                 "This repository contains the finished code for my capstone inventory app.",
+                 "The starter code was generated with Vite; I wrote the app logic myself."):
         assert not TUTORIAL.search(line), line
     assert SCRATCH.search("Designed and built a Kanban board from scratch") and SCRATCH.search("Designed the card ordering scheme myself")
     assert not SCRATCH.search("Built a CLI that converts timetables") and H["tutorial_lines"][0] == 2
+    import inspect, interviewer.verdict as V          # follow-up kinds ("provenance_f") are left out of the verdict too
+    assert 'kind.startswith("provenance")' in inspect.getsource(V.project_verdict)
 
 if __name__ == "__main__":
     for k, v in list(globals().items()):

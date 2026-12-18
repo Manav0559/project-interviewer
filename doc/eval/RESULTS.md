@@ -532,7 +532,7 @@ for a parcel_id that didn't exist", against "I inserted an event with a parcel_i
 in"). The reader of candidate 3 prepared from the final files only, without the history, and still reached Author:
 the answers alone cannot separate a reader who studies the code from its author, so this is recorded as the known
 cost of never accusing a genuine author, and no judging change is made for it.
-- (next commit) Course or tutorial material (analysis.py `_provenance`, `TUTORIAL`, `SCRATCH`; heuristic
+- f583142: course or tutorial material (analysis.py `_provenance`, `TUTORIAL`, `SCRATCH`; heuristic
   `tutorial_lines` = 2). Found in the live check: candidate 5's SprintBoard says "Chapter 3 - The server" in its
   comments, "Solutions are on the course site" in its README, and "Finished code for the PlainStack series" with
   another author in package.json, while the resume says "from scratch" and "designed ... myself". Before: neither
@@ -547,3 +547,8 @@ cost of never accusing a genuine author, and no judging change is made for it.
   because the fixed answer sets still ask candidate 5's old claim question, which the system now replaces by the
   provenance question (the eval matches it as a generic ownership question); trust 0/54; harness 18/18; clean-tree
   Docker; odd-input candidates 20/20.
+- (next commit) AI review of f583142 found two real defects, both fixed with unit tests: "finished code for"
+  and "starter code" matched ordinary project descriptions ("the finished code for my capstone", "starter code was
+  generated with Vite"), so both now need a course, series, tutorial, book or lesson named; and the provenance
+  follow-up question (kind provenance_f) was still counted in the verdict, so every provenance kind is now left
+  out. Candidate 5 still flagged; gate identical to f583142.

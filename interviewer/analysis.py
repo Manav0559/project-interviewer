@@ -70,8 +70,10 @@ NO_LIB = re.compile(r"(no (external )?(libraries|library|frameworks?|dependencie
 # the video", "Exercise 3.2 ... the solution is on the course site"). Kept narrow: a bare "course" or "exercise" is
 # also what a university assignment says, and "of course" is ordinary English.
 TUTORIAL = re.compile(r"\bchapter\s+\d+\b|\bexercise\s+\d+\.\d+\b|\bas (?:we|you) (?:saw|did|built) in (?:the )?(?:video|previous|last)"
-                      r"|\bfollow(?:ing)? along\b|\bstarter (?:code|project|template|kit)\b"
-                      r"|\bsolutions? (?:is|are) (?:on|at|in) the (?:course|series|book)\b|\bfinished code for\b"
+                      r"|\bfollow(?:ing)? along\b"
+                      r"|\bstarter (?:code|project|template|kit) (?:from|for|of|provided by|given by) (?:the |this |our )?(?:course|series|tutorial|book|class|lesson)"
+                      r"|\bsolutions? (?:is|are) (?:on|at|in) the (?:course|series|book)\b"
+                      r"|\bfinished code (?:for|of) (?:the |this )?[\w -]{0,40}?\b(?:series|course|tutorial|book|lesson)\b"
                       r"|\b(?:this|the) (?:video|tutorial) series\b", re.I)
 SCRATCH = re.compile(r"\bfrom scratch\b|\b(?:designed|built|wrote|created|implemented|came up with)\b[^.;]{0,60}?\b(?:myself|on my own|by myself)\b", re.I)
 MANIFESTS = ("package.json", "pyproject.toml", "cargo.toml", "setup.py", "setup.cfg", "composer.json")

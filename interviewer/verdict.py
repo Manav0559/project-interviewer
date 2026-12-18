@@ -101,7 +101,7 @@ def project_verdict(cp, pa):
     name = pa.project.name
     # an answer about course or tutorial material neither confirms nor counts against authorship: an honest "I followed
     # a video series" must never move a genuine author toward Not Author
-    turns = [t for t in _turns_for(cp, name) if t["q"] is None or t["q"].kind != "provenance"]
+    turns = [t for t in _turns_for(cp, name) if t["q"] is None or not t["q"].kind.startswith("provenance")]
     good = [t for t in turns if t["j"].quality == "strong"]
     part = [t for t in turns if t["j"].quality == "partial"]
     # a job-fit answer measures fit to a requirement, not authorship: "I have not used X in this project" is an honest

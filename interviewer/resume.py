@@ -153,8 +153,11 @@ def parse_projects(resume_text, repos):
     projects = []
     if start is not None:
         cur = None
+        blank = True
         for line in lines[start:]:
-            if projects and _is_tech_line(line):
+            after_blank, blank = blank, not line.strip()
+            # right under a project's lines; after a blank line it starts a section of its own
+            if projects and not after_blank and _is_tech_line(line):
                 continue            # neither a project nor the end of the section: the next project may follow
             if _is_header(line) or _is_inline_label(line):
                 break

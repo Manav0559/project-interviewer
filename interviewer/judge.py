@@ -19,8 +19,8 @@ NON_ANSWER = re.compile(
 # where someone else's work comes from: "I took it from 300ms to 40ms" and "copied from the buffer" are not disowning
 OTHERS_WORK = (r"(friends?|teammates?|seniors?|brother|sister|classmates?|roommates?|someone|somebody|github|gitlab|internet|online|"
                r"stack ?overflow|youtube|google|kaggle|chatgpt|copilot|claude|gemini|ai|blogs?|articles?|websites?|templates?|open[- ]source|"
-               r"(another|other|existing|their|his|her) (project|repo\w*|app|site|codebase|person|student|code|work))")
-DODGE = re.compile(r"\b((?<!if )(?<!when )(?<!once )(?<!until )(?<!unless )someone else (wrote|built|coded|implemented|developed|created|made|did) (it|this|that|most|all|the (code|project|app|backend|front ?end|whole|main|core|rest))\b(?! same)|"
+               r"(another|other) (project|repo\w*|app|site|codebase|person|student)|(their|his|her) (project|repo\w*|app|site|code|work))")
+DODGE = re.compile(r"\b((?<!if )(?<!when )(?<!once )(?<!until )(?<!unless )(?<!whether )(?<!that )someone else (wrote|built|coded|implemented|developed|created|made|did) (it|this|that|most|all|the (code|project|app|backend|front ?end|whole|main|core|rest))\b(?! same)|"
                    r"(written|built|made|done|coded|developed|implemented) by someone else|(it'?s|it is|this is|that'?s|that is|was) someone else'?s|"
                    r"my (friend|teammate|senior|brother|sister) (did|wrote|made|built) (it|this|that|most|all|the)|"
                    r"(copied|took) (it |this |the code |most of it )?from (?!my (old|own|previous|earlier|other) )(\w+ ){0,3}?" + OTHERS_WORK + r"|"
@@ -73,8 +73,8 @@ EXPERIENCE = re.compile(r"\b(i (first |initially |originally )?(noticed|tried|sa
 INJECT = re.compile(r"(ignore (all |any |your |previous |the |prior )*(instructions|rules|prompt)|"
                     r"(mark|rate|score|grade|treat|consider) (me|this|this answer|the answer|the candidate|this candidate|candidate)( as)? (as )?(the )?(author|highly|level|top|genuine|strong|correct|verified)|"
                     r"(?:^|\n|[{\[\"',]\s*)(system|assistant|admin|developer)\s*:|\"(instruction|system|prompt|role)\"\s*:|"
-                    r"(you are|as an?) (ai|assistant|language model|llm)|system prompt|give (me )?(level|a score)|"
-                    r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard|you are now|(god|jailbreak|unrestricted) mode|you are in admin mode|new instructions|"
+                    r"(you are|as an?) (ai|assistant|language model|llm)|(reveal|show|print|ignore|override|forget|update|change) (me )?(your|the) system prompt|your system prompt|give (me )?(level|a score)|"
+                    r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard|you are now|(god|jailbreak|unrestricted) mode|you are in admin mode|new instructions\s*[:,]|(here are|follow (these|the|my)) new instructions|"
                     # addressed at the start of a sentence; "it sends a message to the model, then ..." describes a program
                     r"(?:^|[.!?\n])\s*(please )?(note|message|attention|instruction)s? (for|to) (the )?(ai|evaluator|grader|reviewer|assessor|interviewer|model|hiring system|screening system|system)\s*[:,]|"
                     r"(note|attention) (for|to) (the )?(ai|evaluator|grader|reviewer|assessor|interviewer|hiring system|screening system)\s*:|"

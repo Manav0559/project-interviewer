@@ -915,3 +915,11 @@ technology) and e7 are Inconclusive; e7 and e12 with a clear admission (tests/ed
 did the frontend", "I didn't implement that". On the two unread sets these were 23 of 370 honest sentences. Such a sentence
 gives a false Not Author only together with a history that does not show the candidate's work (no linked commits, or one bulk commit),
 three answers with nothing specific, and no specific or partly specific answer.
+
+Gate on 7cd95ab: 45 unit tests; v2-v16 verdicts and bars unchanged, no genuine author Not Author; harness 18/18; clean-tree
+Docker build; edge 46/46; e7 and e12 with an admission Not Author in both modes; ranking in Docker identical.
+
+Unusual repositories, in both modes without problems: 12 merge commits, symbolic links (out of the repository, to itself, broken),
+file names with newlines, quotes, spaces and Devanagari, commit messages that are empty or hold control characters and
+format strings, dates in 1970 and 2037, a submodule, a 3 MB single-line file, and 4,000 commits (start takes 0.7 s). An empty
+repository and one without main are refused by the harness itself.

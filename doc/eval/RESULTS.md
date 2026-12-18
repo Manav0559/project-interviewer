@@ -745,3 +745,13 @@ v14: the v10 prompt, written by a different model (A, not B), committed unread. 
 for robustness across answer writers: correct verdicts, bars, verdicts by style and the Not Author count are
 recorded. A genuine author judged Not Author would be a hard-rule bug (fixed, then measured on a fresh set); any
 other result is recorded as evidence, not tuned on.
+- e974519: correction. The per-file rule of f34cc6c (adopted on v13) had silently turned candidate 2's lifecycle claim back
+  to verified: a teammate's sweeping refactor ("Store money as paise") also touched the candidate's own test file, so
+  "some changed file is the candidate's" blocked the check. The blind measurement could not see this, since claim
+  statuses are not verdict inputs; the gate now prints candidate 2's claim statuses. Rule now: another person's commit
+  counts only when every file it changed is under 20% the candidate's (a fix or refactor that touches the candidate's
+  code says nothing about who built the feature), and an author sharing a word of the candidate's name (an unlinked
+  laptop identity, "asha <asha@laptop.local>") is never another person's evidence (edge candidate e18, suggested
+  in an AI review). Sample projects: again exactly candidate 2's lifecycle claim; e14, e16,
+  e17, e18 verified, e15 contradicted, no Not Author. Gate: units 41, v2-v13 identical, trust 0/54, harness 18/18,
+  clean-tree Docker, odd-input candidates 36/36.

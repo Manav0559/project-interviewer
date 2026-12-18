@@ -665,3 +665,9 @@ same; no Not Author): adopted. On v11 no bluffer reached Author with either code
 refutes the bluffer case that motivated the change; its cost on genuine authors is zero here. Verdicts on v11:
 fluent authors reach Author 4 of 6, nervous 4 of 6, readers a false Author 3 of 6, bluffers 0 of 6; bar 3 (reader
 strong on history) is 16.0%, above its 10% limit on this set.
+
+### Pre-registered (18 Dec), before answer set v12 is run
+v12: the v10 prompt, committed unread. The next change measured once on v12 against 9553490 is the claim check for
+team projects (a claimed feature whose commits are all someone else's is contradicted). Adopted only if no genuine
+author is judged Not Author, bars 4 and 5 are not lowered and correct verdicts are at least 9553490's; otherwise
+reverted.

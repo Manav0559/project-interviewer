@@ -823,3 +823,6 @@ The final summary now names up to three resume claims the repositories contradic
 ranking reason states the number. Neither changes a verdict, a level or the order: a wrong claim check must not cost a
 candidate a place. Checked on v2-v15 (identical output) and on 62 interview reports: no field other than the summary
 differs, and 11 summaries change. No blind set was used, since no judging code changed.
+Commit bd602ed. The six samples, interviewed in Docker for the shared job description with scripted answers and then
+ranked through the harness: no problems found; the reasons for candidates 2, 4 and 5 state 2, 3 and 2 contradicted
+claims, as the claim check found them.

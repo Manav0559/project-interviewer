@@ -799,3 +799,12 @@ Verdicts: fluent authors reach Author 5 of 6, nervous 2 of 6, readers a false Au
 same picture as the model B sets. v14's "fluent authors 1 of 6" was not stable: it came from one writing run in which
 the "authors" never saw the code. Across five fresh sets from two writers (v11-v15) no genuine author was judged Not
 Author and no bluffer reached Author.
+
+### Live interviews with a different model as the author (19 Dec, freeze head)
+Three AI-only interviews driven turn by turn by tools/live_interview.py, with model B (not model C) playing the
+genuine author of candidates 1, 3 and 6: it could read that candidate's repositories and git history in a sandbox,
+never this code, and saw the interview so far with each question (doc/eval/live_v4: transcripts and reports). All
+three are judged Author overall (candidate 1: both projects Author; candidates 3 and 6: the main project Author, the
+second asked about once and Inconclusive under the two-answer rule). With model C as the author: 10 of 10 Author over
+three earlier runs. So genuine authors who know their code are recognised with either model; the low fluent rate of
+v14 came from answers written without the code. Recorded, not tuned on.

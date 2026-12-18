@@ -638,7 +638,7 @@ least 1f10eaa's. Otherwise it is reverted.
 same; no Not Author): adopted. Verdicts on v10: fluent authors reach Author 5 of 6, nervous 2 of 6, readers a false
 Author 3 of 6, and for the first time a bluffer reached Author (candidate 4; see the next entry).
 
-- (next commit) A project is Author only after at least two answers about it (verdict.py `MIN_PROJECT_ANSWERS` = 2,
+- 4ec1fcf: a project is Author only after at least two answers about it (verdict.py `MIN_PROJECT_ANSWERS` = 2,
   job-fit answers not counted). v10's bluffer of candidate 4 reached Author on logtally from one answer, the only
   question asked about it ("I implemented a robust percentile calculation that sorts observations and determines the
   nearest rank"), rated specific. Over v2-v10 (designed on read sets): every bluffer Author project rested on one
@@ -658,3 +658,10 @@ Ground truth: the starter kit's docs/SAMPLES.md states that no ground truth, exp
 provided for the sample candidates; every judgement here is checked against the declared rules, independently written
 answer sets, live AI-played interviews and the odd-input candidates (tests/edge/make_edge.py, thirteen candidates;
 e11-e13 must never be judged Not Author).
+
+### Measured once on v11 (unread until now)
+4ec1fcf against 49010bc: identical on v11 (17 of 24 correct; bars 70.8, 47.9, 16.0, 0.0, 3.1%; every verdict the
+same; no Not Author): adopted. On v11 no bluffer reached Author with either code, so the set neither confirms nor
+refutes the bluffer case that motivated the change; its cost on genuine authors is zero here. Verdicts on v11:
+fluent authors reach Author 4 of 6, nervous 4 of 6, readers a false Author 3 of 6, bluffers 0 of 6; bar 3 (reader
+strong on history) is 16.0%, above its 10% limit on this set.

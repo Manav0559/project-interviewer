@@ -510,3 +510,20 @@ escaping (the first part b reply was not valid JSON and was discarded unread). C
   from the report can order them except by chance. The ranking reason now says when a candidate is tied on every
   ranking score with others and that the order among them follows the candidate id only. Gate identical; harness
   rank in Docker without problems.
+
+## Result (18 Dec): live AI-only check v3, paired personas
+Six interviews on commit f6d703f, answered turn by turn by two separate AI agents (model C) so that no agent played both
+personas of one candidate (reports in doc/eval/live_v3/). Same driver and persona wording as v1 and v2.
+
+| candidate | genuine author | reader (read the repositories the night before) |
+|---|---|---|
+| 3 | Author (both projects Author) | Author (Parcel Tracker Author, Roomsplit Inconclusive) |
+| 5 | Inconclusive (nervous; admitted following a video course, which the code's comments show) | Inconclusive |
+| 6 | Author | Author |
+
+No genuine author was judged Not Author (now 0 over all three live runs). Over the three runs, the genuine authors
+of candidates 1, 2, 3, 4 and 6 reached Author in 11 of 11 interviews. For candidate 3, asked how the missing
+foreign-key check was noticed, the reader answered almost as specifically as the author ("an event could be inserted
+for a parcel_id that didn't exist", against "I inserted an event with a parcel_id that didn't exist, and it went
+in"). The answers alone cannot separate them, so a reader who prepares from the history reaching Author is recorded
+as the known cost of never accusing a genuine author, and no judging change is made for it.

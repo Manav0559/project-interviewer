@@ -780,3 +780,15 @@ describe the code wrongly (one describes interpolation where the code uses neare
 found: expected words taken from C++ diffs keep their edge underscores ("slots_", "used_"), so "slots" never matches
 them; letting them match without underscores changes no verdict on any set (v2-v14), so it is not adopted. The gap
 is in the answers, not the judge; no change is made from v14.
+Correction to the diagnosis above: model A never opened the repositories. Its only commands read the question file
+(each question with a short code excerpt), so its "genuine author" answers were written with no more knowledge than a
+reader shown that excerpt, which also explains the wrong "interpolation" answer. On v14, fluent and reader answers
+are nearly alike (facts named per answer 1.3 against 1.2; strong 6 against 3), and no judge could separate them; the
+v14 result measures the system on authors who do not know their code, and it stays cautious there (no false Author,
+no Not Author). Ranking does not read claim statuses (ranking.py uses verdicts, levels and job fit only), so the team
+claim check changes no ranking.
+
+### Pre-registered (19 Dec), before answer set v15 is opened
+v15: the v10 prompt, written by model A, committed unread. Its one purpose: a second model A measurement of the freeze
+head (judging code unchanged since 964081c), to see whether fluent authors reaching Author 1 of 6 on v14 is stable.
+Nothing is tuned on it; a genuine author judged Not Author would be a hard-rule bug.

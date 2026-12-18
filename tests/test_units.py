@@ -165,6 +165,42 @@ def test_own_question_reuses_bank_question():
     assert cp2.turns[-1]["q"].area == "job_fit"
 
 
+def test_disowning_is_about_the_whole_project():
+    """What others did for a part, features left out and reuse are ordinary; admissions about the project count."""
+    from interviewer import judge as J
+    for a in ("I didn't make it safe for that.", "I didn't implement that.", "I didn't write it in a generic way.",
+              "I didn't build it with Docker.", "My teammate did the frontend.", "My friend made the logo.",
+              "My teammates did most of the frontend.", "My friend wrote the tests, I did the API.",
+              "The parser library was written by someone else.", "It was someone else's laptop.",
+              "Copilot made it faster to write the tests.", "I planned Redis but there was no time.",
+              "The project was made by me and a friend.", "I only did the CSS on that page."):
+        assert not J.DODGE.search(J.COURSE.sub(" ", a)), a
+    for a in ("My friend made it.", "A senior built the whole project for me.", "The code was written by my brother.",
+              "I didn't write it, my friend did.", "I did not build this project.", "ChatGPT wrote the whole thing.",
+              "I downloaded the project from GitHub and changed the name.", "It's not my project."):
+        assert J.DODGE.search(J.COURSE.sub(" ", a)), a
+
+
+def test_unlinked_history_needs_an_admission():
+    """Without commits by the candidate, or with one bulk commit, vague answers or a false technology claim are not enough."""
+    from interviewer import verdict as V
+    J_ = lambda q, c=(): type("J", (), dict(quality=q, contradictions=list(c), experience=False, outsider=False, quote=None))()
+    Q = lambda: type("Q", (), dict(kind="overview", project="p"))()
+    src = type("S", (), dict(commit=lambda s, r, h: {"type": "commit", "repo": r, "commit": h}, clean=lambda s, e: e))()
+    facts = type("F", (), dict(name="p", commits=[type("C", (), dict(sha="a" * 40))()]))()
+    old = V._turns_for, V._answer_ev
+    try:
+        V._answer_ev = lambda cp, t: []
+        for prior in ("none", "bulk"):
+            pa = type("P", (), dict(project=type("N", (), dict(name="p"))(), facts=facts, prior=prior, flags=[], mine_commits=[], provenance=None))()
+            for last, want in ((J_("vague"), "Inconclusive"), (J_("vague", [("redis", [])]), "Inconclusive"), (J_("dodge"), "Not Author")):
+                turns = [{"q": Q(), "j": j, "answer": "x", "turn": i + 1} for i, j in enumerate((J_("vague"), J_("vague"), last))]
+                V._turns_for = lambda cp, name, t=turns: t
+                assert V.project_verdict(type("CP", (), dict(src=src))(), pa)[0] == want, (prior, last.quality)
+    finally:
+        V._turns_for, V._answer_ev = old
+
+
 def test_record_always_has_a_follow_up():
     from load import start_args
     from interviewer.copilot import Copilot

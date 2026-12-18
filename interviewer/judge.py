@@ -20,17 +20,40 @@ NON_ANSWER = re.compile(
 OTHERS_WORK = (r"(friends?|teammates?|seniors?|brother|sister|classmates?|roommates?|someone|somebody|github|gitlab|internet|online|"
                r"stack ?overflow|youtube|google|kaggle|chatgpt|copilot|claude|gemini|ai|blogs?|articles?|websites?|templates?|open[- ]source|"
                r"(another|other) (project|repo\w*|app|site|codebase|person|student)|(their|his|her) (project|repo\w*|app|site|code|work))")
-DODGE = re.compile(r"\b((?<!if )(?<!when )(?<!once )(?<!until )(?<!unless )(?<!whether )(?<!that )someone else (wrote|built|coded|implemented|developed|created|made|did) (it|this|that|most|all|the (code|project|app|backend|front ?end|whole|main|core|rest))\b(?! same)|"
-                   r"(written|built|made|done|coded|developed|implemented) by someone else|(it'?s|it is|this is|that'?s|that is|was) someone else'?s|"
-                   r"my (friend|teammate|senior|brother|sister) (did|wrote|made|built) (it|this|that|most|all|the)|"
-                   r"(copied|took) (it |this |the code |most of it )?from (?!my (old|own|previous|earlier|other) )(\w+ ){0,3}?" + OTHERS_WORK + r"|"
-                   r"(chatgpt|the ai|an ai|ai|copilot|claude|gemini) (wrote|generated) (the (code|project|app|program|website)|(the|my) (whole|entire) \w+)(?! (for|of|in|that|which|to|comments?|snippets?|review|style)\b)|"
-                   r"(chatgpt|the ai|an ai|ai|copilot|claude|gemini) (wrote|generated|made|did) (it|this|that|everything|the whole (thing|project|app|code)|all of it|most of it)(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|tests|one|schema|query|queries|regex|script|style|styles|css|doc|docs|readme|comment|comments|boilerplate|config))|"
-                   r"(the|my) (team|teammates|group|friends?) (did|wrote|built|made) (most|all|almost all|the (main|core|backend))|"
-                   r"i (only|mainly|just) (did|worked on) the (styling|css|readme|docs|ui colou?rs)|(it'?s|it is|that'?s|this is) not (my (own )?(code|work|project)|mine)(?! to)|"
-                   r"i did ?n[o']?t (write|build|make|implement|code) (it|this|that|most of it|any of it)( myself)?(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|one|code path))|"
-                   r"(copilot|chatgpt|claude|gemini|the ai|an ai) (helped me )?(write|wrote|generate|generated|did|made) (most|all|almost all)|"
-                   r"my (friend|teammate|senior|brother|sister) (implemented|built|coded) (it|this|that|most|all)(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|one)))\b", re.I)
+# Disowning: the answer says the project as a whole is another's work. What a teammate, a friend or an AI tool did for a part
+# ("my teammate made the charts", "Copilot wrote the tests"), a feature left out ("I didn't implement that") and other people
+# in the running system ("someone else books the slot") are ordinary answers of genuine authors.
+_WHOLE = r"(?:project|app|application|code|codebase|website|program|software|source code)"
+# what may follow "it" when "it" is the project: not "it safe for that", "it for phones", "it faster"
+_END = (r"(?=\s*(?:$|[.,;:!?)]|(?:myself|personally|at all|for me|honestly|really|actually|completely|entirely|but|and|so|though)\b"
+        r"(?! that)))")
+_ALL_OF_IT = (r"(?:(?:it|this)" + _END + r"|(?:nearly |almost |basically )?everything" + _END +
+              r"|(?:almost |nearly )?(?:most|all) of (?:it|this|the (?:work|coding|" + _WHOLE[3:] + r")" + _END +
+              r"|the (?:whole|entire|full|complete|final) (?:thing|version|" + _WHOLE[3:] + r"\b|the " + _WHOLE + _END + r")")
+_PERSON = (r"(?:(?:my|a|an|the|one|another|some) (?:of my )?(?:\w+ )?(?:friends?|seniors?|freelancers?|cousins?|brothers?|sisters?|"
+           r"roommates?|classmates?|students?|coding service|developers?)|someone (?:else|i know|my family knows)|somebody else)")
+_AI = r"(?:chatgpt|the ai|an ai|ai|copilot|claude|gemini|an ai tool)"
+_DID = r"(?:wrote|built|coded|implemented|developed|created|made|did|completed|finished|generated|prepared)"
+_DONE = r"(?:written|built|made|done|coded|developed|implemented|created|completed|finished|generated|prepared)"
+_IF = r"(?<!if )(?<!when )(?<!once )(?<!until )(?<!unless )(?<!whether )(?<!that )(?<!before )(?<!after )(?<!like )(?<!as if )"
+_MOSTLY = r"(?:(?:actually|mostly|mainly|really|originally|basically|completely|fully|all) )?"
+DODGE = re.compile(
+    r"\b(?:" + _IF + r"(?:" + _PERSON + "|" + _AI + r"|(?:my|the) (?:teammates?|friends)) (?:had |has |actually |basically |mostly )?" + _DID + " " + _ALL_OF_IT + "|"
+    r"(?:the|this|that) (?:\w+ )?" + _WHOLE + r" (?:was|is|were|had been) " + _MOSTLY + _DONE + r" (?:for me )?by (?:" + _PERSON + "|" + _AI +
+    r"|a (?:\w+ )?(?:tool|company|agency))\b(?! (?:and|with) (?:me|i|myself)\b)|"
+    r"(?:it|this|(?:most|all) of it) (?:was|is) " + _MOSTLY + _DONE + r" (?:for me )?by (?:" + _PERSON + "|" + _AI + r")\b(?! (?:and|with) (?:me|i|myself)\b)|"
+    r"(?:it'?s|it is|this is|that'?s|that is|was) someone else'?s(?= (?:project|code|work|app|repo\w*)\b|" + _END[3:] + "|"
+    r"(?:copied|took) (?:it |this |the code |most of it )?from (?!my (?:old|own|previous|earlier|other) )(?:\w+ ){0,3}?" + OTHERS_WORK + "|"
+    r"i (?:just |simply )?(?:took|copied|downloaded|reused|used|inherited|got) [^.;]{0,60}\b(?:" + _WHOLE + r"|repo|repository|source)\b[^.;]{0,50}\b(?:"
+    r"(?:changed|renamed|replaced|edited)(?: \w+){0,4} (?:names?|logo|title|screenshots|labels)\b|"
+    r"(?:submitted|presented|called|claimed) (?:it|them|this)\b)|"
+    r"(?:it'?s|it is|this is|that'?s|that is) not (?:my (?:own )?(?:project|work)|really mine|mine|my (?:own )?code)(?! to\b|'s)" + _END + "|"
+    r"i (?:did ?n[o']?t|never) (?:actually |really )?(?:write|build|make|code|develop|create|implement|do) "
+    r"(?:it|this|that|most of it|any of it|the (?:whole )?" + _WHOLE + r") (?:myself|personally)\b|"
+    r"i (?:did ?n[o']?t|never) (?:actually |really )?(?:write|build|make|code|develop|create) (?:(?:it|this|most of it|any of it)" + _END + r"|(?:this|the|the whole) " + _WHOLE + _END + r")|"
+    r"i (?:was ?n[o']?t|am not|'m not) the (?:one|person) who (?:wrote|built|made|coded|developed) (?:it|this|the " + _WHOLE + r")\b|"
+    + _AI + r" (?:helped me )?(?:write|generate|make|build|do) " + _ALL_OF_IT + "|"
+    + _AI + r" " + _DID + r" the (?:whole|entire) (?:back ?end|front ?end)" + _END + r")", re.I)
 # Learning from a course, tutorial, video or book is not disowning: an honest "I followed a tutorial" is noted but never
 # counted against ownership (a claim it contradicts is recorded as a contradicted claim instead)
 _FROM = r"(?:copied|took|got|typed) (?:it|this|that|the code|most of it|parts of it)? ?(?:in )?from|(?:it )?came from|is from"

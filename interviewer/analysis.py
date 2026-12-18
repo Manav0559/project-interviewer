@@ -26,7 +26,7 @@ H = {
     "span_ratio": (0.25, "The commit history should cover at least a quarter of the period the resume claims; less means the dates on the resume are not backed by the history."),
     "test_count_tolerance": (0.1, "A claimed test count within 10% (or 2 tests) of the count found in the build output or the test files is treated as matching; tests are often added after a resume is written."),
     "tutorial_lines": (2, "Two or more lines in the README, a manifest or code comments with words a course or tutorial writes into its code (\"Chapter 3\", \"as we saw in the video\", \"the solution is on the course site\") raise a question; one line can be a quotation, so it does not."),
-    "feature_line_share": (0.2, "...and the candidate added under 20% of the lines of the files those commits changed (a teammate's fix to the candidate's own feature names it but touches the candidate's code)."),
+    "feature_line_share": (0.2, "A claimed feature is contradicted by other people's commits only when, in every file those commits changed, the candidate added under 20% of the lines (a teammate's fix to the candidate's own feature names it but touches the candidate's code)."),
     "feature_other_commits": (2, "In a project with other committers, a claimed feature is contradicted when at least two commits by other people each name two or more of its specific words and no commit of the candidate's names two (checked only when the candidate has commits of their own there)."),
     "early_start_months": (6, "A first commit more than 6 months after the start date on the resume is reported as a question (work often starts before the repository does, so this is a note, not a penalty)."),
     "late_commit_days": (60, "Commits more than 60 days after the claimed end date are reported (polish added later can be legitimate, so this is a note, not a penalty)."),
@@ -578,15 +578,17 @@ class ProjectAnalysis(object):
             return None
         # the files those commits changed must be mostly other people's too: a teammate's fix to the candidate's
         # own feature names the feature but touches the candidate's code
+        # (per file, so a large file the teammates own cannot outweigh the candidate's own feature file)
         paths = {fp for c in theirs for fp, _a, _d in c.files}
-        mine_n = total_n = 0
+        per = {}
         for c in self.facts.commits:
             for fp, a, _d in c.files:
-                if fp in paths:
-                    total_n += a
+                if fp in paths and a:
+                    st = per.setdefault(fp, [0, 0])
+                    st[1] += a
                     if self.mine(c):
-                        mine_n += a
-        if not total_n or mine_n / float(total_n) >= H["feature_line_share"][0]:
+                        st[0] += a
+        if not per or any(m / float(t) >= H["feature_line_share"][0] for m, t in per.values()):
             return None
         return theirs, named(theirs[0])
 

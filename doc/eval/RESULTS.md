@@ -682,7 +682,12 @@ reverted.
   someone else's). File-based rules were tried first and rejected (a shared router file names every feature).
   Effect on the 12 sample projects: exactly that claim changes. New odd-input candidates: e14 (a teammate later fixes
   and refactors the candidate's search; the claim stays verified) and e15 (only the teammate's commits name the
-  claimed search; contradicted); neither is Not Author. A contradicted claim never feeds a verdict.
+  claimed search; contradicted); neither is Not Author. Claim statuses are not inputs to the project or overall
+  verdicts (verdict.py reads only history and judged answers); they appear in the brief and the report, and the first
+  contradicted claim of a project can become a claim question (for candidate 2 that stays "Built the complete
+  backend", so the interviews do not change). Honest team answers to the team question ("Sharvari wrote the status
+  enum; I built the menu search and the notifications") are not read as disowning (rated vague, or strong when
+  specific).
 
 ### Measured once on v12 (unread until now)
 a30cfda against 9553490: identical on v12 (13 of 24 correct; bars 80.2, 47.9, 20.0, 0.0, 4.2%; no Not Author):
@@ -696,3 +701,13 @@ limit, the weakest point on this set; fluent authors reach Author 3 of 6, nervou
   Known limit, not changed: two genuine claims stay "not checkable" because the repository words differ from the
   resume's (logtally "malformed lines" vs commit "skip bad lines"; pagesim "regression script" vs tests/run.sh); an
   unverifiable claim never affects a verdict.
+- (next commit) per-file guard: the share is now taken per file, so a large file the teammates own cannot outweigh the
+  candidate's own feature file. New edge candidate e17 (the candidate's commit names the search in other words; the
+  teammate's two fixes also change a 300-line router the teammate owns): the code of b69b0ad wrongly contradicted the
+  claim, this code keeps it verified. The heuristic's description now reads on its own.
+
+### Pre-registered (18 Dec), before answer set v13 is opened
+The review fixes (b69b0ad and the per-file guard) were checked on read sets only (v2-v12). v13 (the v10 prompt,
+model B, requested before this entry and not yet opened) measures them once against 6169a36: adopted only if no
+genuine author is judged Not Author, bars 4 and 5 are not lowered and correct verdicts are at least 6169a36's;
+otherwise reverted to a30cfda's rule.

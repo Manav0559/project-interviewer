@@ -8,7 +8,8 @@ start(resume, repos, jd, builds, mode)
   repo.py         git facts: commits (author, dates, numstat), files on main, languages, tests, dependencies
                   (vendored/generated paths excluded; tests found by file conventions; notebooks read by code cell)
   analysis.py     per project: authorship signals, heuristics with thresholds, claim checks, injection detection,
-                  course or tutorial material (marked lines and a manifest author who is not the candidate)
+                  course or tutorial material (marked lines and a manifest author who is not the candidate),
+                  team projects (a claimed feature named only by teammates' commits, in files mostly theirs)
   requirements_match.py   requirement -> code/history evidence; project relevance order
   questions.py    question bank from history (fix / why commits), code (largest function), flags (bulk, team, span,
                   early start, no commits, course material), contradicted claims, job

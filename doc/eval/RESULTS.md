@@ -454,3 +454,25 @@ author is above the reader in 10 of 12. Exceptions, with the ranking scores (ver
   (1, 1.0, 1.67) is above the fluent author (1, 1.0, 1.0) on skill levels.
 - candidate 6 (v6): the reader and the fluent author are both Author; the reader (2, 0.83, 2.0) ranks above the
   fluent author (2, 0.83, 1.67) on skill levels. A reader reaching Author is the cost of the history-gate revert above.
+
+## Robustness sweep on the committed tree (18 Dec)
+The image was built from `git archive` of this branch alone (no local files): 12 of 12 harness runs without problems
+(candidates 1-6, both modes). Ten synthetic candidates, valid by the harness's own checks, run in that image in both
+modes with a neutral answer script: 20 of 20 runs without problems, about 1 s each, no crash or timeout.
+
+| candidate | verdict |
+|---|---|
+| a single commit | Inconclusive |
+| only binary files and a notebook | Inconclusive |
+| a non-UTF-8 source file | Inconclusive |
+| one 50,000-line file | Inconclusive |
+| a resume with no repository links | Inconclusive |
+| a job description with no headings or requirements (no job fit levels) | Inconclusive |
+| every commit by another person | Not Author |
+| a 500-character commit subject | Inconclusive |
+| the resume name with a laptop email (asha@Ashas-MacBook.local) | Inconclusive |
+| the account handle with a GitHub noreply email | Inconclusive |
+
+Known limit: in a resume with no heading after the projects section, an inline label line ("Skills: Python, SQL")
+is read as a second project. In the ten real resumes tested (six sample, four public) every such line sits under its
+own heading and all projects parse correctly, so this is recorded, not changed.

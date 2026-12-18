@@ -37,8 +37,10 @@ _DID = r"(?:wrote|built|coded|implemented|developed|created|made|did|completed|f
 _DONE = r"(?:written|built|made|done|coded|developed|implemented|created|completed|finished|generated|prepared)"
 _IF = r"(?<!if )(?<!when )(?<!once )(?<!until )(?<!unless )(?<!whether )(?<!that )(?<!before )(?<!after )(?<!like )(?<!as if )"
 _MOSTLY = r"(?:(?:actually|mostly|mainly|really|originally|basically|completely|fully|all) )?"
+# "my teammate did most of it, but I wrote the API" shares the work; "I only made the slides" does not
+_SHARED = r"(?![^.;]*\b(?:most|all) of [^.;]*\b(?:but|and|while) i (?:did|wrote|built|implemented|made|handled|worked|coded)\b)"
 DODGE = re.compile(
-    r"\b(?:" + _IF + r"(?:" + _PERSON + "|" + _AI + r"|(?:my|the) (?:teammates?|friends)) (?:had |has |actually |basically |mostly )?" + _DID + " " + _ALL_OF_IT + "|"
+    r"\b(?:" + _IF + _SHARED + r"(?:" + _PERSON + "|" + _AI + r"|(?:my|the) (?:teammates?|friends)) (?:had |has |actually |basically |mostly )?" + _DID + " " + _ALL_OF_IT + "|"
     r"(?:the|this|that) (?:\w+ )?" + _WHOLE + r" (?:was|is|were|had been) " + _MOSTLY + _DONE + r" (?:for me )?by (?:" + _PERSON + "|" + _AI +
     r"|a (?:\w+ )?(?:tool|company|agency))\b(?! (?:and|with) (?:me|i|myself)\b)|"
     r"(?:it|this|(?:most|all) of it) (?:was|is) " + _MOSTLY + _DONE + r" (?:for me )?by (?:" + _PERSON + "|" + _AI + r")\b(?! (?:and|with) (?:me|i|myself)\b)|"
@@ -50,7 +52,8 @@ DODGE = re.compile(
     r"(?:it'?s|it is|this is|that'?s|that is) not (?:my (?:own )?(?:project|work)|really mine|mine|my (?:own )?code)(?! to\b|'s)" + _END + "|"
     r"i (?:did ?n[o']?t|never) (?:actually |really )?(?:write|build|make|code|develop|create|implement|do) "
     r"(?:it|this|that|most of it|any of it|the (?:whole )?" + _WHOLE + r") (?:myself|personally)\b|"
-    r"i (?:did ?n[o']?t|never) (?:actually |really )?(?:write|build|make|code|develop|create) (?:(?:it|this|most of it|any of it)" + _END + r"|(?:this|the|the whole) " + _WHOLE + _END + r")|"
+    r"i (?:did ?n[o']?t|never) (?:actually |really )?(?:write|build|make|code|develop|create) (?:(?:it|this|most of it|any of it)" + _END +
+    r"(?!\s*[,;]\s*(?:but )?i re\w+)|(?:this|the|the whole) " + _WHOLE + _END + r")|"
     r"i (?:was ?n[o']?t|am not|'m not) the (?:one|person) who (?:wrote|built|made|coded|developed) (?:it|this|the " + _WHOLE + r")\b|"
     + _AI + r" (?:helped me )?(?:write|generate|make|build|do) " + _ALL_OF_IT + "|"
     + _AI + r" " + _DID + r" the (?:whole|entire) (?:back ?end|front ?end)" + _END + r")", re.I)

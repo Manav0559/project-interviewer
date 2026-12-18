@@ -173,11 +173,13 @@ def test_disowning_is_about_the_whole_project():
               "My teammates did most of the frontend.", "My friend wrote the tests, I did the API.",
               "The parser library was written by someone else.", "It was someone else's laptop.",
               "Copilot made it faster to write the tests.", "I planned Redis but there was no time.",
-              "The project was made by me and a friend.", "I only did the CSS on that page."):
+              "The project was made by me and a friend.", "I only did the CSS on that page.", "I didn't build it; I rewrote it from scratch.",
+              "My teammate did most of the project, but I implemented the rest."):
         assert not J.DODGE.search(J.COURSE.sub(" ", a)), a
     for a in ("My friend made it.", "A senior built the whole project for me.", "The code was written by my brother.",
               "I didn't write it, my friend did.", "I did not build this project.", "ChatGPT wrote the whole thing.",
-              "I downloaded the project from GitHub and changed the name.", "It's not my project."):
+              "I downloaded the project from GitHub and changed the name.", "It's not my project.", "My friend built the project.",
+              "AI generated the code, I just ran it.", "My teammate did most of it, I only made the slides."):
         assert J.DODGE.search(J.COURSE.sub(" ", a)), a
 
 

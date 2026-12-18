@@ -755,3 +755,11 @@ other result is recorded as evidence, not tuned on.
   in an AI review). Sample projects: again exactly candidate 2's lifecycle claim; e14, e16,
   e17, e18 verified, e15 contradicted, no Not Author. Gate: units 41, v2-v13 identical, trust 0/54, harness 18/18,
   clean-tree Docker, odd-input candidates 36/36.
+
+### Measured once on v14 (a different writer: model A)
+b7ffee0 (and the current head, identical) on v14: 13 of 24 correct; bars 54.2, 65.6, 4.0, 0.0, 4.2%; no genuine
+author judged Not Author. Verdicts: fluent authors reach Author 1 of 6, nervous 0 of 6, readers 0 of 6, bluffers 0 of
+6. Across answer writers the hard rule and the protection against pretenders hold (no false Author at all on this
+set, against 2-3 readers of 6 on the model B sets), but genuine authors are recognised far less: the judge rates 8 of
+96 fluent answers written by model A specific (strong), against about 20 on the model B sets. The system's errors move
+toward caution (Inconclusive), never toward accusing a genuine author.

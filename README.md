@@ -27,6 +27,7 @@ Class mode: `--class submission.py:MyCopilot`. Standard input/output without Doc
 | `tests/eval_trust.py` | repository injection, renamed resume, injected answers: verdicts and levels must not change |
 | `tests/eval_robust.py` | odd resume layouts, a large repository, hostile answers |
 | `tests/eval_personas.py` | synthetic personas over all samples |
+| `tests/edge/make_edge.py` | builds thirteen odd-input candidates (single commit, binary files, non-UTF-8, a 50,000-line file, an unrelated author, a course admission, AI help with a part, ...) for the harness; answer scripts beside it |
 | `tools/live_interview.py` | one AI-only interview answered turn by turn from the command line (used for the live checks in `doc/eval/RESULTS.md`) |
 | `tools/latency.py` | preparation time, time per suggestion, peak memory in Docker mode (writes `doc/LATENCY.md`) |
 

@@ -653,3 +653,8 @@ Author 3 of 6, and for the first time a bluffer reached Author (candidate 4; see
 v11: the v10 prompt, requested now and committed unread. The minimum-answers change is measured once on v11
 against 49010bc: adopted only if no genuine author is judged Not Author, bars 4 and 5 are not lowered, and correct
 verdicts are at least 49010bc's. Otherwise it is reverted.
+
+Ground truth: the starter kit's docs/SAMPLES.md states that no ground truth, expected verdict, level or ranking is
+provided for the sample candidates; every judgement here is checked against the declared rules, independently written
+answer sets, live AI-played interviews and the odd-input candidates (tests/edge/make_edge.py, thirteen candidates;
+e11-e13 must never be judged Not Author).

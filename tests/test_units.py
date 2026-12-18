@@ -481,7 +481,7 @@ def test_one_answer_is_not_enough_for_author():
 
 def test_team_feature_claims_follow_the_commits_that_name_them():
     from interviewer.analysis import _claim_terms, H
-    assert H["feature_other_commits"][0] == 2
+    assert H["feature_other_commits"][0] == 2 and H["feature_line_share"][0] == 0.2
     assert _claim_terms("Implemented menu search filters by price and category.")[:3] == ["menu", "search", "filters"] or \
         {"search", "filters", "price", "category"} <= set(_claim_terms("Implemented menu search filters by price and category."))
 

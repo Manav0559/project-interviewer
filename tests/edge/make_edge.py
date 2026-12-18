@@ -6,7 +6,8 @@ Then run each with the harness, e.g. from the starter kit folder:
   python3 -m harness run --docker-image submission --candidate OUT_DIR/e1_single_commit --mode ai_only \
       --script tests/edge/neutral.json --out runs/e1
 e14 and e15 are team projects: in e14 a teammate later fixes and refactors the candidate's search feature (the
-claim must stay verified); in e15 only the teammate's commits name the claimed search feature (it must be contradicted).
+claim must stay verified); in e15 only the teammate's commits name the claimed search feature (it must be contradicted); in e16 the candidate's commit names the search in other words
+and a teammate's two later fixes name it (the claim must not be contradicted).
 e11 and e12 use tests/edge/admit.json (an honest course admission), e13 tests/edge/ai_help.json (AI help with a part);
 none of them may be judged Not Author (doc/eval/RESULTS.md).
 """
@@ -114,6 +115,12 @@ make("e14_team_refactor", [("Add storage service", {"app/store.py": PY}),
                            ("Fix search price filter rounding", {"app/search.py": SEARCH + "\n# round\n"}, RAVI),
                            ("Refactor search category filter code", {"app/search.py": SEARCH + "\n# round\n# tidy\n"}, RAVI),
                            ("Add tests", {"tests/test_store.py": PY})], resume=RESUME_TEAM)
+make("e16_team_other_words", [("Add storage service", {"app/store.py": PY}),
+                              ("Implement query endpoint", {"app/search.py": SEARCH}),
+                              ("Add schema migration", {"app/schema.sql": "create table t (x int);\n"}),
+                              ("Fix search price filter rounding", {"app/search.py": SEARCH + "\n# round\n"}, RAVI),
+                              ("Search category filter tests", {"app/search.py": SEARCH + "\n# round\n# t\n"}, RAVI),
+                              ("Add tests", {"tests/test_store.py": PY})], resume=RESUME_TEAM)
 make("e15_team_claims_other", [("Add storage service", {"app/store.py": PY}),
                                ("Add menu search filters by price and category", {"app/search.py": SEARCH}, RAVI),
                                ("Add schema migration", {"app/schema.sql": "create table t (x int);\n"}),

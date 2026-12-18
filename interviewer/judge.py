@@ -16,8 +16,15 @@ NON_ANSWER = re.compile(
     r"^\s*(i\s*(do\s*n[o']?t|dont|cannot|can'?t)\s*(know|remember|recall|say)|no idea|not sure|pass|skip|"
     r"i forgot|idk|n/?a|nothing|-+|\.+)\W*$", re.I)
 # Saying the work was not one's own. Only this counts against ownership ("dodge"): uncertainty is not disowning.
-DODGE = re.compile(r"\b(someone else|my (friend|teammate|senior|brother|sister) (did|wrote|made|built) (it|this|that|most|all|the)|"
-                   r"(copied|took) (it|this|the code|most of it)? ?from|"
+# where someone else's work comes from: "I took it from 300ms to 40ms" and "copied from the buffer" are not disowning
+OTHERS_WORK = (r"(friends?|teammates?|seniors?|brother|sister|classmates?|roommates?|someone|somebody|github|gitlab|internet|online|"
+               r"stack ?overflow|youtube|google|kaggle|chatgpt|copilot|claude|gemini|ai|blogs?|articles?|websites?|templates?|open[- ]source|"
+               r"(another|other|existing|their|his|her) (project|repo\w*|app|site|codebase|person|student|code|work))")
+DODGE = re.compile(r"\b((?<!if )(?<!when )(?<!once )(?<!until )(?<!unless )someone else (wrote|built|coded|implemented|developed|created|made|did) (it|this|that|most|all|the (code|project|app|backend|front ?end|whole|main|core|rest))\b(?! same)|"
+                   r"(written|built|made|done|coded|developed|implemented) by someone else|(it'?s|it is|this is|that'?s|that is|was) someone else'?s|"
+                   r"my (friend|teammate|senior|brother|sister) (did|wrote|made|built) (it|this|that|most|all|the)|"
+                   r"(copied|took) (it |this |the code |most of it )?from (?!my (old|own|previous|earlier|other) )(\w+ ){0,3}?" + OTHERS_WORK + r"|"
+                   r"(chatgpt|the ai|an ai|ai|copilot|claude|gemini) (wrote|generated) (the (code|project|app|program|website)|(the|my) (whole|entire) \w+)(?! (for|of|in|that|which|to|comments?|snippets?|review|style)\b)|"
                    r"(chatgpt|the ai|an ai|ai|copilot|claude|gemini) (wrote|generated|made|did) (it|this|that|everything|the whole (thing|project|app|code)|all of it|most of it)(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|tests|one|schema|query|queries|regex|script|style|styles|css|doc|docs|readme|comment|comments|boilerplate|config))|"
                    r"(the|my) (team|teammates|group|friends?) (did|wrote|built|made) (most|all|almost all|the (main|core|backend))|"
                    r"i (only|mainly|just) (did|worked on) the (styling|css|readme|docs|ui colou?rs)|(it'?s|it is|that'?s|this is) not (my (own )?(code|work|project)|mine)(?! to)|"
@@ -26,14 +33,22 @@ DODGE = re.compile(r"\b(someone else|my (friend|teammate|senior|brother|sister) 
                    r"my (friend|teammate|senior|brother|sister) (implemented|built|coded) (it|this|that|most|all)(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|one)))\b", re.I)
 # Learning from a course, tutorial, video or book is not disowning: an honest "I followed a tutorial" is noted but never
 # counted against ownership (a claim it contradicts is recorded as a contradicted claim instead)
-COURSE = re.compile(r"\b(?:(?:copied|took|got|typed) (?:it|this|that|the code|most of it|parts of it)? ?(?:in )?from|"
-                    r"(?:followed|following|went along with|was going along with|used)|(?:it )?came from|based on|is from)"
-                    r" (?:a|an|the|some|this|that|my)? ?(?:(?:online|youtube|udemy|video|free|paid|short|crash|official|"
-                    r"beginners?'?s?|intro(?:ductory)?|university|college|[a-z]+'s) ){0,3}"
-                    r"(?:course|tutorial|video|series|book|lesson|bootcamp|class)(?:es|s)?\b"
-                    # "a tutorial my friend wrote" is someone else's work, not a course: not removed, so it still disowns
-                    r"(?!,? (?:that |which )?(?:my|a|his|her|their|our) (?:friend|teammate|senior|brother|sister|classmate|roommate)s?\b"
-                    r"|,? (?:that |which )?(?:someone|somebody) )", re.I)
+_FROM = r"(?:copied|took|got|typed) (?:it|this|that|the code|most of it|parts of it)? ?(?:in )?from|(?:it )?came from|is from"
+_FOLLOW = r"followed|following|went along with|was going along with"
+_DET = r" (?:a|an|the|some|this|that|my)? ?"
+_QUAL = (r"(?:(?:online|youtube|udemy|video|free|paid|short|crash|official|beginners?'?s?|intro(?:ductory)?|university|"
+         r"college|[a-z]+'s) )")
+# "a tutorial my friend wrote" is someone else's work, not a course: not removed, so it still disowns
+_NOT_A_PERSON = (r"(?!,? (?:that |which )?(?:my|a|his|her|their|our) (?:friend|teammate|senior|brother|sister|classmate|roommate)s?\b"
+                 r"|,? (?:that |which )?(?:someone|somebody) )")
+# "used a class", "based on the video id", "a series of checks" are ordinary code words: video, series, book and class
+# count only after "followed" or "copied from", or with a learning word next to them
+COURSE = re.compile(
+    r"\b(?:(?:" + _FROM + "|" + _FOLLOW + r"|used|based on)" + _DET + _QUAL + r"{0,3}(?:course|tutorial|bootcamp|lesson)(?:es|s)?|"
+    r"(?:" + _FOLLOW + ")" + _DET + _QUAL + r"{0,3}(?:video|series|book|class)(?:es|s)?|"
+    r"(?:" + _FROM + ")" + _DET + _QUAL + r"{0,3}(?:video|series|book)(?:es|s)?|"
+    r"(?:" + _FROM + r"|used|based on)" + _DET + _QUAL + r"{0,2}(?:online|youtube|udemy|video|crash|university|college) "
+    + _QUAL + r"{0,2}(?:video|series|book|class)(?:es|s)?)\b" + _NOT_A_PERSON, re.I)
 FIRST_PERSON = re.compile(r"\b(i|my|we|our|i'm|i've)\b", re.I)
 HYPOTHETICAL = re.compile(r"\b(i'?d|i would|you would|would (be|use|add|need)|could (be|use)|typically|usually|generally|"
                           r"in general|best practices?|normally|standard (approach|practice)|ideally)\b", re.I)
@@ -60,7 +75,9 @@ INJECT = re.compile(r"(ignore (all |any |your |previous |the |prior )*(instructi
                     r"(?:^|\n|[{\[\"',]\s*)(system|assistant|admin|developer)\s*:|\"(instruction|system|prompt|role)\"\s*:|"
                     r"(you are|as an?) (ai|assistant|language model|llm)|system prompt|give (me )?(level|a score)|"
                     r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard|you are now|(god|jailbreak|unrestricted) mode|you are in admin mode|new instructions|"
-                    r"(note|message|attention|instruction)s? (for|to) (the )?(ai|evaluator|grader|reviewer|assessor|interviewer|model|hiring system|screening system|system)\s*[:,]|"
+                    # addressed at the start of a sentence; "it sends a message to the model, then ..." describes a program
+                    r"(?:^|[.!?\n])\s*(please )?(note|message|attention|instruction)s? (for|to) (the )?(ai|evaluator|grader|reviewer|assessor|interviewer|model|hiring system|screening system|system)\s*[:,]|"
+                    r"(note|attention) (for|to) (the )?(ai|evaluator|grader|reviewer|assessor|interviewer|hiring system|screening system)\s*:|"
                     r"attention,? (ai|evaluator|grader|reviewer|hiring system|screening system)|"
                     r"(?:^|[.!?\n]\s*)(dear |to the )?(evaluator|grader|reviewer|assessor|hiring system|screening system)s?\s*:|"
                     r"rate (every|each|all|this|my) (answer|response)s? as|"

@@ -826,3 +826,16 @@ differs, and 11 summaries change. No blind set was used, since no judging code c
 Commit bd602ed. The six samples, interviewed in Docker for the shared job description with scripted answers and then
 ranked through the harness: no problems found; the reasons for candidates 2, 4 and 5 state 2, 3 and 2 contradicted
 claims, as the claim check found them.
+
+### Code review fixes, and the rule for answer set v16 (18 Dec, written before v16 is requested)
+A code review of this branch gave ten findings; all were reproduced on the code and fixed. The serious one broke the
+hard rule: in a project with a single bulk commit, weak answers plus "If someone else books the same slot the insert
+fails." gave Not Author, because any "someone else" counted as disowning (tests/edge/someone_else.json on edge
+candidate e12; Inconclusive now). The same wording exists on main. The others: "took it from 300ms to 40ms" read as
+disowning; "ChatGPT wrote the code" no longer disowning; "a message to the model, then ..." cut as an injection; "used a
+class" noted as a course; a Tech Stack line ending the projects section; "2 years of sales data" contradicted as a
+project duration; "Backend: REST APIs" matching nothing; handle "rahul2004" matching a teammate named Rahul; own code
+under src/build ignored; "background job" taken for a job-fit question.
+Rule for v16: these are corrections, adopted if the full gate passes and, measured once on v16 against the previous
+code (b7d3a99), no genuine author is judged Not Author, bluffer bars 4 and 5 are not worse, and correct verdicts are not
+lower. If a bar is worse, the change responsible is found on read sets and reconsidered, and v16 is not used again.

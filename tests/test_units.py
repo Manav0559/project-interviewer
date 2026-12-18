@@ -409,6 +409,8 @@ def test_inline_label_ends_projects():
     assert [p.name for p in parse_projects(text, repos)] == ["proj"]
     text = "Projects\nTask Tracker\n- built it\n**Technical Skills:** Python\nLanguages: Go\n"
     assert [p.name for p in parse_projects(text, [])][:1] == ["Task Tracker"] and len(parse_projects(text, [])) == 1
+    text = "Projects\nTask Tracker\n- built it\nWork History: Acme Corp, 2020-2024\n- led a team\n"
+    assert [p.name for p in parse_projects(text, [])] == ["Task Tracker"]
     text = "Projects\nPathfinder: a maze solver in C\n- BFS and A*\n"         # a project title with a colon stays
     assert [p.name for p in parse_projects(text, [])] == ["Pathfinder: a maze solver in C"]
 

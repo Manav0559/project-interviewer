@@ -485,3 +485,6 @@ odd-input candidates in that image), before/after below.
   after its projects ("Skills: Python, SQL" on its own line) gained a phantom project named after that line. After:
   the phantom is gone in all ten odd-input candidates; projects of the ten real resumes identical; answer sets
   v2-v7 identical (12, 13, 16, 16, 15, 13 of 24 correct; bars unchanged); no Not Author for a genuine author.
+- (next commit) AI review of the change: "Work History:" was not a known section name, so it still became a
+  project; section names extended (work/employment history, technologies, tools, tech stack, frameworks). Accepted
+  risk, recorded: a project literally titled "Skills: ..." in the projects section ends the section. Gate identical.

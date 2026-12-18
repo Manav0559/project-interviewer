@@ -23,7 +23,8 @@ _STANDARD = {"projects", "personal projects", "academic projects", "selected pro
              "experience", "work experience", "professional experience", "education", "skills", "technical skills",
              "achievements", "awards", "certifications", "publications", "summary", "objective", "contact",
              "interests", "activities", "languages", "coursework", "leadership", "internships", "employment",
-             "volunteering", "honors", "references", "profile"}
+             "volunteering", "honors", "references", "profile", "work history", "employment history", "technologies",
+             "tools", "tech stack", "frameworks", "technical skills and tools", "skills and tools"}
 
 
 def _is_header(line):

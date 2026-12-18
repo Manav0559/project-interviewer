@@ -582,7 +582,7 @@ its 10% limit on a fresh set with the current answer judge (3 of 25 reader histo
 (after): fluent authors reach Author 5 of 6, nervous authors 1 of 6, readers reach a false Author 4 of 6, bluffers 0
 of 6; no Not Author for anyone.
 
-- (next commit) Learning from a course is never disowning, in any project (judge.py `COURSE`). e12 (e11 without the
+- 702b9fd: learning from a course is never disowning, in any project (judge.py `COURSE`). e12 (e11 without the
   course marks in the code: same bulk commit, resume and admitting answers) was judged Not Author in both modes:
   "followed a tutorial" and "copied it from the course videos" matched the disowning pattern, so the same honest
   answer was treated differently depending on whether the course left comments in the code. Now a course, tutorial,
@@ -595,3 +595,9 @@ of 6; no Not Author for anyone.
 v9: the v8 prompt (with the JSON line in both parts), committed unread in 8b8ca7f. The change above is measured once
 on v9 against the code before it: adopted only if no genuine author is judged Not Author, bars 4 and 5 are not
 lowered, and correct verdicts are at least the earlier code's. Otherwise it is reverted.
+
+### Measured once on v9 (unread until now)
+702b9fd against the code before it (8b8ca7f): identical on v9 (15 of 24 correct; bars 53.1, 55.2, 12.0, 0.0, 5.2%;
+every verdict the same; no Not Author). The rule holds: adopted (the change affects only answers that name a course,
+which this set does not contain). Verdicts on v9: fluent authors reach Author 5 of 6, nervous authors 0 of 6,
+readers a false Author 2 of 6, bluffers 0 of 6.

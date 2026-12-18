@@ -773,3 +773,10 @@ now and committed unread before any judge change).
   ("Li") and letters of any script are matched. Claim statuses of all 42 sample claims are now pinned in
   tests/expected_claims.txt and compared by the gate. Gate: units 41, v2-v14 identical, no Not Author, trust 0/54,
   harness 18/18, clean-tree Docker, odd-input candidates 38/38, claims as pinned.
+Diagnosis of the v14 gap (v13 model B against v14 model A, same questions, fluent style): model A's fluent answers are
+longer (50 words against 41) but name fewer repository words not already public (2.9 against 3.8 per answer); in
+11 questions where model B's fluent answer is specific and model A's is not, about eight name no identifier at all or
+describe the code wrongly (one describes interpolation where the code uses nearest rank). One judge-side miss was
+found: expected words taken from C++ diffs keep their edge underscores ("slots_", "used_"), so "slots" never matches
+them; letting them match without underscores changes no verdict on any set (v2-v14), so it is not adopted. The gap
+is in the answers, not the judge; no change is made from v14.

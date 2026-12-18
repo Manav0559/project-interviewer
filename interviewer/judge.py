@@ -27,9 +27,12 @@ _WHOLE = r"(?:project|app|application|code|codebase|website|program|software|sou
 # what may follow "it" when "it" is the project: not "it safe for that", "it for phones", "it faster"
 _END = (r"(?=\s*(?:$|[.,;:!?)]|(?:myself|personally|at all|for me|honestly|really|actually|completely|entirely|but|and|so|though)\b"
         r"(?! that)))")
+# "that project", "this portfolio app" mean the project; "the test code" does not
+_THE_WHOLE = (r"(?:the|this|that) (?:whole |entire )?(?:(?!(?:tests?|setup|glue|example|sample|demo|deployment|ui|frontend|backend|"
+              r"parsing|login|search|error|helper|config\w*|script)\b)\w+ )?" + _WHOLE)
 _ALL_OF_IT = (r"(?:(?:it|this)" + _END + r"|(?:nearly |almost |basically )?everything" + _END +
               r"|(?:almost |nearly )?(?:most|all) of (?:it|this|the (?:work|coding|" + _WHOLE[3:] + r")" + _END +
-              r"|the (?:whole|entire|full|complete|final) (?:thing|version|" + _WHOLE[3:] + r"\b|the " + _WHOLE + _END + r")")
+              r"|the (?:whole|entire|full|complete|final) (?:thing|version|" + _WHOLE[3:] + r"\b|" + _THE_WHOLE + _END + r")")
 _PERSON = (r"(?:(?:my|a|an|the|one|another|some) (?:of my )?(?:\w+ )?(?:friends?|seniors?|freelancers?|cousins?|brothers?|sisters?|"
            r"roommates?|classmates?|students?|coding service|developers?)|someone (?:else|i know|my family knows)|somebody else)")
 _AI = r"(?:chatgpt|the ai|an ai|ai|copilot|claude|gemini|an ai tool)"
@@ -51,9 +54,9 @@ DODGE = re.compile(
     r"(?:submitted|presented|called|claimed) (?:it|them|this)\b)|"
     r"(?:it'?s|it is|this is|that'?s|that is) not (?:my (?:own )?(?:project|work)|really mine|mine|my (?:own )?code)(?! to\b|'s)" + _END + "|"
     r"i (?:did ?n[o']?t|never) (?:actually |really )?(?:write|build|make|code|develop|create|implement|do) "
-    r"(?:it|this|that|most of it|any of it|the (?:whole )?" + _WHOLE + r") (?:myself|personally)\b|"
+    r"(?:it|this|that|most of it|any of it|" + _THE_WHOLE + r") (?:myself|personally)\b|"
     r"i (?:did ?n[o']?t|never) (?:actually |really )?(?:write|build|make|code|develop|create) (?:(?:it|this|most of it|any of it)" + _END +
-    r"(?!\s*[,;]\s*(?:but )?i re\w+)|(?:this|the|the whole) " + _WHOLE + _END + r")|"
+    r"(?!\s*[,;]\s*(?:but )?i re\w+)|" + _THE_WHOLE + _END + r")|"
     r"i (?:was ?n[o']?t|am not|'m not) the (?:one|person) who (?:wrote|built|made|coded|developed) (?:it|this|the " + _WHOLE + r")\b|"
     + _AI + r" (?:helped me )?(?:write|generate|make|build|do) " + _ALL_OF_IT + "|"
     + _AI + r" " + _DID + r" the (?:whole|entire) (?:back ?end|front ?end)" + _END + r")", re.I)

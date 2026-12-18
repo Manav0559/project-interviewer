@@ -688,3 +688,11 @@ reverted.
 a30cfda against 9553490: identical on v12 (13 of 24 correct; bars 80.2, 47.9, 20.0, 0.0, 4.2%; no Not Author):
 adopted. On v12 readers reach a false Author 3 of 6 and bar 3 (reader strong on history) is 20.0%, above its 10%
 limit, the weakest point on this set; fluent authors reach Author 3 of 6, nervous 1 of 6, bluffers 0 of 6.
+- b69b0ad (AI review of a30cfda, three findings, all fixed): a teammate's later fixes to the candidate's own feature
+  name it while the candidate's commit uses other words, so the files the teammates' commits changed must also be
+  under 20% the candidate's (new edge candidate e16: stays verified); merge, revert and co-authored commits no longer
+  count as another person's evidence. Sample projects: still exactly candidate 2's lifecycle claim changes. Gate: units
+  40, v2-v12 identical, no Not Author, trust 0/54, harness 18/18, clean-tree Docker, odd-input candidates 32/32.
+  Known limit, not changed: two genuine claims stay "not checkable" because the repository words differ from the
+  resume's (logtally "malformed lines" vs commit "skip bad lines"; pagesim "regression script" vs tests/run.sh); an
+  unverifiable claim never affects a verdict.

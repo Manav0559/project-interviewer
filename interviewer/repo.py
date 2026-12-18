@@ -16,8 +16,12 @@ LANG = {
     ".ex": "Elixir", ".exs": "Elixir", ".hs": "Haskell", ".jl": "Julia",
 }
 # third-party or generated code committed into a repository is not the candidate's work
-VENDORED = re.compile(r"(^|/)(node_modules|vendor|vendored|third_party|thirdparty|dist|build|target|obj|"
-                      r"\.venv|venv|site-packages|__pycache__|\.next|\.nuxt|coverage|Pods|\.gradle)/|\.min\.(js|css)$|"
+# "build", "vendor" and the like are also feature names: below src/ or a folder of pages or components they are the
+# candidate's own code ("src/build/planner.py", "src/pages/vendor/Dashboard.jsx")
+_FEATURE = "".join(r"(?<!%s/)" % d for d in ("src", "pages", "components", "views", "routes", "screens", "features",
+                                             "modules", "controllers", "services"))
+VENDORED = re.compile(r"(^|/)(node_modules|vendored|third_party|thirdparty|\.venv|venv|site-packages|__pycache__|\.next|\.nuxt|"
+                      r"Pods|\.gradle)/|(^|/)" + _FEATURE + r"(vendor|dist|build|target|obj|coverage)/|\.min\.(js|css)$|"
                       r"(^|/)(package-lock\.json|yarn\.lock)$", re.I)
 TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec|specs)/|(^|/)test_[^/]*$|_test\.[a-z]+$|\.(test|spec)\.[a-z]+$", re.I)
 # JVM/.NET/Swift test classes are named FooTest / FooTests / FooSpec (case-sensitive: Contest.java is not a test)

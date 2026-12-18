@@ -468,7 +468,7 @@ modes with a neutral answer script: 20 of 20 runs without problems, about 1 s ea
 | one 50,000-line file | Inconclusive |
 | a resume with no repository links | Inconclusive |
 | a job description with no headings or requirements (no job fit levels) | Inconclusive |
-| every commit by another person | Not Author |
+| every commit by another person | Not Author (Inconclusive since 19 Dec; Not Author only after an admission) |
 | a 500-character commit subject | Inconclusive |
 | the resume name with a laptop email (asha@Ashas-MacBook.local) | Inconclusive |
 | the account handle with a GitHub noreply email | Inconclusive |
@@ -896,3 +896,22 @@ ambiguous ("I did not implement it").
 The note above ruled out a third set after a tie. This is not a tie, and going back to the old pattern would keep the seven
 false hits, so the gap is closed and the fixed pattern is measured once on a third unread set with the same two
 conditions. This is an extra attempt and is reported as one.
+
+### Result on the third set (170 honest sentences, 101 admissions, two writers; 3a60acb against 9715fa2)
+| | 9715fa2 | 3a60acb |
+|---|---|---|
+| honest sentences counted as disowning | 16 | 0 |
+| admissions found | 14 | 28 |
+| of the 14 found before | 14 | 12 (86%) |
+
+The first condition holds, the second (at least 90% kept) does not. **Not adopted**, and no further set: the disowning pattern
+stays as in 9715fa2. The measured alternative is kept on the branch disowning-pattern-option.
+
+**Adopted on its own: only an answer that disowns the work can lead to Not Author** (verdict.py). Edge candidates with
+vague answers: e20 (user@DESKTOP), e21 (nickname account), e22 (root@localhost), e23 (one bulk commit, overclaimed
+technology) and e7 are Inconclusive; e7 and e12 with a clear admission (tests/edge/disown.json) are Not Author.
+
+**Known limit.** The kept pattern also reads some ordinary teamwork and unfinished features as disowning: "my teammate
+did the frontend", "I didn't implement that". On the two unread sets these were 23 of 370 honest sentences. Such a sentence
+gives a false Not Author only together with a history that does not show the candidate's work (no linked commits, or one bulk commit),
+three answers with nothing specific, and no specific or partly specific answer.

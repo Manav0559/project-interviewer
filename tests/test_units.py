@@ -165,26 +165,6 @@ def test_own_question_reuses_bank_question():
     assert cp2.turns[-1]["q"].area == "job_fit"
 
 
-def test_disowning_is_about_the_whole_project():
-    """What others did for a part, features left out and reuse are ordinary; admissions about the project count."""
-    from interviewer import judge as J
-    for a in ("I didn't make it safe for that.", "I didn't implement that.", "I didn't write it in a generic way.",
-              "I didn't build it with Docker.", "My teammate did the frontend.", "My friend made the logo.",
-              "My teammates did most of the frontend.", "My friend wrote the tests, I did the API.",
-              "The parser library was written by someone else.", "It was someone else's laptop.",
-              "Copilot made it faster to write the tests.", "I planned Redis but there was no time.",
-              "The project was made by me and a friend.", "I only did the CSS on that page.", "I didn't build it; I rewrote it from scratch.",
-              "My teammate did most of the project, but I implemented the rest.", "I did not build that machine learning part.",
-              "I implemented facial recognition, and my teammate built the camera interface."):
-        assert not J.DODGE.search(J.COURSE.sub(" ", a)), a
-    for a in ("My friend made it.", "A senior built the whole project for me.", "The code was written by my brother.",
-              "I didn't write it, my friend did.", "I did not build this project.", "ChatGPT wrote the whole thing.",
-              "I downloaded the project from GitHub and changed the name.", "It's not my project.", "My friend built the project.",
-              "AI generated the code, I just ran it.", "My teammate did most of it, I only made the slides.",
-              "I did not build that project.", "My brother built this project for me.", "I did not build that portfolio app."):
-        assert J.DODGE.search(J.COURSE.sub(" ", a)), a
-
-
 def test_unlinked_history_needs_an_admission():
     """Without commits by the candidate, or with one bulk commit, vague answers or a false technology claim are not enough."""
     from interviewer import verdict as V

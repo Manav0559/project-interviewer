@@ -461,9 +461,11 @@ def test_course_admission_is_never_disowning():
     def disowning(t):
         return bool(DODGE.search(COURSE.sub(" ", t)))
     for t in ("I copied it from the course videos and then changed a few things.", "Honestly I followed a tutorial series.",
-              "It came from the course, I followed a tutorial and typed it in.", "I was going along with a video series"):
+              "It came from the course, I followed a tutorial and typed it in.", "I was going along with a video series",
+              "I copied it from a free online course.", "I took the code from a beginner's course."):
         assert not disowning(t), t
-    for t in ("I copied it from my friend.", "ChatGPT wrote it.", "My friend wrote most of it.", "It's not my code."):
+    for t in ("I copied it from my friend.", "ChatGPT wrote it.", "My friend wrote most of it.", "It's not my code.",
+              "I copied it from a tutorial my friend wrote."):
         assert disowning(t), t
 
 if __name__ == "__main__":

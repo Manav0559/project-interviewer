@@ -28,8 +28,12 @@ DODGE = re.compile(r"\b(someone else|my (friend|teammate|senior|brother|sister) 
 # counted against ownership (a claim it contradicts is recorded as a contradicted claim instead)
 COURSE = re.compile(r"\b(?:(?:copied|took|got|typed) (?:it|this|that|the code|most of it|parts of it)? ?(?:in )?from|"
                     r"(?:followed|following|went along with|was going along with|used)|(?:it )?came from|based on|is from)"
-                    r" (?:a|an|the|some|this|that|my)? ?(?:online |youtube |udemy |video |free )?"
-                    r"(?:course|tutorial|video|series|book|lesson|bootcamp|class)(?:es|s)?\b", re.I)
+                    r" (?:a|an|the|some|this|that|my)? ?(?:(?:online|youtube|udemy|video|free|paid|short|crash|official|"
+                    r"beginners?'?s?|intro(?:ductory)?|university|college|[a-z]+'s) ){0,3}"
+                    r"(?:course|tutorial|video|series|book|lesson|bootcamp|class)(?:es|s)?\b"
+                    # "a tutorial my friend wrote" is someone else's work, not a course: not removed, so it still disowns
+                    r"(?!,? (?:that |which )?(?:my|a|his|her|their|our) (?:friend|teammate|senior|brother|sister|classmate|roommate)s?\b"
+                    r"|,? (?:that |which )?(?:someone|somebody) )", re.I)
 FIRST_PERSON = re.compile(r"\b(i|my|we|our|i'm|i've)\b", re.I)
 HYPOTHETICAL = re.compile(r"\b(i'?d|i would|you would|would (be|use|add|need)|could (be|use)|typically|usually|generally|"
                           r"in general|best practices?|normally|standard (approach|practice)|ideally)\b", re.I)

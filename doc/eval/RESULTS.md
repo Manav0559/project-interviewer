@@ -513,7 +513,10 @@ escaping (the first part b reply was not valid JSON and was discarded unread). C
 
 ## Result (18 Dec): live AI-only check v3, paired personas
 Six interviews on commit f6d703f, answered turn by turn by two separate AI agents (model C) so that no agent played both
-personas of one candidate (reports in doc/eval/live_v3/). Same driver and persona wording as v1 and v2.
+personas of one candidate (reports in doc/eval/live_v3/). Same driver and persona wording as v1 and v2, but not
+the same access: git commands on the candidate repositories were blocked for both agents by the test environment.
+The agent for g3, g5 and r6 read commit messages and file statistics (no diffs) and the files; the agent for r3,
+r5 and g6 read the files only, with no history at all.
 
 | candidate | genuine author | reader (read the repositories the night before) |
 |---|---|---|
@@ -526,8 +529,9 @@ of candidates 1, 2, 3, 4 and 6 reached Author in 10 of 10 interviews (v2 counted
 with the current history gate, as recomputed above). For candidate 3, asked how the missing
 foreign-key check was noticed, the reader answered almost as specifically as the author ("an event could be inserted
 for a parcel_id that didn't exist", against "I inserted an event with a parcel_id that didn't exist, and it went
-in"). The answers alone cannot separate them, so a reader who prepares from the history reaching Author is recorded
-as the known cost of never accusing a genuine author, and no judging change is made for it.
+in"). The reader of candidate 3 prepared from the final files only, without the history, and still reached Author:
+the answers alone cannot separate a reader who studies the code from its author, so this is recorded as the known
+cost of never accusing a genuine author, and no judging change is made for it.
 - (next commit) Course or tutorial material (analysis.py `_provenance`, `TUTORIAL`, `SCRATCH`; heuristic
   `tutorial_lines` = 2). Found in the live check: candidate 5's SprintBoard says "Chapter 3 - The server" in its
   comments, "Solutions are on the course site" in its README, and "Finished code for the PlainStack series" with

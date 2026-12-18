@@ -174,12 +174,18 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
             elif kind == "early":
                 add("ownership", "The resume dates %s from earlier than its first commit. What did the work look like before that commit, and where is it now?" % name,
                     "Ownership check: " + text, name, repo, ev, readme_terms(f, 6), 2, "early", 13 + base)
+            elif kind == "provenance":
+                p0 = pa.provenance[0]
+                add("ownership", "Parts of %s read like course or tutorial material, for example %s says \"%s\". Which parts came from the course, and what did you change or add yourself?" % (
+                    name, p0[0], quote_cut(p0[2].strip("/#*<!-> \t"), 80)),
+                    "Ownership check: " + text, name, repo, ev, readme_terms(f, 6), 2, "provenance", 3 + base,
+                    followup="Name one file of %s that you changed from the course version, and what your change does." % name)
             elif kind == "span":
                 add("ownership", "The history of %s covers only a few days but the resume gives a longer period. How was the work spread over that time?" % name,
                     "Ownership check: " + text, name, repo, ev, [], 2, "span", 12 + base)
         # contradicted claims
         for c in pa.claims:
-            if c["status"] == "contradicted":
+            if c["status"] == "contradicted" and not c["why"].startswith("the repository reads as course"):   # asked as provenance
                 ev = [e for e in c["evidence"] if e["type"] in ("code", "commit", "build", "resume")]
                 add("ownership", "Your resume says: \"%s\". Where is this in the %s repository, and how does it work?" % (quote_cut(c["claim"], 150), repo),
                     "Claim check: %s." % c["why"], name, repo, ev, [], 2, "claim", 2 + base)

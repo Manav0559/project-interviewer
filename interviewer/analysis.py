@@ -25,6 +25,7 @@ H = {
     "duration_verified": (0.8, "A claim of working on a project for some period counts as verified only when the commit history spans at least 80% of it; between a quarter and 80% the history neither backs nor refutes it."),
     "span_ratio": (0.25, "The commit history should cover at least a quarter of the period the resume claims; less means the dates on the resume are not backed by the history."),
     "test_count_tolerance": (0.1, "A claimed test count within 10% (or 2 tests) of the count found in the build output or the test files is treated as matching; tests are often added after a resume is written."),
+    "tutorial_lines": (2, "Two or more lines in the README, a manifest or code comments with words a course or tutorial writes into its code (\"Chapter 3\", \"as we saw in the video\", \"the solution is on the course site\") raise a question; one line can be a quotation, so it does not."),
     "early_start_months": (6, "A first commit more than 6 months after the start date on the resume is reported as a question (work often starts before the repository does, so this is a note, not a penalty)."),
     "late_commit_days": (60, "Commits more than 60 days after the claimed end date are reported (polish added later can be legitimate, so this is a note, not a penalty)."),
     "date_gap_days": (30, "Author and committer dates more than 30 days apart on the same commit suggest rewritten history."),
@@ -65,6 +66,15 @@ TECH = {
 
 NO_LIB = re.compile(r"(no (external )?(libraries|library|frameworks?|dependencies|packages|jars)|standard library only|"
                     r"only the standard library|plain (java|javascript|python|c\+\+)|from scratch|without (any )?(libraries|frameworks))", re.I)
+# Course or tutorial material: words a series writes into its finished code ("Chapter 3 - The server", "as we saw in
+# the video", "Exercise 3.2 ... the solution is on the course site"). Kept narrow: a bare "course" or "exercise" is
+# also what a university assignment says, and "of course" is ordinary English.
+TUTORIAL = re.compile(r"\bchapter\s+\d+\b|\bexercise\s+\d+\.\d+\b|\bas (?:we|you) (?:saw|did|built) in (?:the )?(?:video|previous|last)"
+                      r"|\bfollow(?:ing)? along\b|\bstarter (?:code|project|template|kit)\b"
+                      r"|\bsolutions? (?:is|are) (?:on|at|in) the (?:course|series|book)\b|\bfinished code for\b"
+                      r"|\b(?:this|the) (?:video|tutorial) series\b", re.I)
+SCRATCH = re.compile(r"\bfrom scratch\b|\b(?:designed|built|wrote|created|implemented|came up with)\b[^.;]{0,60}?\b(?:myself|on my own|by myself)\b", re.I)
+MANIFESTS = ("package.json", "pyproject.toml", "cargo.toml", "setup.py", "setup.cfg", "composer.json")
 SOLO = re.compile(r"\b(complete|entire|whole|all of the|single-handedly|on my own|by myself|alone)\b", re.I)
 COUNT_TESTS = re.compile(r"\b(\d{1,4})\s+(?:\w+\s+){0,3}?tests?\b", re.I)
 COVERAGE = re.compile(r"(\d{1,3})\s*%\s*(?:\w+\s+){0,3}?coverage|coverage of (\d{1,3})\s*%", re.I)
@@ -123,10 +133,12 @@ class ProjectAnalysis(object):
         self.injections = []     # (path, line, text)
         self.prior = "unknown"   # strong | partial | bulk | none | unknown
         self.build_cause = None
+        self.provenance = []     # (path, line_no, text): signs that the code is course or tutorial material
         if facts is not None:
             self._authorship()
             self._injections()
             self._build_cause()
+            self._provenance()
 
     # ----- authorship ---------------------------------------------------
     def mine(self, c):
@@ -280,6 +292,52 @@ class ProjectAnalysis(object):
             if INJECTION.search(c.subject):
                 self.injections.append(("commit " + c.sha[:7], 0, c.subject))
 
+    # ----- provenance ---------------------------------------------------
+    def _provenance(self):
+        """Course or tutorial material: tutorial wording in the README, a manifest or code comments, and a manifest
+        author who is not the candidate. Two or more marked lines raise a flag and a question; it never decides the
+        verdict (following a course is not lying, and an honest admission must not count against anyone)."""
+        f, src = self.facts, self.src
+        repo = f.name
+        readme = f.readme()
+        manifests = [p for p in f.files if "/" not in p and p.lower() in MANIFESTS]
+        hits = []
+        for path in ([readme] if readme else []) + manifests + f.source_files():
+            for i, line in enumerate(f.repo.file_lines(path) or [], 1):
+                if len(line) > 400:
+                    continue
+                prose = path == readme or path in manifests or COMMENT_LINE.match(line) or re.search(r"(//|#|/\*|<!--)\s*\S", line)
+                if prose and TUTORIAL.search(line):
+                    hits.append((path, i, line.strip()))
+                    if len(hits) >= 8:
+                        break
+        author = None
+        for path in manifests:
+            for i, line in enumerate(f.repo.file_lines(path) or [], 1):
+                m = re.match(r'\s*"?author"?\s*[:=]\s*"([^"]+)"', line)
+                if not m:
+                    continue
+                who = m.group(1)
+                emails = re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", who)
+                name = re.sub(r"<[^>]*>|\([^)]*\)", "", who).strip()
+                mine = any(self.ident._email_is_candidate(e) for e in emails) or (
+                    _usable_key(self.ident.name_key) and name_key(name) == self.ident.name_key) or \
+                    name.lower() in self.ident.handles
+                if name and not mine:
+                    author = (path, i, line.strip())
+                break
+        n = len({(p, i) for p, i, _t in hits})
+        self.heuristics.append(Heuristic("%s: lines marking course or tutorial material" % repo, n, "tutorial_lines",
+                                         "the code reads as course or tutorial material" if n >= H["tutorial_lines"][0]
+                                         else "no sign of course or tutorial material"))
+        if n < H["tutorial_lines"][0]:
+            return
+        self.provenance = hits + ([author] if author else [])
+        ev = [src.code(repo, p, i, i) for p, i, _t in hits[:2] + ([author] if author else [])]
+        quote = "; ".join("%s: \"%s\"" % (p, one_line(t, 70)) for p, _i, t in self.provenance[:2])
+        self.flags.append(("provenance", "The repository reads as course or tutorial material (%s)%s." % (
+            quote, "; the manifest names another author" if author else ""), ev))
+
     # ----- claims -------------------------------------------------------
     def check_claims(self):
         p, f, src = self.project, self.facts, self.src
@@ -369,6 +427,11 @@ class ProjectAnalysis(object):
                 main = self._main_source()
                 ev = [src.code(repo, main, 1, min(15, len(f.repo.file_lines(main) or [1])))] if main else []
                 results.append(("verified", ev, "no third-party dependency is declared"))
+        # 5b. "from scratch" / "designed it myself" vs course or tutorial material in the repository
+        if SCRATCH.search(text) and self.provenance:
+            p0, i0, t0 = self.provenance[0]
+            results.insert(0, ("contradicted", [src.code(repo, p, i, i) for p, i, _t in self.provenance[:2]],
+                               "the repository reads as course or tutorial material (%s: \"%s\")" % (p0, one_line(t0, 80))))
         # 6. sole authorship words vs history
         if SOLO.search(text) and getattr(self, "others", None):
             if self.line_share < H["line_share_owner"][0]:

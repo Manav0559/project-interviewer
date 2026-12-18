@@ -423,6 +423,18 @@ def test_ranking_states_exact_ties():
     assert [x["candidate"] for x in r] == ["c", "a", "b"]
     assert "tied on every ranking score with b" in r[1]["reason"] and "tied" not in r[0]["reason"]
 
+
+def test_tutorial_and_scratch_patterns():
+    from interviewer.analysis import TUTORIAL, SCRATCH, H
+    for line in ("// Chapter 3 - The server", "Solutions are on the course site.", "// Exercise 3.2: add a route",
+                 "As we saw in the video, the store keeps", "Finished code for the PlainStack series", "starter code"):
+        assert TUTORIAL.search(line), line
+    for line in ("Of course this could be faster", "Built for the course CS101 at our college", "Exercise 3: graphs",
+                 "chapters of a book reader app", "the video player component", "# follow the steps"):
+        assert not TUTORIAL.search(line), line
+    assert SCRATCH.search("Designed and built a Kanban board from scratch") and SCRATCH.search("Designed the card ordering scheme myself")
+    assert not SCRATCH.search("Built a CLI that converts timetables") and H["tutorial_lines"][0] == 2
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

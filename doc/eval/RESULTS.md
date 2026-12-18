@@ -528,3 +528,18 @@ foreign-key check was noticed, the reader answered almost as specifically as the
 for a parcel_id that didn't exist", against "I inserted an event with a parcel_id that didn't exist, and it went
 in"). The answers alone cannot separate them, so a reader who prepares from the history reaching Author is recorded
 as the known cost of never accusing a genuine author, and no judging change is made for it.
+- (next commit) Course or tutorial material (analysis.py `_provenance`, `TUTORIAL`, `SCRATCH`; heuristic
+  `tutorial_lines` = 2). Found in the live check: candidate 5's SprintBoard says "Chapter 3 - The server" in its
+  comments, "Solutions are on the course site" in its README, and "Finished code for the PlainStack series" with
+  another author in package.json, while the resume says "from scratch" and "designed ... myself". Before: neither
+  claim was tied to that evidence (the first was contradicted only by the history span, the second unverifiable) and
+  no question asked about it. After: two or more marked lines raise a flag and the question "Which parts came from
+  the course, and what did you change or add yourself?"; "from scratch" / "designed it myself" claims are
+  contradicted with the marked lines as evidence. Answers to that question are left out of the authorship verdict,
+  so an honest admission can never move anyone toward Not Author. False positives: no hit in the other eleven
+  sample repositories, the four public repositories or the ten odd-input candidates; unit tests check that "of
+  course", "for the course CS101" and "Exercise 3" do not match. Gate: units 35; correct verdicts on v2-v7
+  identical (12, 13, 16, 16, 15, 13); no Not Author; bars 4 and 5 unchanged; bar 1 is one answer lower on v5-v7
+  because the fixed answer sets still ask candidate 5's old claim question, which the system now replaces by the
+  provenance question (the eval matches it as a generic ownership question); trust 0/54; harness 18/18; clean-tree
+  Docker; odd-input candidates 20/20.

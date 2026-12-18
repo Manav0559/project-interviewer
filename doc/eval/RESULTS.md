@@ -614,7 +614,19 @@ Which rule kept a project from Author (project verdicts on answer sets v2-v9, cu
 The history gate holds back nervous authors and readers almost equally (63 and 65 projects), and no rule separates
 the two groups, so relaxing any of them for nervous authors would admit readers at the same rate. Nervous authors
 staying Inconclusive (never Not Author) is the intended cost of the system's caution; no change is made.
-- (next commit) AI review of 702b9fd, three real defects fixed with unit tests: "I copied it from a tutorial my
+- 1f10eaa: AI review of 702b9fd, three real defects fixed with unit tests: "I copied it from a tutorial my
   friend wrote" lost its disowning (a course phrase followed by a friend or someone else writing it is no longer
   removed); "a free online course" and "a beginner's course" were missed (up to three words may describe the
   course). Gate identical to 702b9fd on v2-v9.
+- (next commit) AI help with one part is not disowning the work. e13 (e12's history and resume; answers saying
+  "ChatGPT generated the SQL schema for me, I wrote the rest" and "Copilot wrote that part, the tests") was judged Not
+  Author in both modes, because "chatgpt generated" and "copilot wrote" matched the disowning pattern with no object.
+  Now an AI tool disowns only with a whole-work object ("ChatGPT wrote it", "Copilot did everything", "the AI made the
+  whole project", "... most of it"), and a named part ("that part", "the schema", "the tests") is not disowning. The
+  unit test that expected "ChatGPT wrote that part" to disown is changed deliberately. e13: Inconclusive in both
+  modes (in the gate).
+
+### Pre-registered (18 Dec), before answer set v10 is run
+v10: the v9 prompt, committed unread with this entry. The AI-help change is measured once on v10 against 1f10eaa:
+adopted only if no genuine author is judged Not Author, bars 4 and 5 are not lowered, and correct verdicts are at
+least 1f10eaa's. Otherwise it is reverted.

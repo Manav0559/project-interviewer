@@ -91,8 +91,12 @@ def test_uncertainty_is_not_disowning():
         j = J.judge(None, text, set(), {})
         assert j.quality != "dodge", text
     assert J.judge(None, "I copied it from a tutorial.", set(), {}).quality != "dodge"   # learning is not disowning
+    for text in ("Honestly ChatGPT wrote that part.", "ChatGPT generated the SQL schema for me, I wrote the rest.",
+                 "Copilot wrote that part, the tests, and I fixed them up."):    # AI help with a part is not disowning
+        assert J.judge(None, text, set(), {}).quality != "dodge", text
     for text in ("My friend wrote most of it, I only did the styling.", "I copied it from my senior's repo.",
-                 "Honestly ChatGPT wrote that part.", "I didn't implement it myself.", "Copilot helped me write most of this."):
+                 "Honestly ChatGPT wrote it.", "I didn't implement it myself.", "Copilot helped me write most of this.",
+                 "ChatGPT made the whole project."):
         assert J.judge(None, text, set(), {}).quality == "dodge", text
 
 

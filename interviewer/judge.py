@@ -17,8 +17,8 @@ NON_ANSWER = re.compile(
     r"i forgot|idk|n/?a|nothing|-+|\.+)\W*$", re.I)
 # Saying the work was not one's own. Only this counts against ownership ("dodge"): uncertainty is not disowning.
 DODGE = re.compile(r"\b(someone else|my (friend|teammate|senior|brother|sister) (did|wrote|made|built) (it|this|that|most|all|the)|"
-                   r"(copied|took) (it|this|the code|most of it)? ?from|chatgpt (wrote|made|generated)|"
-                   r"(ai|copilot|claude|gemini) (wrote|generated|made)|"
+                   r"(copied|took) (it|this|the code|most of it)? ?from|"
+                   r"(chatgpt|the ai|an ai|ai|copilot|claude|gemini) (wrote|generated|made|did) (it|this|that|everything|the whole (thing|project|app|code)|all of it|most of it)(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|tests|one|schema|query|queries|regex|script|style|styles|css|doc|docs|readme|comment|comments|boilerplate|config))|"
                    r"(the|my) (team|teammates|group|friends?) (did|wrote|built|made) (most|all|almost all|the (main|core|backend))|"
                    r"i (only|mainly|just) (did|worked on) the (styling|css|readme|docs|ui colou?rs)|(it'?s|it is|that'?s|this is) not (my (own )?(code|work|project)|mine)(?! to)|"
                    r"i did ?n[o']?t (write|build|make|implement|code) (it|this|that|most of it|any of it)( myself)?(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|one|code path))|"

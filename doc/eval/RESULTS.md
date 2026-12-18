@@ -711,3 +711,12 @@ The review fixes (b69b0ad and the per-file guard) were checked on read sets only
 model B, requested before this entry and not yet opened) measures them once against 6169a36: adopted only if no
 genuine author is judged Not Author, bars 4 and 5 are not lowered and correct verdicts are at least 6169a36's;
 otherwise reverted to a30cfda's rule.
+
+Finding, not adopted (readers' false Author): replaying the reader interviews that reach Author on v10-v12, almost
+every history answer that passes cites the record as its source ("The commit says...", "The fix description ties it
+to..."). Over v2-v12 such a phrase appears in 82 of 264 reader history answers and in none of the 528 genuine ones
+(47 of 264 with reporting verbs only); not counting those answers as history answers would turn 8 reader Author
+verdicts Inconclusive with no genuine verdict changed. But in the 18 live AI-played interviews (independent agents,
+two live readers reaching Author) the phrase occurs 0 times: it is how the writer of the answer sets phrases readers,
+not how readers answer, and every blind set so far comes from that writer. Not adopted, for the same reason as the
+first-person finding.

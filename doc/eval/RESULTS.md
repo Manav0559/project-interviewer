@@ -552,7 +552,7 @@ cost of never accusing a genuine author, and no judging change is made for it.
   generated with Vite"), so both now need a course, series, tutorial, book or lesson named; and the provenance
   follow-up question (kind provenance_f) was still counted in the verdict, so every provenance kind is now left
   out. Candidate 5 still flagged; gate identical to f583142.
-- (next commit) Honest admission and claim targeting. A new odd-input candidate (e11: a single 330-line commit,
+- 460402c: honest admission and claim targeting. A new odd-input candidate (e11: a single 330-line commit,
   course-marked README and comments, "from scratch" on the resume) whose answers admit the course outside the
   provenance question ("I copied it from the course videos", "I followed a tutorial and typed it in") and are
   otherwise vague was judged Not Author in both modes: those answers rated as disowning the work, which with a bulk
@@ -562,3 +562,20 @@ cost of never accusing a genuine author, and no judging change is made for it.
   on. Also: "designed X myself" is contradicted only by a marked line or file about X (candidate 5's ordering claim
   now cites lib/position.js "Chapter 2 - Ordering cards"); "from scratch" by any marked line. Gate identical to
   8f06b5d; units 37; odd-input candidates 22/22.
+
+### Measured once on v8 (unread until now), by the rule pre-registered in 2d68b46
+The course-material changes (f583142, 8f06b5d, 460402c) against the code before them (000ed9e):
+
+| | before (000ed9e) | after (460402c) |
+|---|---|---|
+| correct verdicts (of 24) | 14 | 14 |
+| genuine author judged Not Author | 0 | 0 |
+| bar 1 fluent strong/partial | 69.8% | 69.8% |
+| bar 2 nervous same as fluent | 52.1% | 51.0% |
+| bar 3 reader strong on history | 12.0% | 12.0% |
+| bar 4 bluffer strong | 0.0% | 0.0% |
+| bar 5 bluffer strong/partial | 5.2% | 5.2% |
+
+The rule holds (no Not Author, bars 4 and 5 not lowered, correct verdicts not fewer): adopted. The only change is one
+of candidate 5's nervous answers (the old claim question no longer asked). v8 is now read; it also shows bar 3 above
+its 10% limit on a fresh set with the current history gate (3 of 25 reader history answers strong).

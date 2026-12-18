@@ -766,3 +766,10 @@ toward caution (Inconclusive), never toward accusing a genuine author.
 v14 becomes a design set: the gap above concerns the loop's main goal (fair results across answer writers), so the
 "not tuned on" line is superseded. Any change from it is measured once on v15 (writer model A, same prompt, requested
 now and committed unread before any judge change).
+- 964081c (AI review of e974519, four findings, all fixed): a teammate's commit that deletes or changes without
+  additions a file of the candidate's (or a binary file) no longer counts; shares are also taken by file name, since
+  history is read without rename detection (edge candidate e19: a teammate moves the candidate's search file to
+  another folder and fixes it; e974519 wrongly contradicted the claim, this code keeps it verified); two-letter names
+  ("Li") and letters of any script are matched. Claim statuses of all 42 sample claims are now pinned in
+  tests/expected_claims.txt and compared by the gate. Gate: units 41, v2-v14 identical, no Not Author, trust 0/54,
+  harness 18/18, clean-tree Docker, odd-input candidates 38/38, claims as pinned.

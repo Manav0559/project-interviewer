@@ -601,3 +601,16 @@ lowered, and correct verdicts are at least the earlier code's. Otherwise it is r
 every verdict the same; no Not Author). The rule holds: adopted (the change affects only answers that name a course,
 which this set does not contain). Verdicts on v9: fluent authors reach Author 5 of 6, nervous authors 0 of 6,
 readers a false Author 2 of 6, bluffers 0 of 6.
+
+### Finding, no code change: why nervous authors stay Inconclusive (v2-v9)
+Which rule kept a project from Author (project verdicts on answer sets v2-v9, current code):
+
+| rule that blocked Author | fluent author | nervous author | reader |
+|---|---|---|---|
+| history gate (no history answer that counts) | 31 | 63 | 65 |
+| answers not specific enough | 7 | 11 | 1 |
+| thin history, answers not enough | 8 | 8 | 7 |
+
+The history gate holds back nervous authors and readers almost equally (63 and 65 projects), and no rule separates
+the two groups, so relaxing any of them for nervous authors would admit readers at the same rate. Nervous authors
+staying Inconclusive (never Not Author) is the intended cost of the system's caution; no change is made.

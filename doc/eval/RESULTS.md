@@ -558,8 +558,8 @@ cost of never accusing a genuine author, and no judging change is made for it.
   otherwise vague was judged Not Author in both modes: those answers rated as disowning the work, which with a bulk
   history is a route to Not Author (the route existed before f583142 too). Now, in a project marked as course
   material, a disowning answer that names the course, tutorial, videos or series is left out of the verdict, since
-  the overclaim is already a contradicted claim. e11: Inconclusive in both modes, and it is part of the gate from now
-  on. Also: "designed X myself" is contradicted only by a marked line or file about X (candidate 5's ordering claim
+  the overclaim is already a contradicted claim (this exclusion applies only in a project marked as course material; see the next entry for
+  all projects). e11: Inconclusive in both modes, and it is part of the gate from now on. Also: "designed X myself" is contradicted only by a marked line or file about X (candidate 5's ordering claim
   now cites lib/position.js "Chapter 2 - Ordering cards"); "from scratch" by any marked line. Gate identical to
   8f06b5d; units 37; odd-input candidates 22/22.
 
@@ -578,4 +578,20 @@ The course-material changes (f583142, 8f06b5d, 460402c) against the code before 
 
 The rule holds (no Not Author, bars 4 and 5 not lowered, correct verdicts not fewer): adopted. The only change is one
 of candidate 5's nervous answers (the old claim question no longer asked). v8 is now read; it also shows bar 3 above
-its 10% limit on a fresh set with the current history gate (3 of 25 reader history answers strong).
+its 10% limit on a fresh set with the current answer judge (3 of 25 reader history answers strong). Verdicts on v8
+(after): fluent authors reach Author 5 of 6, nervous authors 1 of 6, readers reach a false Author 4 of 6, bluffers 0
+of 6; no Not Author for anyone.
+
+- (next commit) Learning from a course is never disowning, in any project (judge.py `COURSE`). e12 (e11 without the
+  course marks in the code: same bulk commit, resume and admitting answers) was judged Not Author in both modes:
+  "followed a tutorial" and "copied it from the course videos" matched the disowning pattern, so the same honest
+  answer was treated differently depending on whether the course left comments in the code. Now a course, tutorial,
+  video, series or book named as the source is removed before the disowning check; the answer explanation notes it
+  ("noted; learning from one is not counted as disowning the work"); "copied it from my friend", "ChatGPT wrote it"
+  and "it's not my code" still disown. e11 and e12: Inconclusive in both modes (both in the gate). Answer sets v2-v8
+  identical; units 38; odd-input candidates 24/24.
+
+### Pre-registered (18 Dec), before answer set v9 is run
+v9: the v8 prompt (with the JSON line in both parts), committed unread in 8b8ca7f. The change above is measured once
+on v9 against the code before it: adopted only if no genuine author is judged Not Author, bars 4 and 5 are not
+lowered, and correct verdicts are at least the earlier code's. Otherwise it is reverted.

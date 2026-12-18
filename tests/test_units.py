@@ -90,7 +90,8 @@ def test_uncertainty_is_not_disowning():
                  "I didn't implement that part; I only handled user testing."):
         j = J.judge(None, text, set(), {})
         assert j.quality != "dodge", text
-    for text in ("My friend wrote most of it, I only did the styling.", "I copied it from a tutorial.",
+    assert J.judge(None, "I copied it from a tutorial.", set(), {}).quality != "dodge"   # learning is not disowning
+    for text in ("My friend wrote most of it, I only did the styling.", "I copied it from my senior's repo.",
                  "Honestly ChatGPT wrote that part.", "I didn't implement it myself.", "Copilot helped me write most of this."):
         assert J.judge(None, text, set(), {}).quality == "dodge", text
 
@@ -453,6 +454,17 @@ def test_myself_claims_need_a_marked_line_about_the_feature():
     assert marked_lines("Designed the card ordering scheme myself", prov) == [prov[1]]
     assert marked_lines("Designed the login flow myself", prov) == []
     assert marked_lines("Built the whole board from scratch", prov) == prov
+
+
+def test_course_admission_is_never_disowning():
+    from interviewer.judge import COURSE, DODGE
+    def disowning(t):
+        return bool(DODGE.search(COURSE.sub(" ", t)))
+    for t in ("I copied it from the course videos and then changed a few things.", "Honestly I followed a tutorial series.",
+              "It came from the course, I followed a tutorial and typed it in.", "I was going along with a video series"):
+        assert not disowning(t), t
+    for t in ("I copied it from my friend.", "ChatGPT wrote it.", "My friend wrote most of it.", "It's not my code."):
+        assert disowning(t), t
 
 if __name__ == "__main__":
     for k, v in list(globals().items()):

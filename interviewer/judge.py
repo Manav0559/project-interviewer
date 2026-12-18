@@ -17,13 +17,19 @@ NON_ANSWER = re.compile(
     r"i forgot|idk|n/?a|nothing|-+|\.+)\W*$", re.I)
 # Saying the work was not one's own. Only this counts against ownership ("dodge"): uncertainty is not disowning.
 DODGE = re.compile(r"\b(someone else|my (friend|teammate|senior|brother|sister) (did|wrote|made|built) (it|this|that|most|all|the)|"
-                   r"(copied|took) (it|this|the code|most of it)? ?from|followed a tutorial|chatgpt (wrote|made|generated)|"
+                   r"(copied|took) (it|this|the code|most of it)? ?from|chatgpt (wrote|made|generated)|"
                    r"(ai|copilot|claude|gemini) (wrote|generated|made)|"
                    r"(the|my) (team|teammates|group|friends?) (did|wrote|built|made) (most|all|almost all|the (main|core|backend))|"
                    r"i (only|mainly|just) (did|worked on) the (styling|css|readme|docs|ui colou?rs)|(it'?s|it is|that'?s|this is) not (my (own )?(code|work|project)|mine)(?! to)|"
                    r"i did ?n[o']?t (write|build|make|implement|code) (it|this|that|most of it|any of it)( myself)?(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|one|code path))|"
                    r"(copilot|chatgpt|claude|gemini|the ai|an ai) (helped me )?(write|wrote|generate|generated|did|made) (most|all|almost all)|"
                    r"my (friend|teammate|senior|brother|sister) (implemented|built|coded) (it|this|that|most|all)(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|one)))\b", re.I)
+# Learning from a course, tutorial, video or book is not disowning: an honest "I followed a tutorial" is noted but never
+# counted against ownership (a claim it contradicts is recorded as a contradicted claim instead)
+COURSE = re.compile(r"\b(?:(?:copied|took|got|typed) (?:it|this|that|the code|most of it|parts of it)? ?(?:in )?from|"
+                    r"(?:followed|following|went along with|was going along with|used)|(?:it )?came from|based on|is from)"
+                    r" (?:a|an|the|some|this|that|my)? ?(?:online |youtube |udemy |video |free )?"
+                    r"(?:course|tutorial|video|series|book|lesson|bootcamp|class)(?:es|s)?\b", re.I)
 FIRST_PERSON = re.compile(r"\b(i|my|we|our|i'm|i've)\b", re.I)
 HYPOTHETICAL = re.compile(r"\b(i'?d|i would|you would|would (be|use|add|need)|could (be|use)|typically|usually|generally|"
                           r"in general|best practices?|normally|standard (approach|practice)|ideally)\b", re.I)
@@ -199,7 +205,8 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
         if re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", low) and not re.search(
                 r"\b(no|not|never|without|did ?n[o']?t|didn't|wasn't|isn't|haven't)\b[^.]{0,40}" + re.escape(term), low):
             j.contradictions.append(("the answer mentions %s, which is not in the repository" % term, ev))
-    dodge = bool(DODGE.search(text))
+    j.course_admission = bool(COURSE.search(text))
+    dodge = bool(DODGE.search(COURSE.sub(" ", text)))
     j.unsure = bool(UNSURE.search(text))
     j.outsider = bool(OUTSIDER.search(text))
     j.experience = bool(EXPERIENCE.search(text))
@@ -271,6 +278,8 @@ def describe(j, question):
         parts.append("it names %s from the repository" % ", ".join(j.grounded[:5]))
     if question is not None and question.level >= 3 and j.quality in ("strong", "partial"):
         parts.append("a reason is given" if j.reasoning else "no reason is given for the choice")
+    if getattr(j, "course_admission", False) and j.quality != "dodge":
+        parts.append("the candidate said parts came from a course or tutorial (noted; learning from one is not counted as disowning the work)")
     if getattr(j, "unsure", False) and j.quality != "dodge":
         parts.append("the candidate said they were unsure (uncertainty is not counted against ownership)")
     if j.contradictions:

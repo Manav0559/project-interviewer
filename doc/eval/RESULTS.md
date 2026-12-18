@@ -701,7 +701,7 @@ limit, the weakest point on this set; fluent authors reach Author 3 of 6, nervou
   Known limit, not changed: two genuine claims stay "not checkable" because the repository words differ from the
   resume's (logtally "malformed lines" vs commit "skip bad lines"; pagesim "regression script" vs tests/run.sh); an
   unverifiable claim never affects a verdict.
-- (next commit) per-file guard: the share is now taken per file, so a large file the teammates own cannot outweigh the
+- f34cc6c: per-file guard: the share is now taken per file, so a large file the teammates own cannot outweigh the
   candidate's own feature file. New edge candidate e17 (the candidate's commit names the search in other words; the
   teammate's two fixes also change a 300-line router the teammate owns): the code of b69b0ad wrongly contradicted the
   claim, this code keeps it verified. The heuristic's description now reads on its own.

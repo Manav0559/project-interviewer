@@ -1,0 +1,619 @@
+[
+{
+"claim": "Built a course catalog backed by PostgreSQL",
+"technology": "PostgreSQL",
+"supported": true,
+"files": {
+"app/db.py": "import os\nimport psycopg\n\ndef connect():\n    return psycopg.connect(os.environ[\"DATABASE_URL\"])",
+"requirements.txt": "fastapi\npsycopg[binary]"
+}
+},
+{
+"claim": "Stored user profiles in MongoDB",
+"technology": "MongoDB",
+"supported": false,
+"files": {
+"src/db.js": "const Database = require('better-sqlite3');\nconst db = new Database('app.sqlite');\nmodule.exports = db;",
+"package.json": "{\"dependencies\":{\"better-sqlite3\":\"^11.0.0\"}}"
+}
+},
+{
+"claim": "Used Redis for API response caching",
+"technology": "Redis",
+"supported": true,
+"files": {
+"cache.py": "import redis\ncache = redis.Redis.from_url('redis://localhost:6379/0')\ndef get_item(key):\n    return cache.get(key)",
+"requirements.txt": "redis\nflask"
+}
+},
+{
+"claim": "Added Redis caching for database lookups",
+"technology": "Redis",
+"supported": false,
+"files": {
+"src/cache.ts": "const cache = new Map<string, string>();\nexport function get(key: string) {\n  return cache.get(key);\n}",
+"package.json": "{\"dependencies\":{\"express\":\"^4.18.0\"}}"
+}
+},
+{
+"claim": "Persisted application records in MySQL",
+"technology": "MySQL",
+"supported": true,
+"files": {
+"pom.xml": "<dependencies>\n  <dependency><groupId>com.mysql</groupId><artifactId>mysql-connector-j</artifactId><version>8.3.0</version></dependency>\n</dependencies>",
+"src/main/java/app/Db.java": "String url = \"jdbc:mysql://localhost:3306/shop\";\nConnection db = DriverManager.getConnection(url, user, password);"
+}
+},
+{
+"claim": "Used MongoDB to store recipe data",
+"technology": "MongoDB",
+"supported": true,
+"files": {
+"requirements.txt": "pymongo\nflask",
+"recipes/store.py": "from pymongo import MongoClient\nclient = MongoClient('mongodb://localhost:27017')\nrecipes = client.meals.recipes\ndef add(recipe):\n    recipes.insert_one(recipe)"
+}
+},
+{
+"claim": "Used SQLite for a local-first notes app",
+"technology": "SQLite",
+"supported": true,
+"files": {
+"lib/storage.dart": "import 'package:sqflite/sqflite.dart';\nFuture<Database> openNotes() => openDatabase('notes.db', version: 1);",
+"pubspec.yaml": "dependencies:\n  flutter:\n    sdk: flutter\n  sqflite: ^2.3.0"
+}
+},
+{
+"claim": "Used PostgreSQL for event storage",
+"technology": "PostgreSQL",
+"supported": false,
+"files": {
+"src/store.go": "db, err := sql.Open(\"sqlite3\", \"./events.db\")\nif err != nil { log.Fatal(err) }\nrows, err := db.Query(\"SELECT id, name FROM events\")",
+"go.mod": "require github.com/mattn/go-sqlite3 v1.14.22"
+}
+},
+{
+"claim": "Added a RabbitMQ queue for email jobs",
+"technology": "RabbitMQ",
+"supported": true,
+"files": {
+"worker.py": "import pika\nconnection = pika.BlockingConnection(pika.ConnectionParameters('localhost'))\nchannel = connection.channel()\nchannel.queue_declare(queue='emails')",
+"requirements.txt": "pika\ncelery"
+}
+},
+{
+"claim": "Processed background tasks with Celery and Redis",
+"technology": "Celery",
+"supported": true,
+"files": {
+"tasks.py": "from celery import Celery\napp = Celery('tasks', broker='redis://localhost:6379/0')\n@app.task\ndef send_digest(user_id):\n    print(user_id)",
+"requirements.txt": "celery\nredis"
+}
+},
+{
+"claim": "Implemented background work with Kafka",
+"technology": "Kafka",
+"supported": false,
+"files": {
+"src/worker.js": "const amqp = require('amqplib');\nconst conn = await amqp.connect('amqp://localhost');\nconst ch = await conn.createChannel();\nawait ch.assertQueue('jobs');",
+"package.json": "{\"dependencies\":{\"amqplib\":\"^0.10.0\"}}"
+}
+},
+{
+"claim": "Published telemetry events to Kafka",
+"technology": "Kafka",
+"supported": true,
+"files": {
+"go.mod": "require github.com/segmentio/kafka-go v0.4.47",
+"internal/events/producer.go": "w := kafka.NewWriter(kafka.WriterConfig{Brokers: []string{\"localhost:9092\"}, Topic: \"telemetry\"})\n_ = w.WriteMessages(ctx, kafka.Message{Value: payload})"
+}
+},
+{
+"claim": "Added GitHub login with OAuth",
+"technology": "OAuth",
+"supported": true,
+"files": {
+"src/auth.ts": "import { Strategy as GitHubStrategy } from 'passport-github2';\npassport.use(new GitHubStrategy({ clientID, clientSecret, callbackURL }, verify));",
+"package.json": "{\"dependencies\":{\"passport\":\"^0.7.0\",\"passport-github2\":\"^0.1.12\"}}"
+}
+},
+{
+"claim": "Secured API routes using JWT authentication",
+"technology": "JWT",
+"supported": true,
+"files": {
+"auth.py": "from jose import jwt\n\ndef issue_token(user_id):\n    return jwt.encode({'sub': str(user_id)}, SECRET, algorithm='HS256')",
+"requirements.txt": "python-jose[cryptography]\nfastapi"
+}
+},
+{
+"claim": "Added Firebase Authentication to the mobile app",
+"technology": "Firebase Authentication",
+"supported": false,
+"files": {
+"android/app/src/main/java/com/example/Login.kt": "val account = GoogleSignIn.getClient(this, gso)\naccount.signInIntent.also { launcher.launch(it) }",
+"app/build.gradle": "dependencies {\n    implementation(\"com.google.android.gms:play-services-auth:21.0.0\")\n}"
+}
+},
+{
+"claim": "Used bcrypt to hash account passwords",
+"technology": "bcrypt",
+"supported": true,
+"files": {
+"src/users.rb": "require 'bcrypt'\ndef password_hash(password)\n  BCrypt::Password.create(password)\nend",
+"Gemfile": "gem 'bcrypt'\ngem 'sinatra'"
+}
+},
+{
+"claim": "Packaged the API with Docker",
+"technology": "Docker",
+"supported": true,
+"files": {
+"Dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install -r requirements.txt\nCOPY . .\nCMD [\"python\", \"app.py\"]"
+}
+},
+{
+"claim": "Containerized the web app with Docker",
+"technology": "Docker",
+"supported": false,
+"files": {
+"Procfile": "web: bundle exec puma -C config/puma.rb",
+"Gemfile": "source 'https://rubygems.org'\ngem 'sinatra'\ngem 'puma'"
+}
+},
+{
+"claim": "Deployed the app to Kubernetes",
+"technology": "Kubernetes",
+"supported": true,
+"files": {
+"deploy/app.yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: study-api\nspec:\n  replicas: 2",
+"deploy/service.yaml": "apiVersion: v1\nkind: Service\nmetadata:\n  name: study-api"
+}
+},
+{
+"claim": "Orchestrated containers with Docker Compose",
+"technology": "Docker Compose",
+"supported": true,
+"files": {
+"compose.yaml": "services:\n  api:\n    build: .\n    ports: [\"8000:8000\"]\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_DB: app"
+}
+},
+{
+"claim": "Hosted the project on AWS using S3",
+"technology": "AWS S3",
+"supported": true,
+"files": {
+"src/upload.py": "import boto3\ns3 = boto3.client('s3')\ndef save(key, body):\n    s3.put_object(Bucket='student-uploads', Key=key, Body=body)",
+"requirements.txt": "boto3\nflask"
+}
+},
+{
+"claim": "Deployed the application to Google Cloud Run",
+"technology": "Google Cloud Run",
+"supported": false,
+"files": {
+"render.yaml": "services:\n  - type: web\n    name: study-api\n    runtime: python\n    startCommand: uvicorn app:app",
+"requirements.txt": "fastapi\nuvicorn"
+}
+},
+{
+"claim": "Provisioned cloud resources with Terraform",
+"technology": "Terraform",
+"supported": true,
+"files": {
+"infra/main.tf": "resource \"aws_s3_bucket\" \"uploads\" {\n  bucket = \"student-demo-uploads\"\n}",
+"infra/variables.tf": "variable \"region\" {\n  type    = string\n  default = \"us-east-1\"\n}"
+}
+},
+{
+"claim": "Automated builds and tests using GitHub Actions",
+"technology": "GitHub Actions",
+"supported": true,
+"files": {
+".github/workflows/test.yml": "name: tests\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm ci && npm test"
+}
+},
+{
+"claim": "Set up CI builds with GitLab CI",
+"technology": "GitLab CI",
+"supported": false,
+"files": {
+".github/workflows/ci.yml": "name: ci\non: [push]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: cargo test"
+}
+},
+{
+"claim": "Wrote unit tests with pytest",
+"technology": "pytest",
+"supported": true,
+"files": {
+"tests/test_math.py": "import pytest\nfrom app.maths import add\n\ndef test_add():\n    assert add(2, 3) == 5",
+"requirements.txt": "pytest\nfastapi"
+}
+},
+{
+"claim": "Tested the frontend with Jest",
+"technology": "Jest",
+"supported": true,
+"files": {
+"src/sum.test.js": "const sum = require('./sum');\ntest('adds values', () => {\n  expect(sum(2, 3)).toBe(5);\n});",
+"package.json": "{\"scripts\":{\"test\":\"jest\"},\"devDependencies\":{\"jest\":\"^29.7.0\"}}"
+}
+},
+{
+"claim": "Used JUnit for service tests",
+"technology": "JUnit",
+"supported": false,
+"files": {
+"src/test/java/app/PriceTest.java": "import org.testng.annotations.Test;\nimport static org.testng.Assert.assertEquals;\npublic class PriceTest {\n  @Test public void rounds() { assertEquals(2, 2); }\n}",
+"pom.xml": "<dependency><groupId>org.testng</groupId><artifactId>testng</artifactId><version>7.9.0</version></dependency>"
+}
+},
+{
+"claim": "Built the API using Flask",
+"technology": "Flask",
+"supported": true,
+"files": {
+"app.py": "from flask import Flask, jsonify\napp = Flask(__name__)\n@app.get('/health')\ndef health():\n    return jsonify(status='ok')",
+"requirements.txt": "Flask\nSQLAlchemy"
+}
+},
+{
+"claim": "Created a JSON API with FastAPI",
+"technology": "FastAPI",
+"supported": true,
+"files": {
+"main.py": "from fastapi import FastAPI\napp = FastAPI()\n@app.get('/ping')\ndef ping():\n    return {'ok': True}",
+"requirements.txt": "fastapi\nuvicorn[standard]"
+}
+},
+{
+"claim": "Implemented backend routes using Express",
+"technology": "Express",
+"supported": false,
+"files": {
+"src/main.go": "package main\nimport \"net/http\"\nfunc main() {\n  http.HandleFunc(\"/health\", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(\"ok\")) })\n  http.ListenAndServe(\":8080\", nil)\n}",
+"go.mod": "module example.com/health\n\ngo 1.22"
+}
+},
+{
+"claim": "Developed server endpoints with Spring Boot",
+"technology": "Spring Boot",
+"supported": true,
+"files": {
+"pom.xml": "<dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>",
+"src/main/java/app/HealthController.java": "@RestController\nclass HealthController {\n  @GetMapping(\"/health\")\n  Map<String, String> health() { return Map.of(\"status\", \"ok\"); }\n}"
+}
+},
+{
+"claim": "Built a dashboard with React",
+"technology": "React",
+"supported": true,
+"files": {
+"src/App.jsx": "import { useState } from 'react';\nexport default function App() {\n  const [count, setCount] = useState(0);\n  return <button onClick={() => setCount(count + 1)}>{count}</button>;\n}",
+"package.json": "{\"dependencies\":{\"react\":\"^18.2.0\",\"react-dom\":\"^18.2.0\"}}"
+}
+},
+{
+"claim": "Built the interface with Vue",
+"technology": "Vue",
+"supported": false,
+"files": {
+"src/App.svelte": "<script>\n  let count = 0;\n</script>\n<button on:click={() => count += 1}>{count}</button>",
+"package.json": "{\"devDependencies\":{\"svelte\":\"^4.2.0\",\"vite\":\"^5.0.0\"}}"
+}
+},
+{
+"claim": "Created interactive pages with Angular",
+"technology": "Angular",
+"supported": true,
+"files": {
+"src/app/app.component.ts": "import { Component } from '@angular/core';\n@Component({ selector: 'app-root', template: '<h1>{{ title }}</h1>' })\nexport class AppComponent { title = 'Campus'; }",
+"package.json": "{\"dependencies\":{\"@angular/core\":\"^17.0.0\",\"rxjs\":\"^7.8.0\"}}"
+}
+},
+{
+"claim": "Used Tailwind CSS for responsive layouts",
+"technology": "Tailwind CSS",
+"supported": true,
+"files": {
+"tailwind.config.js": "module.exports = { content: ['./src/**/*.{html,js,ts,jsx,tsx}'], theme: { extend: {} }, plugins: [] };",
+"src/index.html": "<main class=\"mx-auto max-w-3xl p-4 md:p-8\">\n  <h1 class=\"text-2xl font-bold\">Projects</h1>\n</main>"
+}
+},
+{
+"claim": "Built a web UI with Bootstrap",
+"technology": "Bootstrap",
+"supported": false,
+"files": {
+"src/styles.css": "@import 'tailwindcss';\n.card { @apply rounded-lg border p-4 shadow-sm; }",
+"package.json": "{\"devDependencies\":{\"tailwindcss\":\"^3.4.0\",\"vite\":\"^5.0.0\"}}"
+}
+},
+{
+"claim": "Used SQLAlchemy to map database records",
+"technology": "SQLAlchemy",
+"supported": true,
+"files": {
+"models.py": "from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\nclass Base(DeclarativeBase): pass\nclass Book(Base):\n    __tablename__ = 'books'\n    id: Mapped[int] = mapped_column(primary_key=True)",
+"requirements.txt": "sqlalchemy\npsycopg[binary]"
+}
+},
+{
+"claim": "Used Prisma as the application's ORM",
+"technology": "Prisma",
+"supported": false,
+"files": {
+"src/models.py": "from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\nclass Base(DeclarativeBase): pass\nclass Note(Base):\n    __tablename__ = 'notes'\n    id: Mapped[int] = mapped_column(primary_key=True)",
+"requirements.txt": "sqlalchemy\nalembic"
+}
+},
+{
+"claim": "Mapped entities to tables with Hibernate",
+"technology": "Hibernate",
+"supported": true,
+"files": {
+"pom.xml": "<dependency><groupId>org.hibernate.orm</groupId><artifactId>hibernate-core</artifactId><version>6.4.0.Final</version></dependency>",
+"src/main/java/app/Student.java": "@Entity\n@Table(name = \"students\")\npublic class Student {\n  @Id @GeneratedValue private Long id;\n  private String name;\n}"
+}
+},
+{
+"claim": "Used Entity Framework Core for persistence",
+"technology": "Entity Framework Core",
+"supported": true,
+"files": {
+"App.csproj": "<PackageReference Include=\"Microsoft.EntityFrameworkCore.Sqlite\" Version=\"8.0.0\" />",
+"Data/NotesContext.cs": "public class NotesContext : DbContext {\n  public DbSet<Note> Notes => Set<Note>();\n  protected override void OnConfiguring(DbContextOptionsBuilder b) => b.UseSqlite(\"Data Source=notes.db\");\n}"
+}
+},
+{
+"claim": "Trained an image classifier with PyTorch",
+"technology": "PyTorch",
+"supported": true,
+"files": {
+"train.py": "import torch\nfrom torch import nn\nmodel = nn.Sequential(nn.Flatten(), nn.Linear(784, 10))\noptimizer = torch.optim.Adam(model.parameters())",
+"requirements.txt": "torch\ntorchvision"
+}
+},
+{
+"claim": "Used TensorFlow for a text classifier",
+"technology": "TensorFlow",
+"supported": false,
+"files": {
+"classifier.py": "from sklearn.linear_model import LogisticRegression\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nvectorizer = TfidfVectorizer()\nmodel = LogisticRegression()",
+"requirements.txt": "scikit-learn\npandas"
+}
+},
+{
+"claim": "Built a recommendation prototype with scikit-learn",
+"technology": "scikit-learn",
+"supported": true,
+"files": {
+"recommend.py": "from sklearn.neighbors import NearestNeighbors\nmodel = NearestNeighbors(n_neighbors=5)\nmodel.fit(item_vectors)",
+"requirements.txt": "scikit-learn\nnumpy"
+}
+},
+{
+"claim": "Developed an Android app using Kotlin",
+"technology": "Kotlin",
+"supported": true,
+"files": {
+"app/src/main/java/com/demo/MainActivity.kt": "class MainActivity : AppCompatActivity() {\n  override fun onCreate(savedInstanceState: Bundle?) {\n    super.onCreate(savedInstanceState)\n    setContentView(R.layout.activity_main)\n  }\n}",
+"app/build.gradle": "plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }"
+}
+},
+{
+"claim": "Built a cross-platform app with Flutter",
+"technology": "Flutter",
+"supported": true,
+"files": {
+"pubspec.yaml": "name: campus_app\ndependencies:\n  flutter:\n    sdk: flutter\n  http: ^1.2.0",
+"lib/main.dart": "import 'package:flutter/material.dart';\nvoid main() => runApp(const MaterialApp(home: Text('Campus')));"
+}
+},
+{
+"claim": "Created an iOS interface with SwiftUI",
+"technology": "SwiftUI",
+"supported": false,
+"files": {
+"app/src/main/java/com/demo/HomeActivity.kt": "class HomeActivity : AppCompatActivity() {\n  override fun onCreate(state: Bundle?) {\n    super.onCreate(state)\n    setContentView(R.layout.home)\n  }\n}",
+"app/build.gradle": "plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }"
+}
+},
+{
+"claim": "Added live updates over WebSockets",
+"technology": "WebSockets",
+"supported": true,
+"files": {
+"server.js": "const { Server } = require('socket.io');\nconst io = new Server(httpServer);\nio.on('connection', socket => socket.emit('welcome', { online: true }));",
+"package.json": "{\"dependencies\":{\"socket.io\":\"^4.7.0\",\"express\":\"^4.18.0\"}}"
+}
+},
+{
+"claim": "Used SignalR for real-time chat",
+"technology": "SignalR",
+"supported": true,
+"files": {
+"ChatHub.cs": "public class ChatHub : Hub {\n  public async Task Send(string message) =>\n    await Clients.All.SendAsync(\"message\", message);\n}",
+"App.csproj": "<PackageReference Include=\"Microsoft.AspNetCore.SignalR\" Version=\"1.1.0\" />"
+}
+},
+{
+"claim": "Added real-time presence using Socket.IO",
+"technology": "Socket.IO",
+"supported": false,
+"files": {
+"src/socket.ts": "const socket = new WebSocket('ws://localhost:8080');\nsocket.addEventListener('open', () => socket.send('hello'));\nsocket.addEventListener('message', event => console.log(event.data));",
+"package.json": "{\"dependencies\":{\"typescript\":\"^5.0.0\"}}"
+}
+},
+{
+"claim": "Connected a Go service to PostgreSQL",
+"technology": "PostgreSQL",
+"supported": true,
+"files": {
+"go.mod": "require github.com/jackc/pgx/v5 v5.5.4",
+"internal/store/store.go": "pool, err := pgxpool.New(ctx, os.Getenv(\"DATABASE_URL\"))\nif err != nil { return err }\n_, err = pool.Exec(ctx, \"INSERT INTO tasks(name) VALUES($1)\", name)"
+}
+},
+{
+"claim": "Used Redis as the session store",
+"technology": "Redis",
+"supported": false,
+"files": {
+"config/session.js": "const session = require('express-session');\nconst SQLiteStore = require('connect-sqlite3')(session);\napp.use(session({ store: new SQLiteStore({ db: 'sessions.sqlite' }), secret: process.env.SECRET }));",
+"package.json": "{\"dependencies\":{\"connect-sqlite3\":\"^0.9.0\",\"express-session\":\"^1.18.0\"}}"
+}
+},
+{
+"claim": "Stored documents in Firestore",
+"technology": "Firestore",
+"supported": true,
+"files": {
+"src/firebase.ts": "import { getFirestore, collection, addDoc } from 'firebase/firestore';\nconst db = getFirestore();\nexport const saveTask = (task: object) => addDoc(collection(db, 'tasks'), task);",
+"package.json": "{\"dependencies\":{\"firebase\":\"^10.8.0\"}}"
+}
+},
+{
+"claim": "Used Cassandra for time-series data",
+"technology": "Cassandra",
+"supported": false,
+"files": {
+"src/main.rs": "use rusqlite::{Connection, Result};\nfn open_db() -> Result<Connection> {\n    Connection::open(\"metrics.sqlite\")\n}",
+"Cargo.toml": "[dependencies]\nrusqlite = \"0.31\""
+}
+},
+{
+"claim": "Added Memcached for frequently accessed results",
+"technology": "Memcached",
+"supported": true,
+"files": {
+"src/cache.php": "$memcached = new Memcached();\n$memcached->addServer('127.0.0.1', 11211);\n$memcached->set('home:stats', $stats, 60);",
+"composer.json": "{\"require\":{\"memcached/memcached\":\"^3.2\",\"slim/slim\":\"^4.0\"}}"
+}
+},
+{
+"claim": "Used DynamoDB for shopping cart storage",
+"technology": "DynamoDB",
+"supported": true,
+"files": {
+"cart.py": "import boto3\ntable = boto3.resource('dynamodb').Table('carts')\ndef save(user_id, items):\n    table.put_item(Item={'userId': user_id, 'items': items})",
+"requirements.txt": "boto3"
+}
+},
+{
+"claim": "Managed relational schema changes with Flyway",
+"technology": "Flyway",
+"supported": true,
+"files": {
+"pom.xml": "<dependency><groupId>org.flywaydb</groupId><artifactId>flyway-core</artifactId><version>10.7.0</version></dependency>",
+"src/main/resources/db/migration/V1__create_tasks.sql": "CREATE TABLE tasks (\n  id BIGINT PRIMARY KEY,\n  title VARCHAR(200) NOT NULL\n);"
+}
+},
+{
+"claim": "Built the API with Django",
+"technology": "Django",
+"supported": false,
+"files": {
+"main.py": "from flask import Flask\napp = Flask(__name__)\n@app.route('/')\ndef index():\n    return 'hello'",
+"requirements.txt": "Flask\nWerkzeug"
+}
+},
+{
+"claim": "Used Laravel for server-rendered pages",
+"technology": "Laravel",
+"supported": true,
+"files": {
+"composer.json": "{\"require\":{\"php\":\"^8.2\",\"laravel/framework\":\"^11.0\"}}",
+"routes/web.php": "Route::get('/courses', [CourseController::class, 'index']);\nRoute::post('/courses', [CourseController::class, 'store']);"
+}
+},
+{
+"claim": "Built a REST API with Ruby on Rails",
+"technology": "Ruby on Rails",
+"supported": true,
+"files": {
+"Gemfile": "gem 'rails', '~> 7.1'\ngem 'pg'",
+"config/routes.rb": "Rails.application.routes.draw do\n  resources :projects, only: [:index, :show, :create]\nend"
+}
+},
+{
+"claim": "Added OAuth login to a Django application",
+"technology": "OAuth",
+"supported": false,
+"files": {
+"src/auth.py": "from werkzeug.security import check_password_hash\n\ndef login(user, password):\n    return check_password_hash(user.password_hash, password)",
+"requirements.txt": "Flask\nWerkzeug"
+}
+},
+{
+"claim": "Used Apache Spark to analyze course data",
+"technology": "Apache Spark",
+"supported": true,
+"files": {
+"analysis.py": "from pyspark.sql import SparkSession\nspark = SparkSession.builder.appName('courses').getOrCreate()\ncourses = spark.read.csv('courses.csv', header=True)\ncourses.groupBy('department').count().show()",
+"requirements.txt": "pyspark"
+}
+},
+{
+"claim": "Built a native Android app using Java",
+"technology": "Java",
+"supported": true,
+"files": {
+"app/src/main/java/com/example/HomeActivity.java": "public class HomeActivity extends Activity {\n  @Override public void onCreate(Bundle state) {\n    super.onCreate(state);\n    setContentView(R.layout.activity_home);\n  }\n}",
+"app/build.gradle": "plugins { id 'com.android.application' }\nandroid { namespace 'com.example.app' }"
+}
+},
+{
+"claim": "Developed a command-line tool in Rust",
+"technology": "Rust",
+"supported": true,
+"files": {
+"Cargo.toml": "[package]\nname = \"csv-cleaner\"\nversion = \"0.1.0\"\n[dependencies]\nclap = { version = \"4\", features = [\"derive\"] }",
+"src/main.rs": "use clap::Parser;\n#[derive(Parser)] struct Args { input: String }\nfn main() { let args = Args::parse(); println!(\"{}\", args.input); }"
+}
+},
+{
+"claim": "Wrote image-processing utilities in C++",
+"technology": "C++",
+"supported": true,
+"files": {
+"CMakeLists.txt": "cmake_minimum_required(VERSION 3.16)\nproject(thumbnailer LANGUAGES CXX)\nset(CMAKE_CXX_STANDARD 17)\nadd_executable(thumbnailer src/main.cpp)",
+"src/main.cpp": "#include <opencv2/opencv.hpp>\nint main() {\n  cv::Mat image = cv::imread(\"input.png\");\n  cv::resize(image, image, cv::Size(128, 128));\n}"
+}
+},
+{
+"claim": "Built a PHP API with Slim",
+"technology": "Slim",
+"supported": false,
+"files": {
+"composer.json": "{\"require\":{\"laravel/framework\":\"^10.0\",\"php\":\"^8.1\"}}",
+"routes/web.php": "Route::get('/health', function () {\n    return response()->json(['ok' => true]);\n});"
+}
+},
+{
+"claim": "Used TypeScript for the frontend application",
+"technology": "TypeScript",
+"supported": true,
+"files": {
+"src/main.ts": "import { createApp } from 'vue';\nimport App from './App.vue';\ncreateApp(App).mount('#app');",
+"tsconfig.json": "{\"compilerOptions\":{\"target\":\"ES2020\",\"strict\":true,\"module\":\"ESNext\"}}"
+}
+},
+{
+"claim": "Used MongoDB with Mongoose models",
+"technology": "Mongoose",
+"supported": true,
+"files": {
+"src/models/User.js": "const mongoose = require('mongoose');\nconst userSchema = new mongoose.Schema({ email: String });\nmodule.exports = mongoose.model('User', userSchema);",
+"package.json": "{\"dependencies\":{\"mongoose\":\"^8.0.0\"}}"
+}
+},
+{
+"claim": "Used PostgreSQL with Sequelize models",
+"technology": "Sequelize",
+"supported": false,
+"files": {
+"src/models/user.ts": "import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';\n@Entity()\nexport class User {\n  @PrimaryGeneratedColumn() id: number;\n  @Column() email: string;\n}",
+"package.json": "{\"dependencies\":{\"typeorm\":\"^0.3.0\",\"reflect-metadata\":\"^0.2.0\"}}"
+}
+}
+]

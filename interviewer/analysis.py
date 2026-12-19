@@ -480,8 +480,8 @@ class ProjectAnalysis(object):
             tol = max(2, int(round(claimed * H["test_count_tolerance"][0])))
             if found is not None:
                 # several runners can write into one output: the claim may mean the last one or all of them
-                near = [n for n in [found] + self._test_count_sums() if abs(n - claimed) <= tol]
-                found = near[0] if near else found
+                near = [x for x in [(found, ev)] + self._test_count_sums() if abs(x[0] - claimed) <= tol]
+                found, ev = near[0] if near else (found, ev)
                 ok = bool(near)
                 self.heuristics.append(Heuristic("%s: tests claimed (%d) vs found (%d)" % (repo, claimed, found), found, "test_count_tolerance",
                                                  "matches the claim" if ok else "does not match the claim", threshold="%d +/- %d" % (claimed, tol)))
@@ -660,7 +660,7 @@ class ProjectAnalysis(object):
         cargo = list(CARGO_RESULT.finditer(run))        # one line per target, the last one for documentation tests
         if cargo:
             total = sum(int(m.group(1)) + int(m.group(2)) for m in cargo)
-            return total, [src.build(repo, max(cargo, key=lambda m: int(m.group(1))).group(0))]
+            return total, [src.build(repo, m.group(0)) for m in cargo if int(m.group(1)) + int(m.group(2))][:4] or [src.build(repo, cargo[0].group(0))]
         for pat in TEST_TOTALS:
             ms = list(re.finditer(pat, run))
             if ms:
@@ -673,14 +673,24 @@ class ProjectAnalysis(object):
         return None, []
 
     def _test_count_sums(self):
-        """The total over several runners in one output, when there is more than one ("20 passed", then "8 passed")."""
-        run = self.src.build_texts.get(self.facts.name, {}).get("run_output_path", "")
+        """Other readings of the output, as (count, evidence): failed and skipped tests of the last runner added, and the
+        total over several runners ("20 passed", then "8 passed")."""
+        repo = self.facts.name
+        run = self.src.build_texts.get(repo, {}).get("run_output_path", "")
         if CARGO_RESULT.search(run):
             return []
-        ns = [int(m.group(1)) for line in run.split("\n") if not re.match(r"\s*test (suites|files)\b", line, re.I)
-              for m in [re.search(r"(\d+) passed", line)] if m]
-        ns += [int(m.group(1)) for m in re.finditer(r"Ran (\d+) tests?", run)]
-        return [sum(ns)] if len(ns) > 1 else []
+        rows = []
+        for line in run.split("\n"):
+            if re.match(r"\s*test (suites|files)\b", line, re.I):
+                continue
+            m = re.search(r"(\d+) passed", line) or re.search(r"Ran (\d+) tests?", line)
+            if m:
+                other = sum(int(x) for x in re.findall(r"(\d+) (?:failed|skipped|errors?)\b", line)) if "passed" in m.group(0) else 0
+                rows.append((int(m.group(1)), int(m.group(1)) + other, self.src.build(repo, line.strip())))
+        out = [(rows[-1][1], [rows[-1][2]])] if rows and rows[-1][1] != rows[-1][0] else []
+        if len(rows) > 1:
+            out += [(sum(x[k] for x in rows), [x[2] for x in rows][:4]) for k in (0, 1)]
+        return out
 
     def _many_cases_per_test(self):
         """A test file line that runs many cases through one function, when the build output gives no count; else None."""

@@ -2,10 +2,9 @@
 
 Rules, in order of importance:
 - Inconclusive is the default. A verdict needs both the repository and the conversation.
-- Not Author needs two things: the history does not show the candidate building the project
-  (no commits of theirs, or one bulk commit), and the candidate could not answer about it
-  (at least two answers with nothing specific), or, with no commits of theirs at all, the candidate
-  said the work was not their own. A nervous or brief genuine author with a real
+- Not Author needs three things: the history does not show the candidate building the project
+  (no commits of theirs, or one bulk commit), three answers about it had nothing specific and none
+  was partly specific, and the candidate said the work was not their own. A nervous or brief genuine author with a real
   history is never marked Not Author: false accusations cost more than missed cheaters.
 - Author needs a history that shows the candidate's work and at least one specific answer.
 """
@@ -71,8 +70,8 @@ JUDGE_HEURISTICS = [
      _hist_exp, "history answer that counts"),
     ("verdict: answers with nothing specific needed for Not Author", NOT_AUTHOR_EMPTY,
      "Not Author needs three answers about the project with nothing specific and none partly specific, on top of a history that "
-     "does not show the candidate's work, and (for a single bulk commit) an answer disowning the work or naming technology the "
-     "code lacks. Saying 'not sure' or 'I forgot' is never counted as disowning. One or two bad answers can be nerves, and false "
+     "does not show the candidate's work, and an answer that disowns the work. "
+     "Saying 'not sure' or 'I forgot' is never counted as disowning. One or two bad answers can be nerves, and false "
      "accusations cost more than missed cheaters.",
      lambda t: _q(t, "vague", "dodge"), "answer with nothing specific"),
 ]
@@ -164,25 +163,22 @@ def project_verdict(cp, pa):
         else:
             why = "the history shows the candidate's commits, but the answers did not show specific knowledge (this can be nerves, so no accusation is made)"
     else:  # bulk / none
-        # an import or squash looks like a single bulk commit even for a real author, so for "bulk" weak answers
-        # alone are not enough: it also needs an answer disowning the work or naming technology the code lacks
-        contra = [t for t in turns if t["j"].contradictions]
-        strong_neg = prior == "none" or dodge or contra
-        if len(empty) >= NOT_AUTHOR_EMPTY and not good and not part and strong_neg:
+        # a real author can look like this in git (an import, a squash, a laptop whose git was never set up, a nickname
+        # account), so vague answers alone never lead to Not Author: it also needs an answer that disowns the work.
+        # Naming technology the code lacks is a false claim, reported as one; it says nothing about who wrote the code
+        if dodge and len(empty) >= NOT_AUTHOR_EMPTY and not good and not part:
             verdict = "Not Author"
-            why = ("the history does not show the candidate building it (%s) and %s about it had nothing specific to this project%s" % (
-                "single bulk commit" if prior == "bulk" else "no commits by the candidate", plural(len(empty), "answer"),
-                "" if prior == "none" else "; %s" % ("an answer disowned the work" if dodge else "an answer named technology the code does not use")))
-        elif dodge and not good and prior == "none":
-            verdict = "Not Author"
-            why = "no commits by the candidate and the candidate said the work was not their own"
+            why = ("the history does not show the candidate building it (%s), %s about it had nothing specific to this project "
+                   "and the candidate said the work was not their own" % (
+                       "single bulk commit" if prior == "bulk" else "no commits by the candidate", plural(len(empty), "answer")))
         elif len(good) >= 3 and not dodge and (good_hist or not history):
             verdict = "Author"
             why = "the history is thin, but %s named specific details of the code" % plural(len(good), "answer")
         else:
             why = "the history does not show how the project was built and the answers were not enough to decide"
     ev = repo_ev[:]
-    for t in (good + part + bad)[:3]:
+    cited = dodge[:1] + [t for t in bad if t is not dodge[0]] if verdict == "Not Author" else good + part + bad
+    for t in cited[:3]:      # Not Author always cites the answer that disowned the work
         ev += _answer_ev(cp, t)
     ev = src.clean(ev)
     if verdict != "Inconclusive" and not ev:

@@ -165,6 +165,26 @@ def test_own_question_reuses_bank_question():
     assert cp2.turns[-1]["q"].area == "job_fit"
 
 
+def test_unlinked_history_needs_an_admission():
+    """Without commits by the candidate, or with one bulk commit, vague answers or a false technology claim are not enough."""
+    from interviewer import verdict as V
+    J_ = lambda q, c=(): type("J", (), dict(quality=q, contradictions=list(c), experience=False, outsider=False, quote=None))()
+    Q = lambda: type("Q", (), dict(kind="overview", project="p"))()
+    src = type("S", (), dict(commit=lambda s, r, h: {"type": "commit", "repo": r, "commit": h}, clean=lambda s, e: e))()
+    facts = type("F", (), dict(name="p", commits=[type("C", (), dict(sha="a" * 40))()]))()
+    old = V._turns_for, V._answer_ev
+    try:
+        V._answer_ev = lambda cp, t: []
+        for prior in ("none", "bulk"):
+            pa = type("P", (), dict(project=type("N", (), dict(name="p"))(), facts=facts, prior=prior, flags=[], mine_commits=[], provenance=None))()
+            for last, want in ((J_("vague"), "Inconclusive"), (J_("vague", [("redis", [])]), "Inconclusive"), (J_("dodge"), "Not Author")):
+                turns = [{"q": Q(), "j": j, "answer": "x", "turn": i + 1} for i, j in enumerate((J_("vague"), J_("vague"), last))]
+                V._turns_for = lambda cp, name, t=turns: t
+                assert V.project_verdict(type("CP", (), dict(src=src))(), pa)[0] == want, (prior, last.quality)
+    finally:
+        V._turns_for, V._answer_ev = old
+
+
 def test_record_always_has_a_follow_up():
     from load import start_args
     from interviewer.copilot import Copilot

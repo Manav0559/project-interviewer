@@ -468,7 +468,7 @@ modes with a neutral answer script: 20 of 20 runs without problems, about 1 s ea
 | one 50,000-line file | Inconclusive |
 | a resume with no repository links | Inconclusive |
 | a job description with no headings or requirements (no job fit levels) | Inconclusive |
-| every commit by another person | Not Author |
+| every commit by another person | Not Author (Inconclusive since 19 Dec; Not Author only after an admission) |
 | a 500-character commit subject | Inconclusive |
 | the resume name with a laptop email (asha@Ashas-MacBook.local) | Inconclusive |
 | the account handle with a GitHub noreply email | Inconclusive |
@@ -851,3 +851,75 @@ v2-v15 one answer changes (a fluent v3 answer no longer counted as disowning) an
 answer sets never contained the sentences that broke the hard rule: they could not have found this defect, and passing
 them is not evidence that no other such sentence exists. Gate: 44 unit tests, harness 18/18, clean-tree Docker build,
 edge 38/38, trust 0 of 54, claim statuses as pinned, ranking in Docker without problems.
+
+## Unlinked accounts and honest sentences (19 Dec)
+Found by testing projects the six samples do not contain. A repository whose commits all carry an identity the resume does
+not name (user@DESKTOP-7Q2, root@localhost, a nickname account) gave Not Author to anyone with three vague answers, even after "Those are
+my commits, I never set up git on my laptop". In git this is the same as a repository written by another person, so no
+rule about identities can separate the two. Second, "I didn't make it safe for that", a genuine nervous answer in v3, is
+counted as disowning the work.
+
+Rule, written before the change:
+- Without commits by the candidate, the same condition applies as for a single bulk commit: weak answers alone are never
+  enough; an answer must disown the work or name technology that the code lacks. Cost: a person who presents
+  someone else's repository and only gives vague answers is now Inconclusive, not Not Author.
+- Two writers each produce honest sentences and admissions, without seeing the patterns. Odd items are read and used to
+  design; even items stay unread and are measured once. Adopted if, on the even items, fewer honest sentences count as
+  disowning than with 9715fa2 and at least 90% of the admissions found by 9715fa2 are still found.
+- The full gate passes, and no verdict on v2-v16 changes to Not Author. No sample has an unlinked history, so the answer
+  sets say nothing about the first point; its evidence is the edge candidates only.
+
+Amended before any code change, after one more edge candidate (e23: a single bulk commit and a resume that claims Redis and
+PostgreSQL, which the code lacks). Put into an otherwise vague interview, 10 of 11 honest sentences gave Not Author, among them
+"I planned Redis but there was no time", "I switched from PostgreSQL to SQLite because it was easier" and "My teammate
+did the frontend". The first point of the rule becomes stricter: only an answer that disowns the work can lead to Not
+Author. Naming a technology that the code lacks shows a false claim, which the report already lists as a contradicted
+claim and describes as "what was claimed, not who wrote the code"; it no longer counts as evidence about the author.
+
+### Result on the unread half (65566e7 against 9715fa2)
+Honest sentences counted as disowning: 0 of 71 with both. Admissions found: 7 of 48 against 2 of 48, both old ones kept. The
+rule asked for fewer false hits, so the new disowning pattern is NOT adopted by this measurement: the set could not
+separate the two (model B wrote 32 of the 240 requested sentences). The first point of the rule (only an admission leads
+to Not Author) does not depend on it.
+
+One more measurement, announced before its sentences are ordered: a new, larger set, written in batches and used whole,
+never read before it is measured. Same condition: fewer honest sentences counted as disowning than 9715fa2, and at least 90% of the
+admissions that 9715fa2 finds still found. If it is a tie again, the old pattern comes back; there is no third set.
+
+### Result on the larger set (200 honest sentences, 60 admissions; 65566e7 against 9715fa2)
+Honest sentences counted as disowning: 0 against 7, all seven ordinary teamwork ("I implemented facial recognition, and my teammate
+built the camera interface"). Admissions found: 15 against 19, but only 10 of the old 19 are kept (53%; the rule asks for
+90%). **Not adopted.** Cause: the new pattern accepts "this project" and "the project" but not "that project" or "built
+this project for me". Two lost ones are rightly not about the whole project ("I did not build that machine learning part") or
+ambiguous ("I did not implement it").
+
+The note above ruled out a third set after a tie. This is not a tie, and going back to the old pattern would keep the seven
+false hits, so the gap is closed and the fixed pattern is measured once on a third unread set with the same two
+conditions. This is an extra attempt and is reported as one.
+
+### Result on the third set (170 honest sentences, 101 admissions, two writers; 3a60acb against 9715fa2)
+| | 9715fa2 | 3a60acb |
+|---|---|---|
+| honest sentences counted as disowning | 16 | 0 |
+| admissions found | 14 | 28 |
+| of the 14 found before | 14 | 12 (86%) |
+
+The first condition holds, the second (at least 90% kept) does not. **Not adopted**, and no further set: the disowning pattern
+stays as in 9715fa2. The measured alternative is kept on the branch disowning-pattern-option.
+
+**Adopted on its own: only an answer that disowns the work can lead to Not Author** (verdict.py). Edge candidates with
+vague answers: e20 (user@DESKTOP), e21 (nickname account), e22 (root@localhost), e23 (one bulk commit, overclaimed
+technology) and e7 are Inconclusive; e7 and e12 with a clear admission (tests/edge/disown.json) are Not Author.
+
+**Known limit.** The kept pattern also reads some ordinary teamwork and unfinished features as disowning: "my teammate
+did the frontend", "I didn't implement that". On the two unread sets these were 23 of 370 honest sentences. Such a sentence
+gives a false Not Author only together with a history that does not show the candidate's work (no linked commits, or one bulk commit),
+three answers with nothing specific, and no specific or partly specific answer.
+
+Gate on 7cd95ab: 45 unit tests; v2-v16 verdicts and bars unchanged, no genuine author Not Author; harness 18/18; clean-tree
+Docker build; edge 46/46; e7 and e12 with an admission Not Author in both modes; ranking in Docker identical.
+
+Unusual repositories, in both modes without problems: 12 merge commits, symbolic links (out of the repository, to itself, broken),
+file names with newlines, quotes, spaces and Devanagari, commit messages that are empty or hold control characters and
+format strings, dates in 1970 and 2037, a submodule, a 3 MB single-line file, and 4,000 commits (start takes 0.7 s). An empty
+repository and one without main are refused by the harness itself.

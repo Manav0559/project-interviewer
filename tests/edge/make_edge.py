@@ -152,4 +152,13 @@ make("e15_team_claims_other", [("Add storage service", {"app/store.py": PY}),
                                ("Add schema migration", {"app/schema.sql": "create table t (x int);\n"}),
                                ("Fix search price filter rounding", {"app/search.py": SEARCH + "\n# round\n"}, RAVI),
                                ("Add tests", {"tests/test_store.py": PY})], resume=RESUME_TEAM)
+# Unlinked identities: every commit by an account the resume does not name. In git these equal e7; none may be Not Author
+# on vague answers alone (doc/eval/RESULTS.md, "Unlinked accounts and honest sentences")
+make("e20_unset_git", normal, who=("user", "user@DESKTOP-7Q2"))
+make("e21_nickname_account", normal, who=("darkcoder", "darkcoder99@mail.example"))
+make("e22_root_identity", normal, who=("root", "root@localhost"))
+# one bulk commit and a resume that claims technology the code lacks
+RESUME_OVERCLAIM = RESUME_TEAM.replace("- Implemented menu search filters by price and category.", "- Added Redis caching for the menu.\n- Stored orders in PostgreSQL.")
+make("e23_bulk_overclaim", [("initial commit", {"app/store.py": PY, "README.md": "# proj\n\nA small storage service.\n", "app/schema.sql": "create table t (x int);\n" * 330,
+                                                "tests/test_store.py": PY * 4})], resume=RESUME_OVERCLAIM)
 print("built", sorted(p.name for p in OUT.iterdir()))

@@ -952,3 +952,14 @@ only, back to unverifiable. It can only take a "verified" away, and the set is n
 
 Adopted. Gate on 31d6d61: 46 unit tests; v2-v16 verdicts and bars unchanged, no genuine author Not Author; harness 18/18;
 clean-tree Docker build; edge 46/46; sample claim statuses as pinned; ranking in Docker identical.
+
+## True test counts reported as contradicted (19 Dec)
+"Wrote 32 tests" was contradicted for every Rust library: cargo test prints one result per target and ends with the
+documentation tests, "0 passed", and only the last number was read. The same happens when two runners write into one output. And
+without a count in the output, parametrized tests (5 functions, 30 cases) are counted as functions.
+
+Rule, written before the change. Another model writes count claims with test files and, for part of them, the output of a
+real runner, true and false; committed unread, measured once against c1f77ba. Adopted if
+- fewer true counts are contradicted, and
+- at least 90% of the false counts that c1f77ba contradicts are still contradicted, and none of these becomes verified, and
+- the sample claim statuses stay as pinned, and the full gate and the ranking in Docker pass.

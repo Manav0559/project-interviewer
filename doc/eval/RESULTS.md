@@ -996,3 +996,15 @@ measured once against d618184. Adopted if
 - the claim statuses of the six samples stay as pinned (none of their contradictions comes from "from scratch"), and the
   full gate and the ranking in Docker pass.
 If a part of the change fails, it is removed, not adjusted.
+
+### Measured once on the blind cases (65: 42 true, 23 false; abc968a against d618184)
+| | d618184 | abc968a |
+|---|---|---|
+| true claims contradicted (of 42) | 18 | 6 |
+| true claims verified | 10 | 16 |
+| false claims contradicted (of 23) | 12 | 12 (the same ones) |
+| false claims verified | 5 | 3 |
+
+The rule holds; adopted if the gate passes. A review before the measurement found two cases at the ordinary-word check, fixed
+first. Nothing was changed after the measurement. Known limits, from the six true claims still contradicted: "compared X with Y",
+"evaluated Kafka but shipped ...", "as a reference", "as inspiration for", "imitates", "models AWS Lambda's behaviour".

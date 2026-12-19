@@ -982,3 +982,17 @@ feature, and the number is not read in those languages (PHP, Dart, Elixir).
 
 Adopted. Gate on ba7f1f7: 48 unit tests; v2-v16 unchanged, no genuine author Not Author; harness 18/18; Docker; edge 46/46; sample
 claim statuses as pinned; ranking in Docker identical.
+
+## Claims read by keyword (19 Dec)
+24 ordinary resume lines were tried on small repositories: of 22 that are true, 18 were "contradicted". "Built a store from
+scratch with Express" counted as "no libraries"; a technology named in passing ("migrated from MongoDB to PostgreSQL", "built a Redis
+clone", "benchmarked against SQLite") as used; "spring semester" and "Express delivery" as frameworks; and test tools among the
+dependencies contradicted "without any libraries".
+
+Rule, written before the change. Another model writes claims of these kinds, true and false, with files; committed unread,
+measured once against d618184. Adopted if
+- fewer true claims are contradicted, and
+- at least 90% of the false claims that d618184 contradicts are still contradicted, and none of these becomes verified, and
+- the claim statuses of the six samples stay as pinned (none of their contradictions comes from "from scratch"), and the
+  full gate and the ranking in Docker pass.
+If a part of the change fails, it is removed, not adjusted.

@@ -129,6 +129,10 @@ SCRATCH = re.compile(r"\bfrom scratch\b|\b(?:designed|built|wrote|created|implem
 MANIFESTS = ("package.json", "pyproject.toml", "cargo.toml", "setup.py", "setup.cfg", "composer.json")
 SOLO = re.compile(r"\b(complete|entire|whole|all of the|single-handedly|on my own|by myself|alone)\b", re.I)
 COUNT_TESTS = re.compile(r"\b(\d{1,4})\s+(?:\w+\s+){0,3}?tests?\b", re.I)
+# the number of tests in the output of a test runner, and test functions that run many cases each
+TEST_TOTALS = (r"Ran (\d+) tests?", r"(\d+) passed", r"# pass (\d+)", r"tests? (\d+)\b", r"(\d+) tests? passed", r"(\d+) of \d+ tests? passed")
+CARGO_RESULT = re.compile(r"test result: \w+\. (\d+) passed; (\d+) failed")
+MANY_CASES = r"\bparametri[sz]e\b|\b(?:test|it|describe)\.each\b|\bt\.Run\(|@(?:ParameterizedTest|RepeatedTest|TestFactory)\b|\[(?:Theory|InlineData)\b|\bsubTest\(|#\[(?:rstest|test_case)\b|\b(?:TEST_P|INSTANTIATE_TEST_SUITE_P)\b|@dataProvider|DataProvider\("
 COVERAGE = re.compile(r"(\d{1,3})\s*%\s*(?:\w+\s+){0,3}?coverage|coverage of (\d{1,3})\s*%", re.I)
 PERF = re.compile(r"(\d[\d,.]*\s*(?:million|thousand|k|m)?\s*(?:reads|writes|requests|ops|queries|rps|qps)\s*(?:/|per)\s*s(?:ec(?:ond)?)?|"
                   r"(?:cut|reduced|improved|faster|lower)\w*[^.]{0,40}?\d+\s*%|\d+\s*%[^.]{0,30}?(?:faster|latency|less|reduction))", re.I)
@@ -468,16 +472,26 @@ class ProjectAnalysis(object):
                         continue
                     results.append(("contradicted", self._what_is_used(), "%s does not appear anywhere in the code or the dependencies" % term))
         # 2. test counts
+        uncounted = False
         m = COUNT_TESTS.search(text)
         if m and "test" in low:
             claimed = int(m.group(1))
             found, ev = self._test_count()
             tol = max(2, int(round(claimed * H["test_count_tolerance"][0])))
             if found is not None:
-                ok = abs(found - claimed) <= tol
+                # several runners can write into one output: the claim may mean the last one or all of them
+                near = [n for n in [found] + self._test_count_sums() if abs(n - claimed) <= tol]
+                found = near[0] if near else found
+                ok = bool(near)
                 self.heuristics.append(Heuristic("%s: tests claimed (%d) vs found (%d)" % (repo, claimed, found), found, "test_count_tolerance",
                                                  "matches the claim" if ok else "does not match the claim", threshold="%d +/- %d" % (claimed, tol)))
-                results.append(("verified" if ok else "contradicted", ev,
+                many = None if ok or claimed < found else self._many_cases_per_test()
+                if many:
+                    uncounted = True
+                    results.append(("unverifiable", [src.code(repo, many[0], many[1])],
+                                    "%d test functions were found, and some run many cases, which are not counted in the build output" % found))
+                else:
+                    results.append(("verified" if ok else "contradicted", ev,
                                 "%d tests found" % found if ok else "the claim says %d tests but %d were found" % (claimed, found)))
         # 3. coverage percentages cannot be measured from the inputs
         if COVERAGE.search(text):
@@ -566,7 +580,8 @@ class ProjectAnalysis(object):
         if not results:
             return "unverifiable", [], "nothing in the repository confirms or contradicts it"
         # contradicted wins, then verified, then unverifiable
-        for want in ("contradicted", "verified", "unverifiable"):
+        # (a number of tests that could not be counted is not verified by the test framework being there)
+        for want in ("contradicted", "unverifiable", "verified") if uncounted else ("contradicted", "verified", "unverifiable"):
             for status, ev, why in results:
                 if status == want:
                     allev = [e for e in ev if e]
@@ -642,8 +657,11 @@ class ProjectAnalysis(object):
         repo = f.name
         texts = src.build_texts.get(repo, {})
         run = texts.get("run_output_path", "")
-        pats = [r"Ran (\d+) tests?", r"(\d+) passed", r"# pass (\d+)", r"tests? (\d+)\b", r"(\d+) tests? passed", r"(\d+) of \d+ tests? passed"]
-        for pat in pats:
+        cargo = list(CARGO_RESULT.finditer(run))        # one line per target, the last one for documentation tests
+        if cargo:
+            total = sum(int(m.group(1)) + int(m.group(2)) for m in cargo)
+            return total, [src.build(repo, max(cargo, key=lambda m: int(m.group(1))).group(0))]
+        for pat in TEST_TOTALS:
             ms = list(re.finditer(pat, run))
             if ms:
                 m = ms[-1]
@@ -653,6 +671,26 @@ class ProjectAnalysis(object):
             first = f.tests[0]
             return len(f.tests), [src.code(repo, first[0], first[1])]
         return None, []
+
+    def _test_count_sums(self):
+        """The total over several runners in one output, when there is more than one ("20 passed", then "8 passed")."""
+        run = self.src.build_texts.get(self.facts.name, {}).get("run_output_path", "")
+        if CARGO_RESULT.search(run):
+            return []
+        ns = [int(m.group(1)) for line in run.split("\n") if not re.match(r"\s*test (suites|files)\b", line, re.I)
+              for m in [re.search(r"(\d+) passed", line)] if m]
+        ns += [int(m.group(1)) for m in re.finditer(r"Ran (\d+) tests?", run)]
+        return [sum(ns)] if len(ns) > 1 else []
+
+    def _many_cases_per_test(self):
+        """A test file line that runs many cases through one function, when the build output gives no count; else None."""
+        f = self.facts
+        run = self.src.build_texts.get(f.name, {}).get("run_output_path", "")
+        if any(re.search(p, run) for p in TEST_TOTALS) or CARGO_RESULT.search(run):
+            return None
+        paths = [p for p in f.files if re.search(r"test|spec", p, re.I) and not VENDORED.search(p)]
+        hits = [h for h in f.grep(MANY_CASES, paths=paths, limit=5) if not COMMENT_LINE.match(h[2] or "")]
+        return hits[0] if hits else None
 
     def _feature_by_others(self, text):
         """(commits, terms) when at least two commits by other people each name two or more of the claim's specific

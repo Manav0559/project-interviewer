@@ -180,7 +180,9 @@ _PASSING_AFTER = re.compile(r"^(?:[- ](?:like|style|styled|inspired|compatible|e
 # sentence, their absence from the code says nothing
 PLAIN_WORDS = {"express", "flask", "spring", "react", "jest", "celery", "cobra", "diesel"}
 _TECH_AFTER = re.compile(r"^(?:\.?js\b|[ -](?:js|apis?|app|application|server|backend|back[- ]end|frontend|front[- ]end|framework|boot|rest|routes?|router|middleware|"
-                         r"services?|hooks?|components?|native|dashboard|ui|tests?|workers?|tasks?|queue|orm|cli|web|microservices?)\b)")
+                         r"services?|hooks?|components?|native|dashboard|ui|tests?|workers?|tasks?|queue|orm|cli|web|microservices?)\b|, ?[a-z]| (?:is|was) used\b)")
+_WORD_AFTER = re.compile(r"^ (?:semester|season|break|term|festival|sale|cleaning|physics|animation|constant|20\d\d|delivery|shipping|checkout|lane|train|bus|mail|entry|"
+                         r"icon|potion|sticks?|engines?|fuel)\b")
 _TECH_BEFORE = re.compile(r"\b(?:with|using|via)(?: an?| the)?\s*$")
 
 
@@ -193,7 +195,7 @@ def _plain_word(text, start, end):
     low = text.lower()
     if low[start:end] not in PLAIN_WORDS or _TECH_AFTER.search(low[end:end + 20]) or _TECH_BEFORE.search(low[max(0, start - 12):start]):
         return False
-    return not (text[start].isupper() and text[:start].strip())
+    return bool(_WORD_AFTER.search(low[end:end + 20])) or not (text[start].isupper() and text[:start].strip())
 
 
 def _negated(text, start, end):

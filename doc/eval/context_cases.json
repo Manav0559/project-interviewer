@@ -1,0 +1,522 @@
+[
+{
+"claim": "Compared PostgreSQL with SQLite during the prototype, then kept SQLite for the single-user desktop release.",
+"supported": true,
+"files": {
+"src/store.py": "import sqlite3\n\ndef open_store(path):\n    db = sqlite3.connect(path)\n    db.execute(\"CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, body TEXT)\")\n    return db\n",
+"pyproject.toml": "[project]\nname = \"pocket-notes\"\nversion = \"0.1.0\"\ndependencies = []\n"
+}
+},
+{
+"claim": "Replaced Redis with an in-process LRU cache to simplify deployment for the small service.",
+"supported": true,
+"files": {
+"cache.py": "from functools import lru_cache\n\n@lru_cache(maxsize=256)\ndef lookup(key):\n    return load_from_disk(key)\n\ndef load_from_disk(key):\n    return open(f\"data/{key}.txt\").read()\n",
+"requirements.txt": ""
+}
+},
+{
+"claim": "Evaluated Kafka for event delivery but shipped a simple SQS-backed worker instead.",
+"supported": true,
+"files": {
+"worker.py": "import boto3\n\nqueue = boto3.client(\"sqs\")\n\ndef receive(url):\n    return queue.receive_message(QueueUrl=url, WaitTimeSeconds=10)\n",
+"requirements.txt": "boto3==1.34.12\n"
+}
+},
+{
+"claim": "Used Docker as a local test target before deploying the application directly to the host.",
+"supported": true,
+"files": {
+"Makefile": "test:\n\tpython -m unittest discover\n\nimage:\n\tdocker build -t ledger-test .\n",
+"Dockerfile": "FROM python:3.12-slim\nWORKDIR /app\nCOPY . .\nCMD [\"python\", \"-m\", \"unittest\"]\n"
+}
+},
+{
+"claim": "Migrated the API from Flask to FastAPI to get typed request validation.",
+"supported": true,
+"files": {
+"app/main.py": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\nclass Item(BaseModel):\n    name: str\n",
+"requirements.txt": "fastapi==0.109.0\nuvicorn==0.27.0\n"
+}
+},
+{
+"claim": "Kept a small Express service as a reference while implementing the production endpoint in Go.",
+"supported": true,
+"files": {
+"cmd/api/main.go": "package main\n\nimport \"net/http\"\n\nfunc main() {\n    http.HandleFunc(\"/health\", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(\"ok\")) })\n    http.ListenAndServe(\":8080\", nil)\n}\n",
+"go.mod": "module example.com/health\n\ngo 1.22\n"
+}
+},
+{
+"claim": "Moved the frontend from Vue to Svelte and removed the old Vue bundle from the build.",
+"supported": true,
+"files": {
+"src/App.svelte": "<script>\n  let count = 0;\n</script>\n\n<button on:click={() => count += 1}>Clicked {count} times</button>\n",
+"package.json": "{\"scripts\":{\"build\":\"vite build\"},\"dependencies\":{\"svelte\":\"^4.2.0\",\"vite\":\"^5.0.0\"}}"
+}
+},
+{
+"claim": "Replaced MongoDB with flat JSON snapshots for the offline demo, leaving the data model unchanged.",
+"supported": true,
+"files": {
+"src/snapshot.js": "import { readFile, writeFile } from 'node:fs/promises';\n\nexport async function save(rows) {\n  await writeFile('demo-data.json', JSON.stringify(rows, null, 2));\n}\n",
+"package.json": "{\"name\":\"snapshot-demo\",\"version\":\"1.0.0\",\"dependencies\":{}}"
+}
+},
+{
+"claim": "Used the familiar Terraform plan/apply workflow as inspiration for a tiny configuration preview command.",
+"supported": true,
+"files": {
+"src/preview.py": "import argparse\n\nparser = argparse.ArgumentParser()\nparser.add_argument(\"--check\", action=\"store_true\")\nargs = parser.parse_args()\nprint(\"configuration is valid\" if args.check else \"would update 2 settings\")\n",
+"pyproject.toml": "[project]\nname = \"config-preview\"\nversion = \"1.0.0\"\ndependencies = []\n"
+}
+},
+{
+"claim": "Built a Redis-like key expiration exercise from scratch to learn hash tables and timers.",
+"supported": true,
+"files": {
+"cache.c": "#include <time.h>\n#include <string.h>\n\nstruct entry { char key[64]; char value[128]; time_t expires; };\nint is_live(struct entry *e) { return e->expires == 0 || time(NULL) < e->expires; }\n",
+"Makefile": "cache: cache.c\n\tcc -Wall -O2 cache.c -o cache\n"
+}
+},
+{
+"claim": "Implemented a tiny Kafka-style append log in Rust without using a messaging library.",
+"supported": true,
+"files": {
+"src/main.rs": "use std::fs::OpenOptions;\nuse std::io::Write;\n\nfn append(path: &str, message: &str) {\n    let mut file = OpenOptions::new().create(true).append(true).open(path).unwrap();\n    writeln!(file, \"{}\", message).unwrap();\n}\n",
+"Cargo.toml": "[package]\nname = \"append-log\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\n"
+}
+},
+{
+"claim": "Built a minimal Docker-style image layer unpacker using only the Go standard library.",
+"supported": true,
+"files": {
+"unpack.go": "package main\n\nimport (\n    \"archive/tar\"\n    \"io\"\n    \"os\"\n)\n\nfunc unpack(r io.Reader) error { _, err := io.Copy(os.Stdout, tar.NewReader(r)); return err }\n",
+"go.mod": "module example.com/unpack\n\ngo 1.21\n"
+}
+},
+{
+"claim": "Wrote a no-library CSV parser in C++ for the import path, including quoted fields.",
+"supported": true,
+"files": {
+"csv.cpp": "#include <string>\n#include <vector>\n\nstd::vector<std::string> split(const std::string& row) {\n    std::vector<std::string> cells; std::string cell; bool quoted = false;\n    for (char c : row) { if (c == '\"') quoted = !quoted; else if (c == ',' && !quoted) { cells.push_back(cell); cell.clear(); } else cell += c; }\n    cells.push_back(cell); return cells;\n}\n",
+"CMakeLists.txt": "cmake_minimum_required(VERSION 3.20)\nproject(csv_import)\nset(CMAKE_CXX_STANDARD 17)\nadd_executable(csv_import csv.cpp)\n"
+}
+},
+{
+"claim": "Implemented a small React-like virtual DOM diff for a class assignment without importing a UI framework.",
+"supported": true,
+"files": {
+"src/vdom.js": "export function patch(oldNode, newNode, host) {\n  if (!oldNode || oldNode.tag !== newNode.tag) return host.replace(oldNode, newNode);\n  if (oldNode.text !== newNode.text) host.setText(oldNode, newNode.text);\n}\n",
+"package.json": "{\"name\":\"vdom-lab\",\"version\":\"1.0.0\",\"type\":\"module\",\"dependencies\":{}}"
+}
+},
+{
+"claim": "Created a TensorFlow-inspired tensor shape checker from scratch for the numerical methods course.",
+"supported": true,
+"files": {
+"shape.py": "def shape(value):\n    if not isinstance(value, list): return ()\n    if not value: return (0,)\n    return (len(value),) + shape(value[0])\n\nprint(shape([[1, 2], [3, 4]]))\n",
+"pyproject.toml": "[project]\nname = \"shape-lab\"\nversion = \"0.1.0\"\ndependencies = []\n"
+}
+},
+{
+"claim": "Recreated a small pandas-style group-by operation in plain JavaScript for the browser demo.",
+"supported": true,
+"files": {
+"src/group.js": "export function groupBy(rows, key) {\n  return rows.reduce((groups, row) => {\n    (groups[row[key]] ??= []).push(row);\n    return groups;\n  }, {});\n}\n",
+"package.json": "{\"name\":\"group-demo\",\"type\":\"module\",\"scripts\":{\"start\":\"node src/group.js\"},\"dependencies\":{}}"
+}
+},
+{
+"claim": "Used no external libraries to write a small HTTP server in Python for the health-check endpoint.",
+"supported": true,
+"files": {
+"server.py": "from http.server import BaseHTTPRequestHandler, HTTPServer\n\nclass Health(BaseHTTPRequestHandler):\n    def do_GET(self):\n        self.send_response(200); self.end_headers(); self.wfile.write(b\"ok\")\n\nHTTPServer((\"\", 8080), Health).serve_forever()\n",
+"requirements.txt": ""
+}
+},
+{
+"claim": "Implemented a minimal SQLite-like page store from scratch for a storage systems project.",
+"supported": true,
+"files": {
+"store.py": "import struct\n\nPAGE = 4096\n\ndef write_page(file, number, payload):\n    file.seek(number * PAGE)\n    file.write(struct.pack(\"!I\", len(payload)) + payload.ljust(PAGE - 4, b\"\\0\"))\n",
+"pyproject.toml": "[project]\nname = \"page-store\"\nversion = \"0.1.0\"\ndependencies = []\n"
+}
+},
+{
+"claim": "Wrote a dependency-free jq-style filter for extracting fields from our fixed JSON fixtures.",
+"supported": true,
+"files": {
+"filter.rb": "require 'json'\n\ninput = JSON.parse(STDIN.read)\npath = ARGV.fetch(0).split('.')\nvalue = path.reduce(input) { |node, key| node.fetch(key) }\nputs JSON.generate(value)\n",
+"Gemfile": "source 'https://rubygems.org'\n"
+}
+},
+{
+"claim": "Built a tiny Git-like content hash index in Java, with no third-party libraries.",
+"supported": true,
+"files": {
+"src/Index.java": "import java.security.MessageDigest;\nimport java.nio.charset.StandardCharsets;\n\nclass Index {\n  static String hash(String s) throws Exception {\n    return java.util.HexFormat.of().formatHex(MessageDigest.getInstance(\"SHA-1\").digest(s.getBytes(StandardCharsets.UTF_8)));\n  }\n}\n",
+"pom.xml": "<project><modelVersion>4.0.0</modelVersion><groupId>lab</groupId><artifactId>index</artifactId><version>1</version></project>"
+}
+},
+{
+"claim": "For the demo, our program imitates a Postgres transaction log by replaying newline-delimited operations.",
+"supported": true,
+"files": {
+"replay.js": "import { readFileSync } from 'node:fs';\n\nconst ops = readFileSync('ops.log', 'utf8').trim().split('\\n');\nconst rows = new Map();\nfor (const line of ops) { const [kind, id, value] = line.split(' '); if (kind === 'put') rows.set(id, value); }\n",
+"package.json": "{\"name\":\"log-replay\",\"version\":\"1.0.0\",\"type\":\"module\",\"dependencies\":{}}"
+}
+},
+{
+"claim": "The UI uses the word 'cache' in its ordinary sense: it lets users save drafts locally while offline.",
+"supported": true,
+"files": {
+"src/drafts.ts": "export function saveDraft(id: string, text: string) {\n  localStorage.setItem(`draft:${id}`, text);\n}\n\nexport function loadDraft(id: string) {\n  return localStorage.getItem(`draft:${id}`) ?? \"\";\n}\n",
+"package.json": "{\"name\":\"drafts\",\"scripts\":{\"build\":\"tsc\"},\"devDependencies\":{\"typescript\":\"^5.3.0\"}}"
+}
+},
+{
+"claim": "Used 'fork' in the Git sense when contributors copied the repository to submit changes.",
+"supported": true,
+"files": {
+"CONTRIBUTING.md": "1. Fork the repository on GitHub.\n2. Clone your fork locally.\n3. Open a pull request from your branch after running the formatter.\n",
+"package.json": "{\"name\":\"contributor-guide\",\"version\":\"1.0.0\",\"dependencies\":{}}"
+}
+},
+{
+"claim": "Compared our homegrown retry loop with Celery's task retry behavior before choosing the simpler loop.",
+"supported": true,
+"files": {
+"jobs.py": "import time\n\ndef run_with_retry(job, attempts=3):\n    for n in range(attempts):\n        try: return job()\n        except OSError:\n            if n == attempts - 1: raise\n            time.sleep(2 ** n)\n",
+"requirements.txt": ""
+}
+},
+{
+"claim": "Replaced Elasticsearch with SQLite full-text search for the single-machine catalog.",
+"supported": true,
+"files": {
+"catalog.py": "import sqlite3\n\ndef search(db, text):\n    return db.execute(\"SELECT title FROM books WHERE title MATCH ?\", (text,)).fetchall()\n",
+"requirements.txt": ""
+}
+},
+{
+"claim": "The deployment notes mention Kubernetes as a future option; the current app runs as one systemd service.",
+"supported": true,
+"files": {
+"deploy/ledger.service": "[Service]\nWorkingDirectory=/srv/ledger\nExecStart=/srv/ledger/bin/server\nRestart=on-failure\n",
+"README.md": "Run `sudo systemctl enable --now ledger` on the VM.\nKubernetes may be worth evaluating if we add replicas.\n"
+}
+},
+{
+"claim": "Used a Ruby on Rails convention as a naming reference while implementing the service in plain PHP.",
+"supported": true,
+"files": {
+"public/index.php": "<?php\n$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);\nif ($path === '/users') { header('Content-Type: application/json'); echo json_encode([]); }\n",
+"composer.json": "{\"name\":\"demo/users\",\"require\":{}}"
+}
+},
+{
+"claim": "Our scheduler models AWS Lambda's short-lived invocation behavior, but runs as a local CLI process.",
+"supported": true,
+"files": {
+"src/invoke.py": "def handler(event):\n    name = event.get(\"name\", \"guest\")\n    return {\"message\": f\"hello {name}\"}\n\nif __name__ == \"__main__\":\n    print(handler({\"name\": \"demo\"}))\n",
+"pyproject.toml": "[project]\nname = \"invoke-model\"\nversion = \"1.0.0\"\ndependencies = []\n"
+}
+},
+{
+"claim": "Replaced the hand-written SQL adapter with SQLAlchemy models and session management.",
+"supported": true,
+"files": {
+"app/models.py": "from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column\n\nclass Base(DeclarativeBase): pass\n\nclass Account(Base):\n    __tablename__ = \"accounts\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n",
+"requirements.txt": "SQLAlchemy==2.0.25\n"
+}
+},
+{
+"claim": "Used Docker Compose to run the API and its PostgreSQL database together for local development.",
+"supported": true,
+"files": {
+"compose.yaml": "services:\n  api:\n    build: .\n  db:\n    image: postgres:16\n    environment:\n      POSTGRES_PASSWORD: dev\n",
+"requirements.txt": "psycopg[binary]==3.1.16\n"
+}
+},
+{
+"claim": "Added a Redis cache in front of the slow product lookup endpoint.",
+"supported": true,
+"files": {
+"app/products.py": "import redis\n\ncache = redis.Redis.from_url(\"redis://localhost:6379/0\")\n\ndef get_product(product_id):\n    hit = cache.get(product_id)\n    return hit or cache.setex(product_id, 60, query_database(product_id))\n",
+"requirements.txt": "redis==5.0.1\n"
+}
+},
+{
+"claim": "Moved background email delivery to Celery workers using RabbitMQ as the broker.",
+"supported": true,
+"files": {
+"tasks.py": "from celery import Celery\n\napp = Celery(\"mail\", broker=\"amqp://guest:guest@localhost:5672//\")\n\n@app.task\ndef send_receipt(address, order_id):\n    deliver(address, order_id)\n",
+"requirements.txt": "celery==5.3.6\n"
+}
+},
+{
+"claim": "Built the customer API with Django REST Framework and token authentication.",
+"supported": true,
+"files": {
+"api/views.py": "from rest_framework.views import APIView\nfrom rest_framework.response import Response\n\nclass CustomerView(APIView):\n    def get(self, request):\n        return Response({\"id\": request.user.id})\n",
+"requirements.txt": "Django==5.0\ndjangorestframework==3.14.0\n"
+}
+},
+{
+"claim": "Replaced hand-written request parsing with Zod schemas in the TypeScript signup flow.",
+"supported": true,
+"files": {
+"src/signup.ts": "import { z } from \"zod\";\n\nconst Signup = z.object({ email: z.string().email(), age: z.number().int().positive() });\nexport function parseSignup(input: unknown) {\n  return Signup.parse(input);\n}\n",
+"package.json": "{\"dependencies\":{\"zod\":\"^3.22.0\"},\"devDependencies\":{\"typescript\":\"^5.3.0\"}}"
+}
+},
+{
+"claim": "Containerized the Go service with Docker and added a multi-stage build to keep the runtime image small.",
+"supported": true,
+"files": {
+"Dockerfile": "FROM golang:1.22 AS build\nWORKDIR /src\nCOPY . .\nRUN go build -o /server ./cmd/api\nFROM gcr.io/distroless/static-debian12\nCOPY --from=build /server /server\nENTRYPOINT [\"/server\"]\n",
+"go.mod": "module example.com/api\n\ngo 1.22\n"
+}
+},
+{
+"claim": "Added a GitHub Actions workflow to run pytest on every pull request.",
+"supported": true,
+"files": {
+".github/workflows/test.yml": "name: tests\non: [pull_request]\njobs:\n  pytest:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install -r requirements.txt && pytest\n",
+"requirements.txt": "pytest==8.0.0\n"
+}
+},
+{
+"claim": "Stored uploaded reports in Amazon S3 and returned time-limited download links.",
+"supported": true,
+"files": {
+"storage.py": "import boto3\n\ns3 = boto3.client(\"s3\")\n\ndef download_url(bucket, key):\n    return s3.generate_presigned_url(\"get_object\", Params={\"Bucket\": bucket, \"Key\": key}, ExpiresIn=900)\n",
+"requirements.txt": "boto3==1.34.12\n"
+}
+},
+{
+"claim": "Used Next.js server components to render the public catalog pages.",
+"supported": true,
+"files": {
+"app/catalog/page.tsx": "export default async function Catalog() {\n  const items = await fetch(\"https://api.example.test/items\").then(r => r.json());\n  return <ul>{items.map((item: any) => <li key={item.id}>{item.name}</li>)}</ul>;\n}\n",
+"package.json": "{\"scripts\":{\"build\":\"next build\"},\"dependencies\":{\"next\":\"14.1.0\",\"react\":\"^18.2.0\"}}"
+}
+},
+{
+"claim": "Added PostgreSQL migrations with Alembic so schema changes can be applied during deploys.",
+"supported": true,
+"files": {
+"alembic/versions/001_users.py": "from alembic import op\nimport sqlalchemy as sa\n\ndef upgrade():\n    op.create_table(\"users\", sa.Column(\"id\", sa.Integer, primary_key=True))\n",
+"requirements.txt": "alembic==1.13.1\nSQLAlchemy==2.0.25\n"
+}
+},
+{
+"claim": "Used Apache Spark to aggregate daily click data from the S3 export.",
+"supported": true,
+"files": {
+"jobs/daily.py": "from pyspark.sql import SparkSession\n\nspark = SparkSession.builder.appName(\"daily-clicks\").getOrCreate()\nclicks = spark.read.parquet(\"s3a://analytics/clicks/\")\nclicks.groupBy(\"day\").count().write.mode(\"overwrite\").csv(\"out/daily\")\n",
+"requirements.txt": "pyspark==3.5.0\n"
+}
+},
+{
+"claim": "Built a Vue 3 dashboard that refreshes service metrics through a typed API client.",
+"supported": true,
+"files": {
+"src/App.vue": "<script setup lang=\"ts\">\nimport { ref, onMounted } from 'vue'\nconst status = ref('loading')\nonMounted(async () => { status.value = await fetch('/api/status').then(r => r.text()) })\n</script>\n<template><main>{{ status }}</main></template>\n",
+"package.json": "{\"dependencies\":{\"vue\":\"^3.4.0\"},\"devDependencies\":{\"typescript\":\"^5.3.0\",\"vite\":\"^5.0.0\"}}"
+}
+},
+{
+"claim": "Used scikit-learn to train and serialize a baseline fraud classifier.",
+"supported": true,
+"files": {
+"train.py": "from sklearn.linear_model import LogisticRegression\nfrom joblib import dump\n\nmodel = LogisticRegression(max_iter=500)\nmodel.fit(features, labels)\ndump(model, \"fraud.joblib\")\n",
+"requirements.txt": "scikit-learn==1.4.0\njoblib==1.3.2\n"
+}
+},
+{
+"claim": "Moved the API from Flask to FastAPI to get typed request validation.",
+"supported": false,
+"files": {
+"app.py": "from flask import Flask, request, jsonify\n\napp = Flask(__name__)\n\n@app.post('/items')\ndef create_item():\n    return jsonify(request.json)\n",
+"requirements.txt": "Flask==3.0.0\n"
+}
+},
+{
+"claim": "Replaced Redis with an in-process LRU cache to simplify deployment for the small service.",
+"supported": false,
+"files": {
+"cache.py": "import redis\n\nclient = redis.Redis.from_url(\"redis://cache:6379\")\n\ndef lookup(key):\n    return client.get(key)\n",
+"requirements.txt": "redis==5.0.1\n"
+}
+},
+{
+"claim": "Evaluated Kafka for event delivery but shipped a simple SQS-backed worker instead.",
+"supported": false,
+"files": {
+"worker.py": "from kafka import KafkaConsumer\n\nconsumer = KafkaConsumer(\"orders\", bootstrap_servers=\"localhost:9092\")\nfor message in consumer:\n    process(message.value)\n",
+"requirements.txt": "kafka-python==2.0.2\n"
+}
+},
+{
+"claim": "Replaced MongoDB with flat JSON snapshots for the offline demo, leaving the data model unchanged.",
+"supported": false,
+"files": {
+"src/store.js": "import { MongoClient } from 'mongodb';\nconst client = new MongoClient(process.env.MONGO_URL);\nexport async function list() {\n  await client.connect();\n  return client.db('demo').collection('items').find().toArray();\n}\n",
+"package.json": "{\"dependencies\":{\"mongodb\":\"^6.3.0\"}}"
+}
+},
+{
+"claim": "Replaced Elasticsearch with SQLite full-text search for the single-machine catalog.",
+"supported": false,
+"files": {
+"search.py": "from elasticsearch import Elasticsearch\n\nclient = Elasticsearch(\"http://localhost:9200\")\n\ndef search(text):\n    return client.search(index=\"books\", query={\"match\": {\"title\": text}})\n",
+"requirements.txt": "elasticsearch==8.12.0\n"
+}
+},
+{
+"claim": "Replaced hand-written SQL queries with SQLAlchemy models and session management.",
+"supported": false,
+"files": {
+"app/db.py": "import sqlite3\n\ndef find_account(db, account_id):\n    return db.execute(\"SELECT id, email FROM accounts WHERE id = ?\", (account_id,)).fetchone()\n",
+"requirements.txt": ""
+}
+},
+{
+"claim": "Replaced the JavaScript signup validator with Zod schemas and inferred TypeScript types.",
+"supported": false,
+"files": {
+"src/signup.js": "export function validSignup(input) {\n  return typeof input.email === 'string' && input.email.includes('@') && Number.isInteger(input.age);\n}\n",
+"package.json": "{\"name\":\"signup\",\"version\":\"1.0.0\",\"dependencies\":{}}"
+}
+},
+{
+"claim": "Migrated the frontend from Vue to Svelte and removed the old Vue bundle from the build.",
+"supported": false,
+"files": {
+"src/App.vue": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n<template><button @click=\"count++\">{{ count }}</button></template>\n",
+"package.json": "{\"dependencies\":{\"vue\":\"^3.4.0\"},\"scripts\":{\"build\":\"vite build\"}}"
+}
+},
+{
+"claim": "Containerized the Go service with Docker using a multi-stage build for a smaller runtime image.",
+"supported": false,
+"files": {
+"cmd/api/main.go": "package main\n\nimport \"net/http\"\n\nfunc main() { http.ListenAndServe(\":8080\", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(\"ok\")) })) }\n",
+"go.mod": "module example.com/api\n\ngo 1.22\n"
+}
+},
+{
+"claim": "Used GitHub Actions to run pytest on every pull request.",
+"supported": false,
+"files": {
+".gitlab-ci.yml": "test:\n  image: python:3.12\n  script:\n    - pip install -r requirements.txt\n    - pytest\n",
+"requirements.txt": "pytest==8.0.0\n"
+}
+},
+{
+"claim": "Moved report storage to Amazon S3 and returned time-limited download links.",
+"supported": false,
+"files": {
+"storage.py": "from pathlib import Path\n\ndef download_url(key):\n    return f\"/reports/{Path(key).name}\"\n",
+"requirements.txt": ""
+}
+},
+{
+"claim": "Replaced the local PostgreSQL database with DynamoDB for the serverless deployment.",
+"supported": false,
+"files": {
+"app/db.py": "import psycopg\n\ndef connect():\n    return psycopg.connect(\"postgresql://app:pass@db/app\")\n",
+"requirements.txt": "psycopg[binary]==3.1.16\n"
+}
+},
+{
+"claim": "Moved background email delivery to Celery workers using RabbitMQ as the broker.",
+"supported": false,
+"files": {
+"mail/tasks.py": "from rq import Queue\nfrom redis import Redis\n\nqueue = Queue(connection=Redis())\ndef send_receipt(address, order_id):\n    queue.enqueue(deliver, address, order_id)\n",
+"requirements.txt": "rq==1.16.0\nredis==5.0.1\n"
+}
+},
+{
+"claim": "Used Amazon SQS for asynchronous order processing instead of a polling loop.",
+"supported": false,
+"files": {
+"worker.py": "import time\n\ndef run():\n    while True:\n        for order in pending_orders():\n            process(order)\n        time.sleep(5)\n",
+"requirements.txt": ""
+}
+},
+{
+"claim": "Moved the build pipeline from Jenkins to GitHub Actions to reduce maintenance overhead.",
+"supported": false,
+"files": {
+"Jenkinsfile": "pipeline {\n  agent any\n  stages {\n    stage('test') { steps { sh 'npm test' } }\n  }\n}\n",
+"package.json": "{\"scripts\":{\"test\":\"vitest run\"},\"devDependencies\":{\"vitest\":\"^1.2.0\"}}"
+}
+},
+{
+"claim": "Added Kubernetes manifests for the service and configured readiness probes for rolling deploys.",
+"supported": false,
+"files": {
+"Dockerfile": "FROM node:20-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nCMD [\"npm\", \"start\"]\n",
+"package.json": "{\"scripts\":{\"start\":\"node server.js\"},\"dependencies\":{\"express\":\"^4.18.0\"}}"
+}
+},
+{
+"claim": "Migrated the Python API from Django to FastAPI for a smaller service footprint.",
+"supported": false,
+"files": {
+"project/settings.py": "INSTALLED_APPS = [\n    \"django.contrib.auth\",\n    \"django.contrib.contenttypes\",\n    \"rest_framework\",\n]\n",
+"requirements.txt": "Django==5.0\ndjangorestframework==3.14.0\n"
+}
+},
+{
+"claim": "Switched the frontend build from Webpack to Vite and kept the existing React components.",
+"supported": false,
+"files": {
+"webpack.config.js": "const path = require('path');\nmodule.exports = {\n  entry: './src/index.jsx',\n  output: { path: path.resolve(__dirname, 'dist'), filename: 'bundle.js' }\n};\n",
+"package.json": "{\"scripts\":{\"build\":\"webpack\"},\"devDependencies\":{\"webpack\":\"^5.90.0\"}}"
+}
+},
+{
+"claim": "Used Terraform to provision the production S3 bucket and its lifecycle policy.",
+"supported": false,
+"files": {
+"infra/bucket.yml": "Resources:\n  Reports:\n    Type: AWS::S3::Bucket\n    Properties:\n      LifecycleConfiguration:\n        Rules: []\n",
+"requirements.txt": ""
+}
+},
+{
+"claim": "Replaced the hand-written React form checks with Formik validation.",
+"supported": false,
+"files": {
+"src/Form.jsx": "export default function Form() {\n  function submit(event) {\n    event.preventDefault();\n    if (!event.target.email.value.includes('@')) return;\n  }\n  return <form onSubmit={submit}><input name=\"email\" /></form>;\n}\n",
+"package.json": "{\"dependencies\":{\"react\":\"^18.2.0\"}}"
+}
+},
+{
+"claim": "Added OpenTelemetry tracing to the Node service so requests can be followed across handlers.",
+"supported": false,
+"files": {
+"server.js": "const express = require('express');\nconst app = express();\napp.get('/health', (_req, res) => res.send('ok'));\napp.listen(3000);\n",
+"package.json": "{\"dependencies\":{\"express\":\"^4.18.0\"}}"
+}
+},
+{
+"claim": "Used the Rust Tokio runtime to run independent network requests concurrently.",
+"supported": false,
+"files": {
+"src/main.rs": "fn main() {\n    let body = std::fs::read_to_string(\"urls.txt\").unwrap();\n    for url in body.lines() {\n        println!(\"queued {}\", url);\n    }\n}\n",
+"Cargo.toml": "[package]\nname = \"url-list\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\n"
+}
+},
+{
+"claim": "Moved analytics events from a local file queue to Apache Kafka for durable replay.",
+"supported": false,
+"files": {
+"events.py": "from pathlib import Path\n\ndef publish(event):\n    with Path(\"events.jsonl\").open(\"a\") as stream:\n        stream.write(event + \"\\n\")\n",
+"requirements.txt": ""
+}
+}
+]

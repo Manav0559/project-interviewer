@@ -277,10 +277,10 @@ def test_claims_that_name_technology_in_passing():
         assert status(claim, {"a.py": "import psycopg2"}) == "verified", claim
     for claim in ("Replaced Redis with an in-memory cache.", "Built a Redis clone.", "Built a lightweight alternative to Docker.", "Wrote a React-like UI library.",
                   "Benchmarked it against SQLite.", "Inspired by Kafka, built an append-only log.", "Added a Kafka-style commit log.",
-                  "Express delivery option for the store.", "Added a flask icon to the game.", "Handles spring semester timetables."):
+                  "Express delivery option for the store.", "Added a flask icon to the game.", "Handles spring semester timetables.", "The Spring semester timetable is generated from a CSV."):
         assert status(claim, py) == "unverifiable", (claim, status(claim, py))
     for claim, files in (("Migrated from SQLite to PostgreSQL.", {"a.py": "import sqlite3"}), ("Replaced the in-memory cache with Redis.", py),
-                         ("Moved the jobs from cron to Celery with Redis.", py), ("Built an Express API.", py), ("Built the API with flask.", py),
+                         ("Moved the jobs from cron to Celery with Redis.", py), ("Built an Express API.", py), ("Express is used for routing.", py), ("Built the API with flask.", py),
                          ("Wrote the backend in Spring Boot.", py), ("Built a Redis clone and stored users in MySQL.", py), ("Ran tests against PostgreSQL.", py)):
         assert status(claim, files) == "contradicted", (claim, status(claim, files))
     assert status("Built a web store from scratch.", py, ["flask"]) == "unverifiable"

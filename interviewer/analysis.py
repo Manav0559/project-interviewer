@@ -82,7 +82,7 @@ TECH_PATH = {
 }
 _PG = r"\bpgx\b|\blib/pq\b|\basyncpg\b|\bnpgsql\b|\bpdo_pgsql\b|\bpgsql\b|\bpg8000\b|\btimescale(db)?\b|\bpostgis\b|\bpgvector\b"
 TECH_ALSO = {
-    "postgresql": _PG, "postgres": _PG, "mysql": r"mariadb", "sqlite": r"\bsqflite\b|androidx\.room\b",
+    "postgresql": _PG, "postgres": _PG, "sqlite": r"\bsqflite\b|androidx\.room\b",
     "mongodb": r"\bmotor\.motor_asyncio\b|\bbeanie\b", "redis": r"\bioredis\b|\bjedis\b|\blettuce\b|\bredisson\b|redis[_-]|redis://",
     "jwt": r"\bjjwt\b|\bsimplejwt\b|\bjose\b|python-jose|\bjwt[_-]|[a-z]_jwt\b|jwtsecuritytoken|jwtbearer|json ?web ?token",
     "sqlalchemy": r"sqlalchemy", "jpa": r"\bjparepository\b", "spring": r"@(springbootapplication|restcontroller)\b",
@@ -94,12 +94,13 @@ TECH_ALSO = {
     "tensorflow": r"\btflite\b|\btf\.keras\b", "elasticsearch": r"@elastic/|\belastic_transport\b",
     "pytest": r"\[tool\.pytest|\bpytest[_-]", "jest": r"@jest/|\bts-jest\b",
 }
+DATABASES = ("postgresql", "postgres", "mysql", "sqlite", "mongodb")
 _ORM = r"\b(sqlx|prisma|typeorm|sequelize|knex|drizzle|diesel|gorm|sqlalchemy|sqlmodel|hibernate|jparepository|activerecord|eloquent|entityframework\w*|dbcontext|supabase|jdbc)\b"
-_AUTH = r"\b(passport|next-?auth|clerk|auth0|supabase|firebase[_a-z]*|keycloak|allauth|oidc|openid|devise|sanctum|bearer)\b"
+_AUTH = r"\b(next-?auth|clerk|auth0|supabase|firebase[_a-z]*|keycloak|allauth|oidc|openid|devise|sanctum|bearer)\b"
 TECH_RELATED = {
-    "postgresql": _ORM + r"|\b(heroku|neon|cockroach\w*)\b", "postgres": _ORM + r"|\b(heroku|neon|cockroach\w*)\b", "mysql": _ORM + r"|\bplanetscale\b",
+    "postgresql": _ORM + r"|\b(heroku|neon|cockroach\w*)\b", "postgres": _ORM + r"|\b(heroku|neon|cockroach\w*)\b", "mysql": _ORM + r"|\b(planetscale|mariadb)\b",
     "sqlite": _ORM + r"|\b(drift|grdb|turso|libsql|room)\b", "mongodb": r"\b(prisma|typeorm)\b", "redis": r"\b(valkey|upstash|bull|bullmq|sidekiq|celery|rq|kombu)\b",
-    "jwt": _AUTH, "oauth": _AUTH + r"|google_sign_in|googleapis", "sqlalchemy": r"\b(sqlmodel|alembic)\b", "hibernate": r"data-jpa|\bjparepository\b",
+    "jwt": _AUTH, "oauth": _AUTH + r"|\bpassport-(?!local|jwt)\w+|google_sign_in|googleapis", "sqlalchemy": r"\b(sqlmodel|alembic)\b", "hibernate": r"data-jpa|\bjparepository\b",
     "react": r"\b(preact|remix|gatsby|expo)\b|\.(jsx|tsx)\b", "tensorflow": r"\bkeras\b", "pytorch": r"\b(transformers|lightning|fastai|timm|ultralytics)\b",
     "kubernetes": r"\b(helm|skaffold|k3s|minikube|argocd|openshift)\b|^\s*apiVersion:", "docker": r"\b(podman|testcontainers|buildpack\w*)\b",
     "aws": r"\b(s3|dynamodb|ec2|cloudfront|lambda_handler|sqs|serverless|amplify)\b", "rabbitmq": r"\b(kombu|celery|masstransit|bunny|dramatiq|stream-rabbit)\b",
@@ -588,7 +589,7 @@ class ProjectAnalysis(object):
             if hits:
                 return min(hits, key=_hit_rank)
             dep = sorted(d for d in f.deps if re.search(rx, d, re.I))
-            return (f.deps[dep[0]], 1, "") if dep else None
+            return (f.deps[dep[0]], 1, dep[0]) if dep else None
 
         named = [p for p in paths if term in TECH_PATH and re.search(TECH_PATH[term], p, re.I)]
         if named:
@@ -599,6 +600,11 @@ class ProjectAnalysis(object):
         if h:
             return "verified", [src.code(repo, h[0], h[1])], "%s is used under another name" % term
         h = first(TECH_RELATED[term]) if term in TECH_RELATED else None
+        # an ORM works with any database: it says nothing for this one when the code names another
+        if h and term in DATABASES and re.search(_ORM, h[2] or "", re.I) and any(
+                first(TECH[o]) or (o in TECH_ALSO and first(TECH_ALSO[o])) for o in DATABASES
+                if not (o.startswith("postgres") and term.startswith("postgres")) and o != term):
+            h = None
         if h:
             return "unverifiable", [src.code(repo, h[0], h[1])], "%s is not named, but something that often goes with it is used" % term
         return None

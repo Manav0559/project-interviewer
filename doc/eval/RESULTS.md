@@ -963,3 +963,19 @@ real runner, true and false; committed unread, measured once against c1f77ba. Ad
 - fewer true counts are contradicted, and
 - at least 90% of the false counts that c1f77ba contradicts are still contradicted, and none of these becomes verified, and
 - the sample claim statuses stay as pinned, and the full gate and the ranking in Docker pass.
+
+### Measured once on the blind cases (56: 37 true counts, 19 exaggerated; 0c607c7 against c1f77ba)
+| | c1f77ba | 0c607c7 | runner output part only |
+|---|---|---|---|
+| true counts contradicted (of 37) | 2 | 0 | 1 |
+| exaggerated counts contradicted (of 19) | 10 | 4 | 10 |
+| exaggerated counts verified | 3 | 3 | 3 |
+
+**0c607c7 is not adopted.** It had two independent parts. Calling a count unverifiable when a test function runs many inputs and
+the build output shows no number lets 6 of the 10 exaggerated counts go (the rule asks for at least 9 kept). That part is removed,
+not adjusted. The other part (adding up cargo targets, several runners, failed and skipped tests; every added line
+cited) changes one case, a true count, and meets the rule alone: it is adopted if the gate passes.
+
+Known limits: a true count of parametrized cases is still contradicted when the build output gives no number. The three
+exaggerated counts that are verified were verified before too: the claim is matched through a commit or code about the
+feature, and the number is not read in those languages (PHP, Dart, Elixir).

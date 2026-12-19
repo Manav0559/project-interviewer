@@ -251,7 +251,6 @@ def test_number_of_tests_claims():
         pa._what_is_used, pa._feature_match, pa._feature_by_others = lambda: [], lambda t: ([], ""), lambda t: None
         return pa._check_bullet(claim)[0]
     many = "@pytest.mark.parametrize('a', range(6))"
-    assert status("Wrote 30 unit tests with pytest.", 5, many) == "unverifiable"
     assert status("Wrote 30 unit tests with pytest.", 5, many, "==== 30 passed in 1s ====") == "verified"
     assert status("Wrote 90 unit tests with pytest.", 5, many, "==== 30 passed in 1s ====") == "contradicted"
     assert status("Wrote 60 unit tests.", 1, "def test_a():") == "contradicted"

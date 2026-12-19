@@ -923,3 +923,15 @@ Unusual repositories, in both modes without problems: 12 merge commits, symbolic
 file names with newlines, quotes, spaces and Devanagari, commit messages that are empty or hold control characters and
 format strings, dates in 1970 and 2037, a submodule, a 3 MB single-line file, and 4,000 commits (start takes 0.7 s). An empty
 repository and one without main are refused by the harness itself.
+
+## True claims reported as contradicted (19 Dec)
+Found with small projects in stacks the samples lack: 12 of 28 true technology claims were "contradicted". Two causes.
+Patterns meant for file names (.github/workflows, .ts, .tf) were only matched against file contents, so a repository
+with a GitHub Actions workflow contradicted "Set up CI with GitHub Actions". And libraries that do not carry the name of the technology
+were unknown (Go pgx and Python asyncpg for PostgreSQL, sqflite for SQLite, Next.js for React, test_*.py for pytest).
+
+Rule, written before the change. Another model writes small projects, each with a claim that the files support or do not
+support; they are committed unread and measured once against 215c029. Adopted if
+- fewer supported claims are contradicted, and
+- of the unsupported claims contradicted by 215c029, at least 90% are still contradicted, and none becomes verified, and
+- the claim statuses of the six samples stay as pinned, and the full gate and the ranking in Docker pass.

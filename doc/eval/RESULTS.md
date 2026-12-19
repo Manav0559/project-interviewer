@@ -1008,3 +1008,6 @@ If a part of the change fails, it is removed, not adjusted.
 The rule holds; adopted if the gate passes. A review before the measurement found two cases at the ordinary-word check, fixed
 first. Nothing was changed after the measurement. Known limits, from the six true claims still contradicted: "compared X with Y",
 "evaluated Kafka but shipped ...", "as a reference", "as inspiration for", "imitates", "models AWS Lambda's behaviour".
+
+Adopted. Gate on e64bc71: 49 unit tests; v2-v16 unchanged, no genuine author Not Author; harness 18/18; Docker; edge 46/46; sample
+claim statuses as pinned; ranking in Docker identical.

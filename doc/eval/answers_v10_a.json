@@ -1,0 +1,284 @@
+{
+ "candidate_01/n01": {
+  "genuine_fluent": "It\u2019s a small browser game where you steer a bamboo raft down the Tlawng river, dodging rocks and drifting logs while collecting lanterns. You use the keyboard or hold a side of the screen on a phone; you get a score, and your best score stays in the browser.",
+  "genuine_nervous": "Um, it\u2019s a raft game in the browser. You move left and right, avoid rocks and logs, and pick up lanterns for points; it saves your best score locally.",
+  "reader": "I made a canvas game where the player steers a raft around rocks and logs and collects lanterns. It takes keyboard or touch input and keeps the best score in localStorage.",
+  "bluffer": "I built an engaging game experience with intuitive controls and a rewarding progression loop. Players interact with the environment, overcome challenges, and get immediate feedback through the scoring system."
+ },
+ "candidate_01/n02": {
+  "genuine_fluent": "I noticed it when I tried the game on the lab PCs: the 144 Hz screens made everything move more than twice as fast. I had been advancing the world once per animation frame, so I changed movement to speeds per second and accumulated time in fixed 1/60-second steps.",
+  "genuine_nervous": "Um, on the lab PCs it was going really fast, especially the 144 Hz ones. I think I was moving things once each frame, so I changed it to fixed 1/60 steps.",
+  "reader": "The commit says it showed up on the lab PCs with 144 Hz monitors. The game used to step once per screen refresh, so the change uses elapsed time and a fixed 1/60-second simulation step instead.",
+  "bluffer": "I found a timing issue during testing and addressed it by standardizing the update cycle. That made the experience consistent across different hardware and improved reliability."
+ },
+ "candidate_01/n03": {
+  "genuine_fluent": "I ran into it while writing tests for world.js: when the first rock left the screen, the next one sometimes didn\u2019t move for a step. I was splicing the array inside an indexed loop, which shifted the next rock into the slot I\u2019d just processed; iterating first and filtering afterward fixed it.",
+  "genuine_nervous": "I think I saw it in a world test. If a rock got removed, splice moved the next one back, and the loop skipped it for one step, which looked like a little jitter.",
+  "reader": "The fix description ties it to tests for world.js. Removing an item with splice inside the loop shifted the array and caused the loop to skip the next rock, so the code now moves the rocks and filters them afterward.",
+  "bluffer": "I traced the behavior to an edge case in the update logic and refactored the loop to make state changes predictable. It\u2019s a good example of using tests to catch intermittent bugs."
+ },
+ "candidate_01/n04": {
+  "genuine_fluent": "I wanted a hit to feel like a setback rather than an instant end to the run, so I gave the player three lives. The tradeoff was adding life and temporary safe-time state, plus the blinking feedback and tests to make sure one collision doesn\u2019t take all the lives.",
+  "genuine_nervous": "The game felt too harsh when one rock ended everything, so I made it three rafts, basically three lives. It meant I had to add a short safe period after a hit so it wouldn\u2019t keep taking lives while you were still touching the rock.",
+  "reader": "The game now starts with three lives, and after a collision the raft is protected briefly and blinks. That makes runs less punishing, though it adds state and collision cases to handle and test.",
+  "bluffer": "I made the game more accessible by balancing challenge and recovery. The change improved retention, though it required additional state management and careful testing around the player lifecycle."
+ },
+ "candidate_01/n05": {
+  "genuine_fluent": "stepWorld advances the simulation by dt: it updates time and the raft\u2019s safe timer, moves and clamps the raft, then advances river distance and spawns rows when needed. It moves rocks and handles collisions and lives, removes off-screen rocks, then moves lanterns, awards points for pickups, and removes lanterns that are gone; main.js calls it in fixed-size steps from the animation loop.",
+  "genuine_nervous": "It updates the game state, not the drawing. It moves the raft, makes new rows based on distance, checks rocks and lantern hits, and main calls it from the loop with the fixed time step.",
+  "reader": "stepWorld handles the game rules: movement, row spawning, collision and life updates, and lantern scoring and cleanup. main.js accumulates elapsed time and calls it with STEP inside a loop, then draws the world.",
+  "bluffer": "It\u2019s the core simulation function: it processes inputs, updates entities, checks collisions, and advances the game state. The main loop calls it regularly, while rendering is handled separately."
+ },
+ "candidate_01/n06": {
+  "genuine_fluent": "There isn\u2019t really a multi-user server to overload: the game and score are local in each browser, so the first missing piece would be shared accounts or a leaderboard. I\u2019d keep the simulation client-side but add a small API and persistent storage for scores, with validation and rate limits rather than trusting submitted scores.",
+  "genuine_nervous": "It\u2019s all local right now, so many people can each play, but there\u2019s no shared service or leaderboard. I\u2019d need an API and a database for that, and I wouldn\u2019t trust scores sent straight from the browser.",
+  "reader": "The code runs entirely in the browser and stores the best score in localStorage, so concurrent players don\u2019t contend for a shared game state. A multi-user leaderboard would need a server-side API and persistent storage; submitted results would also need validation.",
+  "bluffer": "The first bottleneck would be scalability at the service layer, so I\u2019d introduce horizontal scaling, caching, and a robust data tier. I\u2019d also monitor performance and tune the architecture based on load."
+ },
+ "candidate_01/n07": {
+  "genuine_fluent": "I haven\u2019t used SQL in Tlawng Raft; it\u2019s a browser game with no database. I\u2019ve kept the game rules in JavaScript and the best score in localStorage, so I\u2019d need a separate project to talk about joins or relational queries.",
+  "genuine_nervous": "Um, not in this project. It doesn\u2019t have a database; the best score just goes in localStorage, so I can\u2019t really point to joins here.",
+  "reader": "There are no relational tables or SQL queries in this project. The score is kept in localStorage, so I\u2019d need to draw on a different project for SQL experience.",
+  "bluffer": "I\u2019ve used SQL to retrieve and aggregate data across related entities, and I\u2019m comfortable explaining how joins and subqueries shape the result. I focus on writing queries that are both clear and efficient."
+ },
+ "candidate_01/n08": {
+  "genuine_fluent": "I noticed it when I saved another note after the old list file had been cut off: the new JSON ended up glued onto the broken last line, so it was skipped too. I changed the store to check whether the file ends in a newline and start a fresh line before appending; the reader warns and skips only the damaged record.",
+  "genuine_nervous": "Um, the old save had been cut off, and when I added a note afterward it got joined onto that broken line. I added a check for the missing newline before writing, so the new note stays readable.",
+  "reader": "The store checks whether the existing file ends with a newline and inserts one before appending if it doesn\u2019t. That prevents a new JSON record from being concatenated to a truncated one, which the reader would then skip as malformed.",
+  "bluffer": "I identified a data-integrity issue around interrupted writes and made persistence more resilient. The solution separates records cleanly and ensures future updates don\u2019t compound the corruption."
+ },
+ "candidate_01/n09": {
+  "genuine_fluent": "I didn\u2019t build an ETL pipeline in Tlawng Raft; it doesn\u2019t load or transform an external dataset. The closest related idea is that a seed gives me a repeatable river, but that\u2019s deterministic game generation, not a failure-restartable data pipeline.",
+  "genuine_nervous": "Not really in this project. A seed makes the river repeatable, but it isn\u2019t an ETL job with data being loaded somewhere.",
+  "reader": "Tlawng Raft generates its world from a seeded random number generator, but it doesn\u2019t have an extract-transform-load pipeline. For this skill I\u2019d need to refer to another project or explain how I\u2019d make a pipeline restartable.",
+  "bluffer": "I\u2019ve worked on pipelines that extract source data, transform it into a consistent schema, and load it into a destination. I\u2019d make each stage idempotent so retries after failure don\u2019t duplicate records."
+ },
+ "candidate_01/n10": {
+  "genuine_fluent": "I wanted selfchat to behave like a real command-line tool instead of interpreting sys.argv by hand. Using argparse gave me subcommands, options, help text, and better argument errors; the cost was reorganizing the command dispatch and adding parser tests.",
+  "genuine_nervous": "I was reading sys.argv myself before, and it was getting messy. I switched to argparse for the commands and help, though I had to change how the functions get called.",
+  "reader": "The change uses argparse to define the global file option and subcommands such as say, log, and export, then dispatches through each parser\u2019s function. It adds a little structure compared with manual argument parsing, but the CLI is clearer and gets built-in help.",
+  "bluffer": "I improved the command-line interface by adopting a standard parsing approach. It made the tool easier to use and maintain, with a small refactor to accommodate the new structure."
+ },
+ "candidate_01/n11": {
+  "genuine_fluent": "The original single JSON list was fragile: if a save was interrupted, the whole file stopped being readable. I changed it to an append-only JSONL log, with pin, unpin, and delete represented as later records; the tradeoff is replaying the log and keeping deleted notes in the file.",
+  "genuine_nervous": "I had the notes as one big list, and one interrupted save could break the whole thing. Now it\u2019s one JSON line per note and changes are extra lines, but the file keeps growing.",
+  "reader": "The store now appends one JSON object per line and reconstructs the current notes by replaying note, pin, unpin, and remove entries in order. That limits damage from a truncated final write, but means the log grows and reads replay the entries.",
+  "bluffer": "I moved to a more resilient append-oriented storage model to reduce write amplification and improve recovery. The tradeoff is additional complexity in replay and lifecycle management."
+ },
+ "candidate_01/n12": {
+  "genuine_fluent": "I haven\u2019t built a data-quality pipeline in the game, since there isn\u2019t a batch of user data to validate. I do test boundaries and game rules, and the seed parsing avoids treating arbitrary text as a valid replay seed; for a data pipeline I\u2019d add explicit checks and decide which failures should stop a run.",
+  "genuine_nervous": "This project doesn\u2019t really have rows of data to check. I did test things like the game rules and boundaries, but I\u2019d need another project to talk about missing values or duplicates.",
+  "reader": "The game tests cover rules such as movement, collisions, and repeatable generation, rather than checks on imported records. It doesn\u2019t have a pipeline for missing values or duplicates, so those checks would be a separate addition.",
+  "bluffer": "I\u2019ve handled data quality by validating schemas, checking for duplicates and missing fields, and defining clear reject or quarantine behavior. I make those checks part of the pipeline rather than relying on downstream users to catch bad data."
+ },
+ "candidate_01/n13": {
+  "genuine_fluent": "build_parser creates the top-level selfchat parser, adds the optional file path, then defines each subcommand and its arguments, like say text or log filters. It attaches a handler function to each command and returns the parser; main parses argv and calls the selected handler with a Store.",
+  "genuine_nervous": "It builds the argparse commands and their options, like say, log, and pin. Then main parses the arguments and calls the function attached to whichever command you chose.",
+  "reader": "build_parser sets up the global file option and each subcommand\u2019s arguments and handler, then returns the parser. main calls it, parses the arguments, creates the Store, and dispatches to the selected function.",
+  "bluffer": "It defines the CLI interface, validates user input, and routes requests to the appropriate operation. The entry point then executes the selected workflow and returns a status code."
+ },
+ "candidate_01/n14": {
+  "genuine_fluent": "In selfchat I wrote a Python CLI that reads and writes JSONL notes, parses older JSON for import, and exports Markdown. I\u2019d improve it by validating the imported structure more explicitly; at the moment it expects the old file\u2019s fields to be present.",
+  "genuine_nervous": "Mostly selfchat, which is Python and reads and writes the notes file. I also made the old JSON import and Markdown export; I think I\u2019d add stronger checks for malformed input.",
+  "reader": "selfchat is the clearest example: its store reads and appends JSONL records, imports an older JSON list, and the export module writes Markdown. The code reports malformed log lines, though the old-file import assumes the expected fields exist.",
+  "bluffer": "I\u2019ve written Python scripts that parse structured files, transform the records, and write them back out in useful formats. I pay attention to validation and make the output reproducible."
+ },
+ "candidate_01/n15": {
+  "genuine_fluent": "The store currently rereads and replays the whole JSONL file for commands, and its append-only log keeps growing, so that would become slow and awkward to recover after a crash. I\u2019d move notes and operations into SQLite with transactions and indexes, and use an atomic or transactional write path; I\u2019d also think about backups and migration from the existing file.",
+  "genuine_nervous": "It reads the whole log for each command, so at a hundred times the size that could get slow. I\u2019d probably move it to SQLite and use transactions so a half-finished write doesn\u2019t leave the data in a bad state.",
+  "reader": "The README notes that every command reads the entire file and that it grows indefinitely. A database such as SQLite with transactions and indexes would address scaling and interrupted writes, with a migration needed from the current JSONL format.",
+  "bluffer": "I\u2019d replace the current persistence layer with a scalable database, add transactional writes, and optimize reads with indexes and caching. That would give us a durable foundation as usage grows."
+ },
+ "candidate_01/n16": {
+  "genuine_fluent": "I haven\u2019t designed relational tables in Tlawng Raft; there\u2019s no database in the game. It stores a best score in localStorage, so I\u2019d be overstating it if I called that relational database experience.",
+  "genuine_nervous": "Um, there aren\u2019t any tables in this one. It saves the best score in the browser, so I can\u2019t claim I designed a database for it.",
+  "reader": "This repository doesn\u2019t use PostgreSQL or SQLite; the only persistence described is the browser\u2019s localStorage for the best score. I\u2019d need another project to give a genuine example of relational table design.",
+  "bluffer": "I\u2019ve designed relational schemas around the main entities and their relationships, then used queries to keep reads consistent. I\u2019d revisit indexing and constraints as the workload grows."
+ },
+ "candidate_01/n17": {
+  "genuine_fluent": "There\u2019s no scheduled job in Tlawng Raft. The game advances through requestAnimationFrame while the page is open, but that\u2019s an interactive loop, not a cron-style job; if I needed scheduled work I\u2019d run it in a separate service.",
+  "genuine_nervous": "I don\u2019t have cron or a workflow job in this game. requestAnimationFrame runs the game while it\u2019s open, but I wouldn\u2019t really call that scheduled automation.",
+  "reader": "The code has a browser animation loop, but no cron or workflow automation. That loop updates the game only while it\u2019s running in the page.",
+  "bluffer": "I\u2019ve automated recurring work with scheduled jobs and made the tasks observable and safe to retry. I\u2019d use a workflow tool when I needed clearer orchestration and failure handling."
+ },
+ "candidate_02/n01": {
+  "genuine_fluent": "Campus Eats is a canteen ordering backend: a student browses or searches the menu, places an order, pays from a wallet, and can follow its kitchen status. The API returns JSON, and the student can fetch inbox notifications when the order changes.",
+  "genuine_nervous": "It\u2019s for ordering food from the campus canteen. You choose items, pay from your wallet, and get the order status and notifications back.",
+  "reader": "I built a plain-Java backend for browsing the canteen menu, placing and paying for orders, changing their status, and retrieving notifications. Clients send form data and receive JSON.",
+  "bluffer": "I built an end-to-end ordering platform that streamlines the customer journey from discovery through payment and fulfillment. It uses modular services to provide a smooth, scalable experience."
+ },
+ "candidate_02/n02": {
+  "genuine_fluent": "The backend is split under src/campuseats: MenuRepository loads the CSV, the order and payment packages handle orders and wallet transactions, and the HTTP package exposes the API. I used the JDK\u2019s HttpServer and a small JSON writer rather than external libraries; most of the data is in memory, so a restart loses it.",
+  "genuine_nervous": "It\u2019s in the packages under src/campuseats. There\u2019s the menu loader, order and wallet code, and an HTTP server that connects them; we kept it plain Java, but the data is in memory.",
+  "reader": "The repository has a menu loader and search, order and payment services, notifications, and an ApiServer built on the JDK HTTP server. The README says it has no external libraries, and that orders and wallets are lost on restart because they\u2019re in memory.",
+  "bluffer": "I built the backend as a set of cleanly separated services, with APIs connecting the core business flows. The design keeps the system maintainable and gives us room to scale individual components."
+ },
+ "candidate_02/n03": {
+  "genuine_fluent": "My part was the inbox notification path: I added the GET notifications endpoint and the unread count, and made reading the inbox mark those messages as read. It connects to the notification service that receives order and status updates, and I synchronized the notifier because the server handles requests on a thread pool.",
+  "genuine_nervous": "I worked on notifications, especially the inbox endpoint and unread count. When you read it, it marks them read, and I synchronized that part because requests can come in on different threads.",
+  "reader": "The commit adds GET /notifications/{student}, returns the unread count and messages, and marks them all read. It also passes the notifier into ApiServer and synchronizes its operations; the endpoint connects the HTTP layer to the notification component.",
+  "bluffer": "I owned a cross-cutting feature and integrated it cleanly with the rest of the system. I coordinated the interfaces, handled concurrency, and made sure the user-facing workflow stayed consistent."
+ },
+ "candidate_02/n04": {
+  "genuine_fluent": "MenuSearch trims and lowercases the query, then loops through the repository\u2019s items and applies the text, vegetarian, price, and category filters. It groups matches into name-prefix, other name, and category matches so the best results come first; ApiServer calls search from GET /menu/search, and byName delegates to it too.",
+  "genuine_nervous": "It checks the item name and category, ignores case, and applies the optional filters. Name starts get listed first, then other name matches, then category matches; the HTTP search handler calls it.",
+  "reader": "search returns an empty list if there\u2019s no query and no filters. Otherwise it filters the repository items and orders the results into name-prefix, name-contains, and category-match buckets; ApiServer\u2019s menu-search handler calls it.",
+  "bluffer": "It normalizes the query, filters the catalogue, and ranks relevant results before returning them. The API layer calls it so the user gets useful matches instead of an unfiltered list."
+ },
+ "candidate_02/n05": {
+  "genuine_fluent": "The server has a four-thread pool, but the wallet, orders, and inbox are in-memory shared state, so I\u2019d first worry about races and losing everything on restart. Some services are synchronized, but I\u2019d move persistence into a database and make payment and order changes transactional before scaling the HTTP layer.",
+  "genuine_nervous": "The data is all in memory, so a restart loses it, and multiple requests could touch the same state. I\u2019d put it in a database and make the payment and order updates atomic before trying to scale it.",
+  "reader": "ApiServer uses a fixed thread pool, while orders, wallet balances, and notifications are held in memory. There is synchronization in some services, but durable storage and transactional updates would be needed for reliable concurrent use.",
+  "bluffer": "The first constraint would be shared-state contention, so I\u2019d externalize state, introduce a scalable persistence layer, and apply horizontal scaling. I\u2019d also add observability and load tests to guide the next bottleneck."
+ },
+ "candidate_02/n06": {
+  "genuine_fluent": "I caught the leftover-paise issue when I tried amounts that didn\u2019t divide evenly among the sharers. Integer division leaves a remainder, so I split that remainder one paisa at a time in sorted name order; that keeps the total exact and makes the result independent of CSV order.",
+  "genuine_nervous": "I noticed it with an amount that didn\u2019t split evenly. The remainder was getting lost, so now I give the extra paise out one by one in name order.",
+  "reader": "The fix handles the remainder from dividing an expense by the number of sharers. It sorts a copy of the names and gives one extra paisa to each of the first remainder-sized group, making the result deterministic.",
+  "bluffer": "I found a rounding edge case in the financial calculations and switched to deterministic allocation. That preserves the total while making the output fair and repeatable."
+ },
+ "candidate_02/n07": {
+  "genuine_fluent": "I wrote tests for the menu search, order rules, wallet payments, and notifications using our small TestRunner instead of JUnit, since we couldn\u2019t use external jars in the lab. Those cover the service behavior, but the README is clear that the HTTP layer was checked by hand with curl.",
+  "genuine_nervous": "We had tests for the services, like orders and payments, and our own little runner because we couldn\u2019t use JUnit there. The HTTP endpoints were mostly tested manually with curl.",
+  "reader": "The repository includes service tests for menu search, orders, payments, and notifications, run through a custom TestRunner. The README says the HTTP layer lacks automated tests and was tested manually with curl.",
+  "bluffer": "I wrote unit tests around the main business rules and edge cases, then used integration checks to verify the API. I\u2019d expand the suite with more automated coverage as the feature set grew."
+ },
+ "candidate_02/n08": {
+  "genuine_fluent": "balances first creates a zero balance for every payer and named sharer, then splits each expense among its sharers. It subtracts each person\u2019s share, distributes leftover paise in sorted order, and credits the payer with the full amount; Main uses it to print balances, and settle uses it to build payments.",
+  "genuine_nervous": "It gathers everybody involved, splits each expense in paise, and updates what each person owes or is owed. It handles leftover paise in sorted order; settle calls balances before working out the payments.",
+  "reader": "balances builds a sorted map of people and computes each expense\u2019s shares in integer paise, assigning any remainder one paisa at a time. Main prints the result, and Ledger.settle uses the balances to produce settlements.",
+  "bluffer": "It aggregates transactions into a net position for each participant, applying consistent rounding rules. The settlement layer consumes those balances to calculate the transfers needed."
+ },
+ "candidate_02/n09": {
+  "genuine_fluent": "Campus Eats is where I used Java: the API, menu, order, wallet, and notification parts are separate classes, with collections holding menu items and in-memory state. We target JDK 17; if I extended it, I\u2019d make the HTTP contract and persistence more robust rather than adding dependencies just for their own sake.",
+  "genuine_nervous": "I used Java throughout Campus Eats, with classes for the menu, orders, payments, and HTTP server. It uses the JDK libraries; I\u2019d probably improve persistence next.",
+  "reader": "Campus Eats is plain Java and uses classes and collections for menu items, orders, wallet state, and notifications. It uses the JDK HTTP server and needs JDK 17; persistence is currently in memory.",
+  "bluffer": "I\u2019m comfortable with modern Java, collections, and the standard library, and I\u2019ve used them to build maintainable application features. I\u2019d keep the implementation clean and testable as requirements changed."
+ },
+ "candidate_02/n10": {
+  "genuine_fluent": "I used object boundaries to keep menu data, order state, wallet payments, notifications, and HTTP handling from becoming one giant class. For example, OrderService validates and manages order transitions while ApiServer parses requests and calls it; I\u2019d improve the separation further by isolating storage behind interfaces.",
+  "genuine_nervous": "I split it into classes for the menu, orders, payments, and notifications, instead of putting everything in the server. ApiServer takes the request and hands the work to those services.",
+  "reader": "The repository separates menu, order, payment, notification, and HTTP responsibilities into packages. ApiServer parses requests and delegates business operations to services such as OrderService and PaymentService.",
+  "bluffer": "I break complex requirements into focused classes with clear responsibilities and defined interfaces. That keeps the code modular, testable, and easier to extend."
+ },
+ "candidate_02/n11": {
+  "genuine_fluent": "The CSV reader loads all expenses and Ledger keeps them in a list, so memory and the repeated passes through that list would become the first limits. I\u2019d stream and validate the input, aggregate per-person totals as I go, and preserve the deterministic paise allocation; if crash recovery mattered, I\u2019d persist the ledger transactionally.",
+  "genuine_nervous": "It reads the whole CSV into a list, then loops over all the expenses to calculate balances. For much bigger input I\u2019d avoid keeping everything in memory and store the results safely.",
+  "reader": "ExpenseReader reads the file into a list, and balances makes multiple passes over those expenses. For much larger files I\u2019d consider streaming or aggregation and add durable storage if the results must survive a crash.",
+  "bluffer": "The current in-memory approach would run into capacity and performance limits, so I\u2019d move to a scalable data store and optimize the processing pipeline. I\u2019d also add recovery and monitoring for reliability."
+ },
+ "candidate_02/n12": {
+  "genuine_fluent": "We did build an HTTP API in Campus Eats using the JDK server: GET for reading menus and orders, POST for placing, paying, or changing them. The replies are JSON and the requests are form data; I\u2019d tighten method and error handling and use a more explicit API contract if I did it again.",
+  "genuine_nervous": "The project has HTTP endpoints for the menu, orders, wallets, and notifications. We used GET to read and POST to change things, with form requests and JSON replies; I\u2019d make the error responses more consistent.",
+  "reader": "ApiServer exposes GET and POST endpoints for menu, orders, payments, wallet, and notifications, using form data and JSON replies. It returns statuses including 400, 402, 404, and 409 for different failures.",
+  "bluffer": "I\u2019ve designed REST endpoints around resources and used appropriate methods and status codes. I keep request and response formats predictable so clients can integrate without coupling to implementation details."
+ },
+ "candidate_02/n13": {
+  "genuine_fluent": "There isn\u2019t SQL in Campus Eats; the menu comes from a CSV and the active orders and balances live in memory. I can explain relational queries, but I wouldn\u2019t claim this project gave me hands-on SQL experience.",
+  "genuine_nervous": "We didn\u2019t use SQL here. The menu is loaded from a CSV, and the rest is held in memory, so I\u2019d need another project for joins.",
+  "reader": "The project doesn\u2019t use a relational database or SQL; it reads the menu CSV once and keeps the other state in memory. I\u2019d need to refer to a different project for SQL examples.",
+  "bluffer": "I\u2019ve used SQL to query related records and understand how joins bring those results together. I think carefully about the shape of the data and the meaning of each result set."
+ },
+ "candidate_02/n14": {
+  "genuine_fluent": "Campus Eats was a group project with several people committing, and my work on inbox notifications connected to the HTTP endpoint and the order/status notification flow. I\u2019d improve how we recorded ownership and reviewed interfaces so those handoffs were easier to follow.",
+  "genuine_nervous": "We had several people working in the repo. My part was the inbox notifications, and it connected to the order updates and the API; I think we could have documented the handoff better.",
+  "reader": "The history shows multiple contributors, and the notification work adds an inbox endpoint that uses the shared notifier. The README lists the group, though it doesn\u2019t map every file to an individual contributor.",
+  "bluffer": "I\u2019ve worked effectively in team repositories, using branches and reviews to keep integration smooth. I communicate early about interfaces and resolve conflicts by focusing on the intended behavior."
+ },
+ "candidate_03/n01": {
+  "genuine_fluent": "Parcel Tracker is a small REST API for creating parcels and recording their tracking events. You send parcel details and get a tracking code, then you can add events or look up the parcel\u2019s full history and current status.",
+  "genuine_nervous": "It tracks parcels through a small API. You create one and get a tracking code, then add status events and look up where it is and its history.",
+  "reader": "I built a Python service that creates parcels, assigns tracking codes, records status events, and lists parcels with pagination and optional status filtering. A lookup returns the parcel and its event history.",
+  "bluffer": "I built a parcel-tracking platform that gives users real-time visibility into delivery progress. It exposes a straightforward API and turns operational updates into a clear customer experience."
+ },
+ "candidate_03/n02": {
+  "genuine_fluent": "I noticed the foreign-key problem when an event could point at a parcel that didn\u2019t exist, even though the schema declared a reference. SQLite doesn\u2019t enforce foreign keys by default, so I enabled PRAGMA foreign_keys on every connection rather than only when creating the tables.",
+  "genuine_nervous": "Um, I had a test where an event used a parcel id that wasn\u2019t there, and SQLite still accepted it. I found foreign keys were off by default, so I turn them on whenever I open a connection.",
+  "reader": "The schema declares events.parcel_id as a reference, but SQLite ignores that constraint unless foreign-key enforcement is enabled. db.connect now runs the PRAGMA for each connection, and the tests check that invalid parcel references fail.",
+  "bluffer": "I found a consistency gap in the persistence layer and enforced the relationship at the database boundary. That prevents invalid data from entering the system and keeps the model reliable."
+ },
+ "candidate_03/n03": {
+  "genuine_fluent": "I wanted a refused status change to be different from a malformed request. A parcel going from a valid current status to an invalid next status is a conflict, so I added a transition-specific error and mapped it to 409 instead of treating it as a 400 input error.",
+  "genuine_nervous": "The status itself could be valid but not allowed after the current status. I was returning the wrong kind of error, so I added a conflict error for that case and made the API return 409.",
+  "reader": "The change introduces error classes so an invalid transition is reported as a conflict, HTTP 409, while malformed request data remains a 400. The API maps those errors separately.",
+  "bluffer": "I clarified the error model so clients can distinguish invalid input from a conflict with current state. That makes the API more predictable and improves client-side recovery."
+ },
+ "candidate_03/n04": {
+  "genuine_fluent": "I didn\u2019t want clients to be able to enumerate parcels by trying /parcels/1, /parcels/2, and so on. I switched public lookup to a tracking code with a check character; the cost is generating and validating codes, and the internal row id still has to be used for database relations.",
+  "genuine_nervous": "I didn\u2019t want the URL to expose the database row number, because people could count through them. Tracking codes are less guessable, but I had to add code generation and a check character.",
+  "reader": "The API uses tracking codes rather than row ids in public URLs, so clients can\u2019t simply enumerate parcels by incrementing an id. The code includes a check character, but the database still keeps its internal integer key.",
+  "bluffer": "I improved the security and usability of identifiers by decoupling public references from internal storage. The tradeoff is additional mapping and validation logic."
+ },
+ "candidate_03/n05": {
+  "genuine_fluent": "The router was getting harder to follow as I added endpoints, and path-part conditionals mixed routing with handler logic. I changed it to a small table of method, regex, and handler name; it\u2019s easier to add routes, though the matching rules now need to be kept precise.",
+  "genuine_nervous": "I had a growing if/elif chain for the paths. I moved it into a route table with method and regex, which is easier to extend, but the patterns have to stay correct.",
+  "reader": "The router now uses a table of HTTP methods, regular-expression path patterns, and handler names, then returns captured groups as arguments. That replaces the earlier path-part branching, at the cost of maintaining the patterns and their order.",
+  "bluffer": "I refactored routing into a declarative structure to reduce branching and improve extensibility. It made the request flow easier to reason about and easier to evolve."
+ },
+ "candidate_03/n06": {
+  "genuine_fluent": "get_parcel queries by tracking code and returns None if there\u2019s no match. For a match it converts the row to a dictionary, removes the internal id, fetches the ordered events, and derives status from the last event; the GET parcel handler uses it to build the response.",
+  "genuine_nervous": "It looks up the parcel by tracking code, then gets its events and sets the status from the last event. It removes the database id before returning it; the API handler calls it for a parcel lookup.",
+  "reader": "get_parcel selects a row by tracking code and returns None when it isn\u2019t found. Otherwise it removes the internal row id, attaches the ordered event history, and sets the current status from the latest event; the GET handler calls it.",
+  "bluffer": "It retrieves the requested parcel, assembles the related tracking information, and returns a clean response object. The API handler calls it so storage details stay separate from the client-facing result."
+ },
+ "candidate_03/n07": {
+  "genuine_fluent": "The service uses SQLite and opens a separate connection for each request, so for many users I\u2019d first expect write contention because SQLite allows only one writer at a time. I\u2019d measure that, add transaction boundaries and possibly move to a server database; I\u2019d also revisit the OFFSET-based list as pages get deeper.",
+  "genuine_nervous": "The README calls out SQLite\u2019s one-writer limit, so that would be my first concern with lots of concurrent requests. I\u2019d measure it and probably move to a database with better concurrent writes; deep OFFSET pages could also get slow.",
+  "reader": "The README notes that SQLite allows one writer at a time and that pagination uses OFFSET, which slows on far pages. For heavier concurrent use I\u2019d consider a server database and a more scalable pagination strategy.",
+  "bluffer": "The database write path would be the first bottleneck, so I\u2019d move to a distributed persistence layer and scale the service horizontally. I\u2019d profile the API and optimize the most expensive queries."
+ },
+ "candidate_03/n08": {
+  "genuine_fluent": "I used floats for rupees at first, and repeated splits could end up a paisa out because binary floating-point doesn\u2019t represent every decimal amount exactly. I changed the ledger to store integer paise; the cost is converting at the input and display boundaries and deciding who gets any indivisible remainder.",
+  "genuine_nervous": "I changed it because float rupees could be off by a paisa after splitting. Now the ledger keeps whole paise, though I have to convert when reading or showing rupees.",
+  "reader": "The project stores amounts as integer paise to avoid float rounding errors, and its split logic assigns any extra paise deterministically. That means conversion is needed at the user-facing boundaries.",
+  "bluffer": "I removed floating-point ambiguity from financial calculations by using an integer representation. It gives deterministic results, with conversion handled at the application boundaries."
+ },
+ "candidate_03/n09": {
+  "genuine_fluent": "load returns an empty ledger if the file doesn\u2019t exist, otherwise it parses the JSON and fills in a missing members list. It also migrates old expenses from rupee amounts to paise; the CLI calls it before applying a command, and save writes changes back.",
+  "genuine_nervous": "It reads the JSON file, or gives you an empty ledger if there isn\u2019t one. It also converts the old amount field from rupees into paise; the command-line code loads it before working on the ledger.",
+  "reader": "load handles a missing file by returning empty members and expenses, then reads JSON for an existing file. It supplies a members list when absent and converts legacy rupee amounts into integer paise; the CLI uses it to load the ledger.",
+  "bluffer": "It loads persisted state, normalizes it into the current model, and returns it to the application layer. The command handler then uses that normalized data to perform the requested operation."
+ },
+ "candidate_03/n10": {
+  "genuine_fluent": "Parcel Tracker is my clearest Python example: I split the service into modules for the server, router, validation, database, and store, and used the standard library for HTTP and SQLite. I\u2019d improve it by adding clearer configuration and operational logging before deploying it beyond a learning project.",
+  "genuine_nervous": "I built Parcel Tracker in Python across separate files, for the API, database, routing, and store. It uses the standard library; I\u2019d add better logging if I kept developing it.",
+  "reader": "Parcel Tracker is organized as a multi-file Python service, with separate modules for HTTP, routing, validation, storage, and tracking codes. It uses http.server and sqlite3 from the standard library.",
+  "bluffer": "I\u2019ve organized Python services into cohesive modules and built the full path from request handling through persistence. I\u2019d focus next on operational concerns like logging, configuration, and deployment."
+ },
+ "candidate_03/n11": {
+  "genuine_fluent": "I designed the API around parcel resources: POST creates a parcel, GET looks one up or lists them, and POST adds an event. I use 201 for creation, 404 for a missing parcel, and 409 when a status transition conflicts with the current state; I\u2019d tighten the request validation and document edge cases further.",
+  "genuine_nervous": "There\u2019s POST to create parcels and add events, and GET to look up or list them. I return a tracking code, and use 404 when it\u2019s missing and 409 for a status that can\u2019t follow the current one.",
+  "reader": "The API provides POST /parcels, GET for parcel lookup and listing, and POST for events. The docs describe tracking codes, JSON request and response bodies, and status codes such as 201, 404, and 409.",
+  "bluffer": "I designed resource-oriented endpoints with clear method semantics and status codes that reflect the outcome. I keep the payloads consistent and document the contract so clients can use it reliably."
+ },
+ "candidate_03/n12": {
+  "genuine_fluent": "Roomsplit already writes to a temporary file and uses os.replace, so a crash during serialization won\u2019t truncate the old ledger. At a hundred times the size I\u2019d move from rewriting the whole JSON document to SQLite transactions, and I\u2019d add backups and a migration path.",
+  "genuine_nervous": "It already writes a temp file and replaces the old one, so a failed write shouldn\u2019t destroy the existing JSON. For much more data I\u2019d use SQLite with transactions instead of rewriting the full file.",
+  "reader": "The current save writes a temporary file and replaces the original, which protects against a partial JSON write. For much larger data I\u2019d use a transactional database and preserve that crash-safety when migrating.",
+  "bluffer": "I\u2019d move the data to a durable transactional store and design a safe migration strategy. That would support growth while protecting against partial writes and recovery failures."
+ },
+ "candidate_03/n13": {
+  "genuine_fluent": "Parcel Tracker uses SQLite tables for parcels and events, with a foreign key and an index on parcel_id, occurred_at, and id for history and latest-status lookups. The current status comes from the newest event rather than a duplicated parcel column; I\u2019d add indexes only after checking the query plans and workload.",
+  "genuine_nervous": "I used SQLite with a parcels table and a separate events table linked by parcel id. There\u2019s an index for finding events in time order, and the status comes from the latest event rather than being stored twice.",
+  "reader": "The schema has parcels and events, linked by a foreign key, plus an index on event parcel and time columns. The store uses a subquery to derive current status from the latest event, avoiding a separate status value that could disagree.",
+  "bluffer": "I\u2019ve designed relational schemas with normalized entities, constraints, and indexes based on access patterns. I can explain how joins and subqueries answer the product\u2019s questions without duplicating data."
+ },
+ "candidate_03/n14": {
+  "genuine_fluent": "I wrote unittest coverage for the store and API, including missing parcels, illegal status transitions, pagination, and two events with the same timestamp. The tests use an in-memory SQLite database, though they don\u2019t prove the service is safe under heavy concurrent writes.",
+  "genuine_nervous": "I used unittest for the API and store. There are cases for missing parcels, invalid status changes, and same-second events, but it doesn\u2019t test heavy concurrency.",
+  "reader": "The test suite covers store and API behavior, including status rules, pagination, and event ordering when timestamps tie. Store tests use an in-memory database; they don\u2019t establish performance under heavy concurrent traffic.",
+  "bluffer": "I wrote automated tests for normal flows and edge cases, then used them to catch regressions as the API evolved. I\u2019d add more concurrency and performance tests as usage increased."
+ },
+ "candidate_03/n15": {
+  "genuine_fluent": "I found a consistency issue around events that share the same one-second timestamp: ordering only by time could make the displayed latest status wrong. I added the event row id as a tie-breaker in the ordering, and the regression test inserts multiple events at the same time; I\u2019d still need transactions or stronger controls for truly simultaneous updates.",
+  "genuine_nervous": "We had times only to the second, so two events could tie and the status could come back in the wrong order. I used the row id as a tie-breaker and added a test, though that\u2019s not a full concurrency solution.",
+  "reader": "The README describes a fix for events with equal timestamps: order by occurred_at and then by id, so insertion order resolves the tie. A regression test checks that the current status is right; the project still notes SQLite\u2019s single-writer limitation.",
+  "bluffer": "I traced a data consistency bug to concurrent updates and made the ordering deterministic. I added regression coverage and would strengthen the transaction strategy for higher contention."
+ },
+ "candidate_03/n16": {
+  "genuine_fluent": "I tried a cache for parcel lookups, but it served stale data as soon as another request changed the database, and the query was already fast, so I reverted it. I also wrote the README and API docs to explain the status rules and response codes; I\u2019d add more examples for tricky cases like late scans.",
+  "genuine_nervous": "I tried caching, but it could return old parcel data after another write, so I removed it. I wrote the README and API docs too, and I\u2019d probably add more examples for the edge cases.",
+  "reader": "The README records that a lookup cache was tried and reverted because writes made cached results stale, while the lookup was already fast. The repository also has endpoint documentation and explains status transitions and response codes.",
+  "bluffer": "I\u2019ve written clear technical documentation and commit messages that help other developers understand system decisions. I\u2019d keep the API docs aligned with behavior and make the rationale behind changes easy to find."
+ }
+}

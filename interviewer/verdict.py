@@ -10,20 +10,71 @@ Rules, in order of importance:
 - Author needs a history that shows the candidate's work and at least one specific answer.
 """
 
+import re
+from . import judge as J
 from .analysis import H
 from .util import one_line, plural
 
 AREAS3 = ("ownership", "understanding", "design_reasoning")
+MIN_PROJECT_ANSWERS = 2   # answers about the project (job-fit answers not counted) needed before it can be Author
 NOT_AUTHOR_EMPTY = 3   # answers with nothing specific needed (with a history that does not show the work)
 HISTORY_KINDS = ("fix", "why", "team", "bulk", "span", "no", "build")
+COURSE_ADMISSION = re.compile(r"\b(tutorials?|courses?|videos?|series|books?|lessons?|chapters?|bootcamp|udemy|coursera|youtube)\b", re.I)
+
+
+def _q(t, *ok):
+    return t["j"] is not None and t["j"].quality in ok
+
+
+def _hist_exp(t):
+    return (t["j"] is not None and t["q"] is not None and t["q"].kind.split("_")[0] in HISTORY_KINDS
+            and good_history_answer(t["j"]))
+
+
+# (name, threshold, source, raw signal over the interview's turns, what the raw value counts)
 JUDGE_HEURISTICS = [
-    ("answer judge: expected facts named for a specific answer", "2 (1 when the question expects fewer than 4 facts)",
-     "An answer counts as specific when it names at least this many facts taken from the code or the commit diff of the question; "
-     "length, grammar and fluency are not counted. Chosen so that one precise sentence is enough."),
+    ("answer judge: facts needed for a specific answer", "%g (one more on level 3-4 questions when no reason is given; the answer must name an expected term unless the question expects fewer than 2 new terms)" % J.STRONG_FACTS,
+     "Facts = expected terms of the question named in the answer (1 each) + other identifiers of the repository (%g each, a plain "
+     "English word found in the code counts %g of that, at most 4 in total); words the question, resume or job description already "
+     "show count 0. Length, grammar and fluency are not counted. Chosen on independently written answer sets so that one precise "
+     "sentence can be enough (doc/eval/RESULTS.md)." % (J.GROUNDED_WEIGHT, J.PLAIN_WORD_WEIGHT),
+     lambda t: _q(t, "strong"), "specific answer"),
+    ("answer judge: facts needed for a partly specific answer", "%g (or %g with a reason given)" % (J.PARTIAL_FACTS, 0.5),
+     "Same fact count as above; chosen so that one named identifier of the repository makes an answer partly specific.",
+     lambda t: _q(t, "partial"), "partly specific answer"),
+    ("answer judge: visible repository words for a partly specific first-person account", "%d, with a reason" % J.PUBLIC_PARTIAL_WORDS,
+     "Words the question, resume or job description already show count 0 as facts, because anyone can repeat them. An answer "
+     "that names at least this many of them, gives a reason, speaks of the candidate's own work in the first person and "
+     "uses no hypothetical or generic quality wording (\"I would\", \"scalable\", \"best practice\") is partly specific, "
+     "never specific. Measured once on an unread answer set: correct verdicts 14 -> 15 of 24, bluffer bars unchanged "
+     "(doc/eval/RESULTS.md, P).",
+     lambda t: t["j"] is not None and getattr(t["j"], "public_reasoned", False), "answer partly specific this way"),
+    ("answer judge: share of repository words that makes an answer a list", "more than %g of the words, with %d or more named" % (J.LIST_SHARE, J.LIST_MIN_IDENTS),
+     "An answer that is mostly repository identifiers with little explanation around them is at most partly specific: naming "
+     "files and functions can be copied from the repository; explaining what they do cannot. No answer in the four answer "
+     "sets was affected; it stops keyword lists from being rated specific.",
+     lambda t: t["j"] is not None and getattr(t["j"], "listing", False), "answer that was mostly a list"),
     ("verdict: specific answers needed for Author", 1,
-     "Author needs at least one specific answer about the project on top of a history that shows the candidate's work."),
-    ("verdict: answers with nothing specific needed for Not Author", 3,
-     "Not Author needs three answers about the project with nothing specific and none partly specific, on top of a history that does not show the candidate's work; one or two bad answers can be nerves, and false accusations cost more than missed cheaters."),
+     "Author needs at least one specific answer about the project on top of a history that shows the candidate's work.",
+     lambda t: _q(t, "strong"), "specific answer"),
+    ("verdict: answers about the project needed for Author", MIN_PROJECT_ANSWERS,
+     "A project is Author only after at least two answers about it (job-fit answers not counted): on independently "
+     "written answer sets, every bluffer who reached Author did so on one confident answer about a project asked about "
+     "once (3 of 3), against 2 of 71 genuine Author projects (doc/eval/RESULTS.md).",
+     lambda t: t["q"] is not None and t["j"] is not None and not t["q"].kind.startswith("jobfit") and t["j"].quality != "none",
+     "answer about a project"),
+    ("verdict: history answer needed for Author when history questions were asked", 1,
+     "When questions about the project's history were asked, Author also needs one history answer that is specific, or "
+     "partly specific and recounting what the candidate noticed, tried or got wrong (someone who only read the repository "
+     "can describe the code but rarely knows this). Requiring that experience of specific answers too was measured and "
+     "reverted: in live interviews genuine authors told their history without those words (doc/eval/RESULTS.md).",
+     _hist_exp, "history answer that counts"),
+    ("verdict: answers with nothing specific needed for Not Author", NOT_AUTHOR_EMPTY,
+     "Not Author needs three answers about the project with nothing specific and none partly specific, on top of a history that "
+     "does not show the candidate's work, and (for a single bulk commit) an answer disowning the work or naming technology the "
+     "code lacks. Saying 'not sure' or 'I forgot' is never counted as disowning. One or two bad answers can be nerves, and false "
+     "accusations cost more than missed cheaters.",
+     lambda t: _q(t, "vague", "dodge"), "answer with nothing specific"),
 ]
 
 
@@ -39,18 +90,48 @@ def _answer_ev(cp, t):
     return ev
 
 
+def _repo_ev(cp, t):
+    """Repository evidence for a turn whose question cites none: the candidate's latest commit in that project."""
+    q = t["q"]
+    for pa in cp.ranked:
+        if q is not None and pa.project.name == q.project and pa.facts is not None and pa.facts.commits:
+            mine = getattr(pa, "mine_commits", []) or []
+            return [cp.src.commit(pa.facts.name, (mine[-1] if mine else pa.facts.commits[-1]).sha)]
+    return []
+
+
+def good_history_answer(j):
+    """A history answer that supports authorship: strong, or partly specific and told from the candidate's own experience;
+    never one told from the outside ("the diff shows ...")."""
+    if j is None or getattr(j, "outsider", False):
+        return False
+    return j.quality == "strong" or (j.quality == "partial" and bool(getattr(j, "experience", False)))
+
+
 def project_verdict(cp, pa):
     name = pa.project.name
-    turns = _turns_for(cp, name)
+    # an answer about course or tutorial material neither confirms nor counts against authorship: an honest "I followed
+    # a video series" must never move a genuine author toward Not Author
+    turns = [t for t in _turns_for(cp, name) if t["q"] is None or not t["q"].kind.startswith("provenance")]
+    # in a project marked as course or tutorial material, saying so ("I followed a tutorial", "it came from the course")
+    # is honest, not disowning: the overclaim is already recorded as a contradicted claim, so it is not counted twice
+    if getattr(pa, "provenance", None):
+        turns = [t for t in turns if not (t["j"] is not None and t["j"].quality == "dodge" and COURSE_ADMISSION.search(t.get("answer") or ""))]
     good = [t for t in turns if t["j"].quality == "strong"]
     part = [t for t in turns if t["j"].quality == "partial"]
-    bad = [t for t in turns if t["j"].quality in ("vague", "none", "dodge")]
+    # a job-fit answer measures fit to a requirement, not authorship: "I have not used X in this project" is an honest
+    # answer, so a weak job-fit answer never counts against ownership (a specific one still supports it)
+    own = [t for t in turns if not t["q"].kind.startswith("jobfit")]
+    bad = [t for t in own if t["j"].quality in ("vague", "none", "dodge")]
     # answers with content that is generic, or that disown the work (silence alone is not counted against anyone)
-    empty = [t for t in turns if t["j"].quality in ("vague", "dodge")]
+    empty = [t for t in own if t["j"].quality in ("vague", "dodge")]
     history = [t for t in turns if t["q"].kind.split("_")[0] in HISTORY_KINDS]
     # a history answer told from the outside ("the diff shows ...") can come from reading the repository: it does not confirm authorship
-    good_hist = [t for t in history if t["j"].quality == "strong" and not getattr(t["j"], "outsider", False)]
-    dodge = [t for t in turns if t["j"].quality == "dodge"]
+    # a strong history answer counts; a partly specific one counts when it recounts the candidate's own experience (what
+    # they noticed or tried first), which the final repository does not show. Requiring that experience of strong answers
+    # too (H) was reverted after the live AI-only check: authors told their stories without those words (RESULTS.md)
+    good_hist = [t for t in history if good_history_answer(t["j"])]
+    dodge = [t for t in own if t["j"].quality == "dodge"]
     repo_ev = []
     f = pa.facts
     src = cp.src
@@ -66,9 +147,13 @@ def project_verdict(cp, pa):
     elif not turns:
         why = "the project was not discussed in the interview"
     elif prior in ("strong", "weak", "partial"):
-        if history and not good_hist:
+        if len([t for t in own if t["j"] is not None and t["j"].quality != "none"]) < MIN_PROJECT_ANSWERS and (good or part):
+            why = ("the history shows the candidate's commits, but only one answer was about this project; one answer is "
+                   "too little to decide, since a confident guess can sound specific")
+        elif history and not good_hist:
             why = ("the history shows the candidate's commits, but the questions about that history (why changes were made, "
-                   "how bugs were found) got no specific answer; reading the final code is not enough to decide")
+                   "how bugs were found) got no answer that names details of that history or recounts what the candidate noticed "
+                   "or tried; reading the final code is not enough to decide")
         elif good and len(bad) <= len(good) + len(part):
             verdict = "Author"
             why = "the history shows the candidate's commits%s and %s about it named details of the code" % (
@@ -105,6 +190,14 @@ def project_verdict(cp, pa):
     return verdict, ev, why
 
 
+MAX_NAMED_CLAIMS = 3         # contradicted claims named in the summary (the count is always the full one)
+
+
+def _start_of(claim, words=12):
+    w = str(claim).split()
+    return " ".join(w).rstrip(".") if len(w) <= words else " ".join(w[:words]).rstrip(",;:.") + " ..."
+
+
 def build_report(cp):
     src = cp.src
     projects, reasons = [], []
@@ -137,6 +230,8 @@ def build_report(cp):
         if lv:
             best = max(lv, key=lambda t: (t["j"].level, -t["turn"]))
             ev = src.clean(_answer_ev(cp, best) + [e for t in lv if t is not best for e in _answer_ev(cp, t)][:2])
+            if not any(isinstance(e, dict) and e.get("type") in ("code", "commit", "build") for e in ev):
+                ev = src.clean(ev + _repo_ev(cp, best))
             skills[area] = {"level": best["j"].level, "evidence": ev} if ev else {"level": None, "evidence": []}
         else:
             skills[area] = {"level": None, "evidence": src.clean([e for t in ts for e in _answer_ev(cp, t)][:2])}
@@ -157,9 +252,12 @@ def build_report(cp):
             proj_turns = [t for t in cp.turns if t["j"] is not None and t["j"].level and t["q"] is not None
                           and any(e.get("repo") == t["q"].repo for e in rev)]
             if proj_turns:
-                best = max(proj_turns, key=lambda t: (t["j"].level, -t["turn"]))
+                # the level comes from an answer about a project that shows the requirement: preferably one about the
+                # requirement itself (shared words or the same file), else the best answer about that project
+                topic = (req.text, [e.get("path") for e in rev if isinstance(e, dict) and e.get("path")])
+                best = max(proj_turns, key=lambda t: (min(J.related(topic, t), 3), t["j"].level, -t["turn"]))
                 level = min(best["j"].level, max(1, und))
-                ev = rev[:1] + _answer_ev(cp, best)
+                ev = rev[:1] + _answer_ev(cp, best)      # the level comes from this answer, so it is always cited
         jd = src.jd(req.text)
         ev = src.clean(([jd] if src.ok(jd) else []) + ev)
         if level is not None and not any(e["type"] != "job_definition" and e["type"] != "job_description" for e in ev):
@@ -169,19 +267,19 @@ def build_report(cp):
     heur = []
     for pa in cp.ranked:
         heur += [h.to_json() for h in pa.heuristics]
-    for name, thr, source in JUDGE_HEURISTICS:
-        empty = "nothing specific" in name
-        n = sum(1 for t in cp.turns if t["j"] is not None and (
-            t["j"].quality in ("vague", "dodge") if empty else t["j"].quality == "strong"))
+    for name, thr, source, signal, unit in JUDGE_HEURISTICS:
+        n = sum(1 for t in cp.turns if t["q"] is not None and signal(t))
         heur.append({"name": name, "raw_value": n, "threshold": thr,
-                     "verdict": "%s in this interview" % ("%s with nothing specific" % plural(n, "answer") if empty else plural(n, "specific answer")),
-                     "source": source})
+                     "verdict": "%d in this interview (%s)" % (n, unit), "source": source})
     # summary
-    contra = [c for pa in cp.ranked for c in pa.claims if c["status"] == "contradicted"]
+    contra = [(pa.project.name, c) for pa in cp.ranked for c in pa.claims if c["status"] == "contradicted"]
     inj = [t["turn"] for t in cp.turns if t["j"] is not None and t["j"].injection]
     parts = ["Verdict %s." % overall] + reasons
     if contra:
-        parts.append("%s contradicted by the repositories (see the brief); this concerns what was claimed, not who wrote the code." % plural(len(contra), "resume claim"))
+        named = "; ".join('"%s" (%s)' % (_start_of(c["claim"]), name) for name, c in contra[:MAX_NAMED_CLAIMS])
+        more = len(contra) - MAX_NAMED_CLAIMS
+        parts.append("%s contradicted by the repositories: %s%s. This concerns what was claimed, not who wrote the code; the evidence is in the brief." % (
+            plural(len(contra), "resume claim"), named, " and %d more" % more if more > 0 else ""))
     if gaps:
         parts.append("No level for " + "; ".join(gaps) + ".")
     if inj:

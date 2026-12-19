@@ -23,7 +23,8 @@ _STANDARD = {"projects", "personal projects", "academic projects", "selected pro
              "experience", "work experience", "professional experience", "education", "skills", "technical skills",
              "achievements", "awards", "certifications", "publications", "summary", "objective", "contact",
              "interests", "activities", "languages", "coursework", "leadership", "internships", "employment",
-             "volunteering", "honors", "references", "profile"}
+             "volunteering", "honors", "references", "profile", "work history", "employment history", "technologies",
+             "tools", "tech stack", "frameworks", "technical skills and tools", "skills and tools"}
 
 
 def _is_header(line):
@@ -47,6 +48,28 @@ def _is_header(line):
     # a colon-terminated short line ending in a section word ("Open-source projects:"); bold alone is not
     # enough, since project titles are often bold ("**E-commerce Customer Experience**")
     return s.rstrip("*_ ").endswith(":") and len(t) <= 3 and t[-1] in _SECTION_WORDS
+
+
+_INLINE_LABEL = re.compile(r"^\s*\**([A-Za-z][A-Za-z ]{1,30}?)\**\s*:\s*\S")
+
+
+def _is_inline_label(line):
+    """A section name written inline before its content ("Skills: Python, SQL"), which ends the projects section
+    in a resume with no heading after it. A project title is never a standard section name."""
+    m = _INLINE_LABEL.match(line)
+    if not m or _BULLET.match(line):
+        return False
+    name = " ".join(m.group(1).lower().split())
+    return name in _STANDARD and "project" not in name
+
+
+# written inside a project as often as after the last one ("Tech Stack: React, Node" under a title)
+_TECH_LABELS = {"technologies", "tools", "tech stack", "frameworks", "languages"}
+
+
+def _is_tech_line(line):
+    m = _INLINE_LABEL.match(line)
+    return bool(m) and not _BULLET.match(line) and " ".join(m.group(1).lower().split()) in _TECH_LABELS
 
 
 def _month_index(text):
@@ -130,8 +153,13 @@ def parse_projects(resume_text, repos):
     projects = []
     if start is not None:
         cur = None
+        blank = True
         for line in lines[start:]:
-            if _is_header(line):
+            after_blank, blank = blank, not line.strip()
+            # right under a project's lines; after a blank line it starts a section of its own
+            if projects and not after_blank and _is_tech_line(line):
+                continue            # neither a project nor the end of the section: the next project may follow
+            if _is_header(line) or _is_inline_label(line):
                 break
             if not line.strip():
                 continue
@@ -254,6 +282,7 @@ def parse_requirements(jd_text):
     reqs, sentences = [], []
     section = None
     must = True
+    last_bullet = False
     for line in jd_text.split("\n"):
         s = line.strip()
         low = s.lower().strip("#*: ")
@@ -268,7 +297,14 @@ def parse_requirements(jd_text):
         m = _BULLET.match(line)
         if m and section == "req":
             reqs.append(Requirement(m.group(1).strip(), must))
-        elif section == "req" and s.startswith("|") and not re.fullmatch(r"[|:\-\s]+", s):
+            last_bullet = True
+            continue
+        if section == "req" and last_bullet and s and line.startswith((" ", "\t")) and not s.startswith("|"):
+            r = reqs[-1]        # a bullet wrapped onto an indented line: the rest of the same requirement
+            reqs[-1] = Requirement(r.text + " " + s, r.must)
+            continue
+        last_bullet = False
+        if section == "req" and s.startswith("|") and not re.fullmatch(r"[|:\-\s]+", s):
             cells = [c.strip() for c in s.strip("|").split("|") if c.strip()]
             if cells and cells[0].lower() not in ("skill", "requirement", "requirements", "technology", "area"):
                 reqs.append(Requirement(" ".join(cells[:2]) if len(cells) > 1 else cells[0], must))

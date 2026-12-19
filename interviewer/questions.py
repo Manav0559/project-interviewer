@@ -12,7 +12,7 @@ import re
 from collections import Counter
 
 from .analysis import STOP, fmt_date
-from .util import git, one_line
+from .util import git, one_line, quote_cut
 
 KEYWORDS = set("""def class return import from if else elif for while try except finally with as pass break continue
 lambda yield none true false self this new var let const function public private protected static void int long
@@ -21,7 +21,7 @@ include define ifndef endif pragma namespace using template typename throw throw
 package interface null undefined async await export require module exports println printf print len range
 assert equal equals ok test tests expect should describe todo fixme""".split())
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]{3,}")
-FIX = re.compile(r"\b(fix|bug|crash|hang|wrong|broke|broken|leak|race|overflow|off by|lost|error)\w*", re.I)
+FIX = re.compile(r"\b(fix|bug|crash|hang|wrong|broke|broken|leak|race|overflow|off by|lost)\w*|\berrors?\s+(on|when|if|after|with|in|for)\b", re.I)   # "error on empty input", not "error classes"
 WHY = re.compile(r"\b(instead of|rather than|switch(ed)? to|replace[ds]?|move[ds]? to|so that|so the|refactor|keep .* as|use .* for)\b", re.I)
 
 
@@ -163,19 +163,31 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
                     followup="Which file of %s did you write first, and what did its first version do?" % name)
             elif kind == "team":
                 mine_files = Counter(fp for c in pa.mine_commits for fp, _a, _d in c.files)
-                top_files = [fp for fp, _ in mine_files.most_common(3)]
+                code = set(f.source_files())
+                top_files = [fp for fp, _ in mine_files.most_common() if fp in code][:3]     # a source file, never README.md
                 exp = sorted({t for c in pa.mine_commits for t in subject_terms(c.subject)})[:12]
-                add("ownership", "Several people committed to %s. Which parts did you write yourself, and how did your part connect to the rest?" % name,
+                n_others = len(getattr(pa, "others", None) or [])
+                add("ownership", "%s committed to %s. Which parts did you write yourself, and how did your part connect to the rest?" % (
+                    "Another person also" if n_others == 1 else "Several people", name),
                     "Ownership check: " + text, name, repo, ev, exp, 2, "team", 6 + base,
                     followup="In your part of %s, what does %s do?" % (name, top_files[0] if top_files else "your main file"))
+            elif kind == "early":
+                add("ownership", "The resume dates %s from earlier than its first commit. What did the work look like before that commit, and where is it now?" % name,
+                    "Ownership check: " + text, name, repo, ev, readme_terms(f, 6), 2, "early", 13 + base)
+            elif kind == "provenance":
+                p0 = pa.provenance[0]
+                add("ownership", "Parts of %s read like course or tutorial material, for example %s says \"%s\". Which parts came from the course, and what did you change or add yourself?" % (
+                    name, p0[0], quote_cut(p0[2].strip("/#*<!-> \t"), 80)),
+                    "Ownership check: " + text, name, repo, ev, readme_terms(f, 6), 2, "provenance", 3 + base,
+                    followup="Name one file of %s that you changed from the course version, and what your change does." % name)
             elif kind == "span":
                 add("ownership", "The history of %s covers only a few days but the resume gives a longer period. How was the work spread over that time?" % name,
                     "Ownership check: " + text, name, repo, ev, [], 2, "span", 12 + base)
         # contradicted claims
         for c in pa.claims:
-            if c["status"] == "contradicted":
+            if c["status"] == "contradicted" and not c["why"].startswith("the repository reads as course"):   # asked as provenance
                 ev = [e for e in c["evidence"] if e["type"] in ("code", "commit", "build", "resume")]
-                add("ownership", "Your resume says: \"%s\". Where is this in the %s repository, and how does it work?" % (one_line(c["claim"], 150).rstrip(".!?; "), repo),
+                add("ownership", "Your resume says: \"%s\". Where is this in the %s repository, and how does it work?" % (quote_cut(c["claim"], 150), repo),
                     "Claim check: %s." % c["why"], name, repo, ev, [], 2, "claim", 2 + base)
         # commit-level why / bug questions on the candidate's own commits
         mine = [c for c in pa.mine_commits if c.ins > 0 and c is not getattr(pa, "biggest", None) or (c.ins > 0 and not getattr(pa, "bulk", False))]
@@ -221,7 +233,7 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
         proj = top.project.name if top else None
         repo = top.facts.name if top and top.facts else None
         jd_ev = [src.jd(req.text)] if src.ok(src.jd(req.text)) else []
-        add("job_fit", "The job asks for this: \"%s\" Where have you done that in your projects, and what would you do differently now?" % one_line(req.text, 150),
+        add("job_fit", "The job asks for this: \"%s\" Where have you done that in your projects, and what would you do differently now?" % _ended(quote_cut(req.text, 150)),
             "Job fit: one level per concrete requirement; %s." % ("the repositories show related code" if ev else "the repositories show little for it"),
             proj, repo, jd_ev + ev[:1], [w for w in re.findall(r"[a-z]{4,}", req.label.lower()) if w not in STOP], 2,
             "jobfit:%d" % i, (16 if req.must else 30) + (0 if not ev else 6) + i,
@@ -259,3 +271,8 @@ def _extend_question(name, f, requirements, pa=None):
     if stores:
         return "If the data in %s grew a hundred times and had to survive a crash mid-write, what would you change in how it is stored?" % name
     return "If %s had to handle input a hundred times larger, what would break first in the current code, and how would you change it?" % name
+
+
+def _ended(text):
+    """A quoted sentence ends with a full stop unless it was cut (then it ends with the ellipsis)."""
+    return text if text.endswith("\u2026") else text + "."

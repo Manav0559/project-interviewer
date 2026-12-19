@@ -204,6 +204,8 @@ def test_technology_claims_by_file_name_and_equivalent():
         return pa._check_bullet(claim)[0]
     for claim, files, want in (
             ("Set up CI with GitHub Actions.", {".github/workflows/t.yml": "on: [push]"}, "verified"),
+            ("Set up CI builds with GitLab CI.", {".github/workflows/t.yml": "on: [push]"}, "unverifiable"),
+            ("Set up CI builds with GitLab CI.", {".gitlab-ci.yml": "test:\n  script: make"}, "verified"),
             ("Wrote the client in TypeScript.", {"src/a.ts": "export const a = 1"}, "verified"),
             ("Wrote the client in TypeScript.", {"src/a.js": "export const a = 1", "types/x.d.ts": "declare const b"}, "contradicted"),
             ("Stored orders in PostgreSQL.", {"main.go": 'import "github.com/jackc/pgx/v5"'}, "verified"),

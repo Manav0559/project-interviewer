@@ -72,6 +72,9 @@ TECH = {
 # TECH_RELATED: things that often, but not always, go with it: the claim is then unverifiable, never contradicted.
 _CI = (r"(^|/)(\.github/workflows/[^/]+\.ya?ml|\.gitlab-ci\.ya?ml|\.circleci/config\.ya?ml|\.travis\.ya?ml|azure-pipelines[^/]*\.ya?ml|"
        r"jenkinsfile[^/]*|bitbucket-pipelines\.ya?ml|\.drone\.ya?ml|\.woodpecker(\.ya?ml|/.*))$")
+# a claim that names its CI service is shown only by that service's file
+CI_SERVICE = {"gitlab": r"\.gitlab-ci", "github": r"\.github/workflows/", "circle": r"\.circleci/", "travis": r"\.travis\.", "jenkins": r"jenkinsfile",
+              "azure": r"azure-pipelines", "bitbucket": r"bitbucket-pipelines", "drone": r"\.drone\.", "woodpecker": r"\.woodpecker"}
 TECH_PATH = {
     "ci": _CI, "github actions": r"(^|/)\.github/workflows/[^/]+\.ya?ml$",
     "typescript": r"(?<!\.d)\.(ts|tsx|mts|cts)$|(^|/)tsconfig[^/]*\.json$", "terraform": r"\.(tf|tf\.json|tfvars)$",
@@ -459,7 +462,7 @@ class ProjectAnalysis(object):
                     ev = [src.code(repo, h[0], h[1])] if h else [src.code(repo, f.deps[dep[0]], 1)]
                     results.append(("verified", ev, "%s is used in the code" % term))
                 else:
-                    other = self._other_evidence(term)
+                    other = self._other_evidence(term, low)
                     if other:
                         results.append(other)
                         continue
@@ -576,7 +579,7 @@ class ProjectAnalysis(object):
             return None
         return max(files, key=lambda p: (not WEAK_PATH.search(p), len(self.facts.repo.file_lines(p) or []), p))
 
-    def _other_evidence(self, term):
+    def _other_evidence(self, term, claim=""):
         """(status, evidence, why) when a technology is present under another name or as a file, or only something
         related to it is; None when there is nothing."""
         f, src, repo = self.facts, self.src, self.facts.name
@@ -592,6 +595,9 @@ class ProjectAnalysis(object):
             return (f.deps[dep[0]], 1, dep[0]) if dep else None
 
         named = [p for p in paths if term in TECH_PATH and re.search(TECH_PATH[term], p, re.I)]
+        services = [rx for word, rx in sorted(CI_SERVICE.items()) if term == "ci" and word in claim]
+        if named and services and not any(re.search(rx, p, re.I) for rx in services for p in named):
+            return "unverifiable", [], "%s shows CI, but not the service the claim names" % named[0]
         if named:
             n = len(f.repo.file_lines(named[0]) or [])
             ev = [src.code(repo, named[0], 1, min(10, n))] if n else []

@@ -935,3 +935,17 @@ support; they are committed unread and measured once against 215c029. Adopted if
 - fewer supported claims are contradicted, and
 - of the unsupported claims contradicted by 215c029, at least 90% are still contradicted, and none becomes verified, and
 - the claim statuses of the six samples stay as pinned, and the full gate and the ranking in Docker pass.
+
+### Measured once on the blind cases (69 usable cases from another writer; 537f2a2 against 215c029)
+| | 215c029 | 537f2a2 |
+|---|---|---|
+| supported claims contradicted (of 47) | 6 | 0 |
+| supported claims verified | 21 | 28 |
+| unsupported claims contradicted (of 22) | 12 | 11 (92% kept) |
+| unsupported claims verified | 0 | 1 |
+
+A review before the measurement found three patterns that were too generous (MariaDB as MySQL, Passport as JWT, an ORM excusing
+any database claim); fixed first. The rule holds as written: none of the 12 unsupported claims contradicted before became
+verified. One that was unverifiable before did: "GitLab CI" was verified by a GitHub workflow. This was fixed after
+the measurement (a claim that names its CI service needs that service's file); on these cases the fix changes that claim
+only, back to unverifiable. It can only take a "verified" away, and the set is now read.

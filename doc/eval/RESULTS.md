@@ -949,3 +949,6 @@ any database claim); fixed first. The rule holds as written: none of the 12 unsu
 verified. One that was unverifiable before did: "GitLab CI" was verified by a GitHub workflow. This was fixed after
 the measurement (a claim that names its CI service needs that service's file); on these cases the fix changes that claim
 only, back to unverifiable. It can only take a "verified" away, and the set is now read.
+
+Adopted. Gate on 31d6d61: 46 unit tests; v2-v16 verdicts and bars unchanged, no genuine author Not Author; harness 18/18;
+clean-tree Docker build; edge 46/46; sample claim statuses as pinned; ranking in Docker identical.

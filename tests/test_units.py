@@ -1,5 +1,5 @@
 """Small regression tests for review findings (run: python3 tests/test_units.py)."""
-import os, sys
+import os, re, sys
 from types import SimpleNamespace
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from interviewer.analysis import Identity
@@ -183,6 +183,40 @@ def test_unlinked_history_needs_an_admission():
                 assert V.project_verdict(type("CP", (), dict(src=src))(), pa)[0] == want, (prior, last.quality)
     finally:
         V._turns_for, V._answer_ev = old
+
+
+def test_technology_claims_by_file_name_and_equivalent():
+    """A true claim is not contradicted because the code never spells the technology's name; a false one still is."""
+    import types
+    from interviewer.analysis import ProjectAnalysis
+    def status(claim, files, deps=()):
+        def grep(rx, paths=None, limit=20, flags=re.I):
+            return [(p, i, l) for p in (paths if paths is not None else sorted(files)) for i, l in enumerate(files[p].split("\n"), 1)
+                    if re.search(rx, l, flags)][:limit]
+        pa = ProjectAnalysis.__new__(ProjectAnalysis)
+        pa.facts = types.SimpleNamespace(name="r", files=sorted(files), deps=dict(deps), grep=grep, commits=[],
+                                         repo=types.SimpleNamespace(file_lines=lambda p: files[p].split("\n")))
+        pa.src = types.SimpleNamespace(code=lambda *a: {"type": "code", "path": a[1]}, commit=lambda *a: {})
+        pa.project, pa.heuristics, pa.provenance = types.SimpleNamespace(name="r", bullets=[]), [], []
+        pa._what_is_used = lambda: []
+        pa._feature_match = lambda t: ([], "")
+        pa._feature_by_others = lambda t: None
+        return pa._check_bullet(claim)[0]
+    for claim, files, want in (
+            ("Set up CI with GitHub Actions.", {".github/workflows/t.yml": "on: [push]"}, "verified"),
+            ("Set up CI builds with GitLab CI.", {".github/workflows/t.yml": "on: [push]"}, "unverifiable"),
+            ("Set up CI builds with GitLab CI.", {".gitlab-ci.yml": "test:\n  script: make"}, "verified"),
+            ("Wrote the client in TypeScript.", {"src/a.ts": "export const a = 1"}, "verified"),
+            ("Wrote the client in TypeScript.", {"src/a.js": "export const a = 1", "types/x.d.ts": "declare const b"}, "contradicted"),
+            ("Stored orders in PostgreSQL.", {"main.go": 'import "github.com/jackc/pgx/v5"'}, "verified"),
+            ("Stored orders in PostgreSQL.", {"db.py": "import sqlalchemy\nurl = make()"}, "unverifiable"),
+            ("Stored orders in PostgreSQL.", {"db.py": "import sqlalchemy\nengine = create_engine('sqlite:///a.db')"}, "contradicted"),
+            ("Stored orders in MySQL.", {"db.py": "import mariadb"}, "unverifiable"),
+            ("Tested with pytest.", {"tests/test_a.py": "def test_a():\n    assert 1"}, "unverifiable"),
+            ("Added JWT login.", {"a.js": "const s = require('passport-local')"}, "contradicted"),
+            ("Cached with Redis.", {"a.py": "x = {}"}, "contradicted"),
+            ("Cached with Redis.", {"README.md": "ioredis", "a.py": "x = {}"}, "contradicted")):
+        assert status(claim, files) == want, (claim, files, status(claim, files))
 
 
 def test_record_always_has_a_follow_up():

@@ -11,6 +11,7 @@ import re
 import unicodedata
 from datetime import datetime, timezone
 
+from .repo import VENDORED
 from .util import normalize, one_line, plural
 
 # ---------------------------------------------------------------------------
@@ -64,6 +65,53 @@ TECH = {
     "typescript": r"\.ts$|typescript", "junit": r"junit", "pytest": r"pytest", "jest": r"\bjest\b",
     "ci": r"\.github/workflows|\.gitlab-ci|jenkins", "github actions": r"\.github/workflows",
     "nginx": r"nginx", "terraform": r"terraform|\.tf$", "elasticsearch": r"elasticsearch",
+}
+
+# Evidence for a technology that the patterns above do not see. Used only to check resume claims, so that a true claim is not
+# reported as contradicted. TECH_PATH: file names that show it. TECH_ALSO: libraries and settings that exist only for it.
+# TECH_RELATED: things that often, but not always, go with it: the claim is then unverifiable, never contradicted.
+_CI = (r"(^|/)(\.github/workflows/[^/]+\.ya?ml|\.gitlab-ci\.ya?ml|\.circleci/config\.ya?ml|\.travis\.ya?ml|azure-pipelines[^/]*\.ya?ml|"
+       r"jenkinsfile[^/]*|bitbucket-pipelines\.ya?ml|\.drone\.ya?ml|\.woodpecker(\.ya?ml|/.*))$")
+# a claim that names its CI service is shown only by that service's file
+CI_SERVICE = {"gitlab": r"\.gitlab-ci", "github": r"\.github/workflows/", "circle": r"\.circleci/", "travis": r"\.travis\.", "jenkins": r"jenkinsfile",
+              "azure": r"azure-pipelines", "bitbucket": r"bitbucket-pipelines", "drone": r"\.drone\.", "woodpecker": r"\.woodpecker"}
+TECH_PATH = {
+    "ci": _CI, "github actions": r"(^|/)\.github/workflows/[^/]+\.ya?ml$",
+    "typescript": r"(?<!\.d)\.(ts|tsx|mts|cts)$|(^|/)tsconfig[^/]*\.json$", "terraform": r"\.(tf|tf\.json|tfvars)$",
+    "docker": r"(^|/)(dockerfile[^/]*|[^/]+\.dockerfile|(docker-)?compose[^/]*\.ya?ml)$",
+    "kubernetes": r"(^|/)(kustomization\.ya?ml|chart\.yaml)$", "prisma": r"\.prisma$", "graphql": r"\.(graphql|gql)$",
+    "pytest": r"(^|/)(pytest\.ini|conftest\.py)$", "jest": r"(^|/)jest\.config\.[a-z]+$", "nginx": r"(^|/)nginx[^/]*\.conf$",
+    "sqlite": r"\.(sqlite3?|db3)$",
+}
+_PG = r"\bpgx\b|\blib/pq\b|\basyncpg\b|\bnpgsql\b|\bpdo_pgsql\b|\bpgsql\b|\bpg8000\b|\btimescale(db)?\b|\bpostgis\b|\bpgvector\b"
+TECH_ALSO = {
+    "postgresql": _PG, "postgres": _PG, "sqlite": r"\bsqflite\b|androidx\.room\b",
+    "mongodb": r"\bmotor\.motor_asyncio\b|\bbeanie\b", "redis": r"\bioredis\b|\bjedis\b|\blettuce\b|\bredisson\b|redis[_-]|redis://",
+    "jwt": r"\bjjwt\b|\bsimplejwt\b|\bjose\b|python-jose|\bjwt[_-]|[a-z]_jwt\b|jwtsecuritytoken|jwtbearer|json ?web ?token",
+    "sqlalchemy": r"sqlalchemy", "jpa": r"\bjparepository\b", "spring": r"@(springbootapplication|restcontroller)\b",
+    "react": r"[\"']next[\"'/]|\breact[_-]|@types/react", "kubernetes": r"^\s*apiVersion:\s*(apps|batch|networking\.k8s\.io)/|kind:\s*(statefulset|daemonset|cronjob)\b",
+    "aws": r"(?<![a-z])aws[_-]|@aws-sdk|\bbotocore\b|\barn:aws\b|amazonaws|software\.amazon\.awssdk",
+    "terraform": r"registry\.terraform\.io", "rabbitmq": r"\b(aio_?)?pika\b|\blapin\b|\bamqp",
+    "websocket": r"[\"']ws[\"']|\btungstenite\b|\bwss?://", "grpc": r"\btonic\b", "graphql": r"\bgqlgen\b|\bgql`",
+    "kafka": r"\bsarama\b", "serde": r"\bserde_", "tokio": r"\btokio[_-]", "oauth": r"\bauthlib\b|\bopenid[_-]?connect\b",
+    "tensorflow": r"\btflite\b|\btf\.keras\b", "elasticsearch": r"@elastic/|\belastic_transport\b",
+    "pytest": r"\[tool\.pytest|\bpytest[_-]", "jest": r"@jest/|\bts-jest\b",
+}
+DATABASES = ("postgresql", "postgres", "mysql", "sqlite", "mongodb")
+_ORM = r"\b(sqlx|prisma|typeorm|sequelize|knex|drizzle|diesel|gorm|sqlalchemy|sqlmodel|hibernate|jparepository|activerecord|eloquent|entityframework\w*|dbcontext|supabase|jdbc)\b"
+_AUTH = r"\b(next-?auth|clerk|auth0|supabase|firebase[_a-z]*|keycloak|allauth|oidc|openid|devise|sanctum|bearer)\b"
+TECH_RELATED = {
+    "postgresql": _ORM + r"|\b(heroku|neon|cockroach\w*)\b", "postgres": _ORM + r"|\b(heroku|neon|cockroach\w*)\b", "mysql": _ORM + r"|\b(planetscale|mariadb)\b",
+    "sqlite": _ORM + r"|\b(drift|grdb|turso|libsql|room)\b", "mongodb": r"\b(prisma|typeorm)\b", "redis": r"\b(valkey|upstash|bull|bullmq|sidekiq|celery|rq|kombu)\b",
+    "jwt": _AUTH, "oauth": _AUTH + r"|\bpassport-(?!local|jwt)\w+|google_sign_in|googleapis", "sqlalchemy": r"\b(sqlmodel|alembic)\b", "hibernate": r"data-jpa|\bjparepository\b",
+    "react": r"\b(preact|remix|gatsby|expo)\b|\.(jsx|tsx)\b", "tensorflow": r"\bkeras\b", "pytorch": r"\b(transformers|lightning|fastai|timm|ultralytics)\b",
+    "kubernetes": r"\b(helm|skaffold|k3s|minikube|argocd|openshift)\b|^\s*apiVersion:", "docker": r"\b(podman|testcontainers|buildpack\w*)\b",
+    "aws": r"\b(s3|dynamodb|ec2|cloudfront|lambda_handler|sqs|serverless|amplify)\b", "rabbitmq": r"\b(kombu|celery|masstransit|bunny|dramatiq|stream-rabbit)\b",
+    "websocket": r"socket\.?io|signalr|\bsockjs\b|\bstomp\b|\bchannels\b|actioncable|\bpusher\b", "grpc": r"\bprotobuf\b|^\s*service\s+\w+\s*\{|^\s*syntax\s*=\s*\"proto",
+    "graphql": r"\b(apollo|strawberry|ariadne|graphene|urql|hasura)\b", "kafka": r"\b(redpanda|faust|aiokafka)\b", "elasticsearch": r"\b(opensearch|elastic)\b",
+    "pytest": r"^\s*def test_\w*\(", "jest": r"^\s*(describe|it|test|expect)\s*\(", "junit": r"^\s*@Test\b|kotlin\.test", "express": r"\bnest(js)?\b",
+    "django": r"rest_framework", "fastapi": r"\bstarlette\b", "mongoose": r"\bmongo\w*\b", "nginx": r"\bingress\b|\bopenresty\b",
+    "ci": r"\b(codecov|coveralls|pre-commit)\b", "terraform": r"\bopentofu\b",
 }
 
 NO_LIB = re.compile(r"(no (external )?(libraries|library|frameworks?|dependencies|packages|jars)|standard library only|"
@@ -414,6 +462,10 @@ class ProjectAnalysis(object):
                     ev = [src.code(repo, h[0], h[1])] if h else [src.code(repo, f.deps[dep[0]], 1)]
                     results.append(("verified", ev, "%s is used in the code" % term))
                 else:
+                    other = self._other_evidence(term, low)
+                    if other:
+                        results.append(other)
+                        continue
                     results.append(("contradicted", self._what_is_used(), "%s does not appear anywhere in the code or the dependencies" % term))
         # 2. test counts
         m = COUNT_TESTS.search(text)
@@ -526,6 +578,42 @@ class ProjectAnalysis(object):
         if not files:
             return None
         return max(files, key=lambda p: (not WEAK_PATH.search(p), len(self.facts.repo.file_lines(p) or []), p))
+
+    def _other_evidence(self, term, claim=""):
+        """(status, evidence, why) when a technology is present under another name or as a file, or only something
+        related to it is; None when there is nothing."""
+        f, src, repo = self.facts, self.src, self.facts.name
+        paths = [p for p in f.files if not VENDORED.search(p) and not p.lower().endswith((".md", ".lock"))
+                 and not os.path.basename(p).lower().startswith(("readme", "license"))]
+
+        def first(rx):
+            hits = [h for h in f.grep(rx, paths=paths, limit=40)
+                    if not COMMENT_LINE.match(h[2] or "") and not os.path.basename(h[0]).startswith(".env")]
+            if hits:
+                return min(hits, key=_hit_rank)
+            dep = sorted(d for d in f.deps if re.search(rx, d, re.I))
+            return (f.deps[dep[0]], 1, dep[0]) if dep else None
+
+        named = [p for p in paths if term in TECH_PATH and re.search(TECH_PATH[term], p, re.I)]
+        services = [rx for word, rx in sorted(CI_SERVICE.items()) if term == "ci" and word in claim]
+        if named and services and not any(re.search(rx, p, re.I) for rx in services for p in named):
+            return "unverifiable", [], "%s shows CI, but not the service the claim names" % named[0]
+        if named:
+            n = len(f.repo.file_lines(named[0]) or [])
+            ev = [src.code(repo, named[0], 1, min(10, n))] if n else []
+            return "verified" if ev else "unverifiable", ev, "%s shows %s" % (named[0], term)
+        h = first(TECH_ALSO[term]) if term in TECH_ALSO else None
+        if h:
+            return "verified", [src.code(repo, h[0], h[1])], "%s is used under another name" % term
+        h = first(TECH_RELATED[term]) if term in TECH_RELATED else None
+        # an ORM works with any database: it says nothing for this one when the code names another
+        if h and term in DATABASES and re.search(_ORM, h[2] or "", re.I) and any(
+                first(TECH[o]) or (o in TECH_ALSO and first(TECH_ALSO[o])) for o in DATABASES
+                if not (o.startswith("postgres") and term.startswith("postgres")) and o != term):
+            h = None
+        if h:
+            return "unverifiable", [src.code(repo, h[0], h[1])], "%s is not named, but something that often goes with it is used" % term
+        return None
 
     def _what_is_used(self):
         """Evidence for a contradiction: the dependency file, else the imports of the main source file."""

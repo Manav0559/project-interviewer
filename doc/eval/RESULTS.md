@@ -979,3 +979,6 @@ cited) changes one case, a true count, and meets the rule alone: it is adopted i
 Known limits: a true count of parametrized cases is still contradicted when the build output gives no number. The three
 exaggerated counts that are verified were verified before too: the claim is matched through a commit or code about the
 feature, and the number is not read in those languages (PHP, Dart, Elixir).
+
+Adopted. Gate on ba7f1f7: 48 unit tests; v2-v16 unchanged, no genuine author Not Author; harness 18/18; Docker; edge 46/46; sample
+claim statuses as pinned; ranking in Docker identical.

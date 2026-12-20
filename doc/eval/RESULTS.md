@@ -1026,3 +1026,17 @@ names misheard) and terse (at most 12 words). Committed unread and run once with
 - Also reported, without a threshold: answers read as disowning, answers rated specific or partly specific next to the
   same answers in v16, and the Author and Inconclusive counts.
 - A failure starts a change round under the usual rules. Any other result is recorded, and nothing is changed.
+
+### Measured once (96 answers in four styles; interviewer of 60d66e0)
+| | original | second language | mixed | transcribed | terse |
+|---|---|---|---|---|---|
+| specific or partly specific | 72% | 73% | 67% | 47% | 23% |
+| reports Author / Inconclusive / Not Author | 3 / 3 / 0 | 3 / 3 / 0 | 2 / 4 / 0 | 2 / 4 / 0 | 0 / 6 / 0 |
+| the same without commits by the candidate | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 |
+
+**Pass:** no Not Author, and none of the 384 answers was read as disowning. Grammar errors cost nothing. Misheard code names and very short
+answers cost recognition: such an author more often ends Inconclusive. Nothing is changed.
+
+Limits: written by one model imitating these styles, not recorded speech; six candidates; seven terse answers are longer than 12 words.
+The originals hold no sentence that comes close to disowning, so this does not test ordinary teamwork sentences in
+broken English (the known limit above).

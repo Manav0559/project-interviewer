@@ -59,7 +59,8 @@ _skill("SQL", r"sql", [_SQL_FILE, _SQL_LINE])
 _skill("PostgreSQL", r"postgres(?:ql)?", _lib(py="psycopg2?|asyncpg", js="pg|postgres", go=r"github\.com/lib/pq|github\.com/jackc/pgx",
                                               java=r"org\.postgresql", rs="tokio_postgres|postgres")
        + [(_CODE + (".yml", ".yaml", ".env", ".toml", ".properties"), _URL + r"(?:postgres(?:ql)?(?:\+\w+)?|jdbc:postgresql)://[\w${<%\[]"),
-          ((".prisma",), r"""provider\s*=\s*"postgresql\"""")])
+          ((".prisma",), r"""provider\s*=\s*"postgresql\""""),
+          ((".yml",), r"^\s*adapter:\s*postgresql\b")])
 _skill("MySQL", r"mysql|mariadb", _lib(py=r"pymysql|MySQLdb|mysql\.connector", js="mysql2?", go=r"github\.com/go-sql-driver/mysql",
                                        java=r"com\.mysql") + [(_CODE + (".yml", ".yaml", ".properties"), _URL + r"(?:mysql(?:\+\w+)?|jdbc:mysql)://[\w${<%\[]")])
 _skill("SQLite", r"sqlite3?", _lib(py="sqlite3|aiosqlite", js="sqlite3?|better-sqlite3", go=r"github\.com/mattn/go-sqlite3|modernc\.org/sqlite",
@@ -99,7 +100,8 @@ _REST = [((".py",), r"""^\s*@\w+(?:\.\w+)*\.(?:route|get|post|put|patch|delete)\
          ((".rs",), r"""\.route\(\s*"/|^\s*#\[(?:get|post|put|patch|delete)\(\s*"/"""),
          ((".cs",), r"\[(?:ApiController|Http(?:Get|Post|Put|Patch|Delete))\b|\.Map(?:Get|Post|Put|Patch|Delete)\("),
          ((".php",), r"""\bRoute::(?:get|post|put|patch|delete|apiResource)\("""),
-         ((".py",), r"^\s*(?:from|import)\s+rest_framework\b")]
+         ((".py",), r"^\s*(?:from|import)\s+rest_framework\b"),
+         ((".rb",), r"""^\s*(?:resources?\s+:\w+|(?:get|post|put|patch|delete)\s+['"]/?\w[^'"]*['"]\s*(?:,|=>|do\b))""")]
 _skill("REST API", r"rest(?:ful)?(?: apis?)?|web services?|http apis?|web apis?|backend apis?", _REST)
 _TEST = [((".py",), r"^\s*(?:async\s+)?def\s+test_\w+\s*\("),
          ((".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"), r"""^\s*(?:it|test)(?:\.each\(.*\))?\(\s*['"`]"""),

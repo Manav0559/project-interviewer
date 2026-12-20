@@ -45,15 +45,18 @@ class GitHub(object):
     def kept(self, key):
         try:
             with open(self._file(key), encoding="utf-8") as f:
-                return json.load(f)
-        except (OSError, ValueError):       # missing, or cut off by an interrupted run
+                return {"v": json.load(f)["v"]}
+        except (OSError, ValueError, KeyError, TypeError):       # missing, or cut off by an interrupted run
             return None
 
     def keep(self, key, value):
         tmp = self._file(key) + ".%d.tmp" % os.getpid()
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump({"v": value}, f)
-        os.replace(tmp, self._file(key))
+        try:
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump({"v": value}, f)
+            os.replace(tmp, self._file(key))
+        except OSError:
+            pass                            # a full disk costs a repeated request, not the search
         return value
 
     # ---- requests
@@ -130,9 +133,9 @@ class GitHub(object):
 
     def _note(self, bucket, headers):
         if headers.get("Retry-After"):
-            self.resume[bucket] = self.now() + float(headers["Retry-After"])
+            self.resume[bucket] = self.now() + _number(headers["Retry-After"], 60)
         elif headers.get("X-RateLimit-Remaining") == "0":
-            self.resume[bucket] = float(headers.get("X-RateLimit-Reset") or self.now() + 60) + 1
+            self.resume[bucket] = _number(headers.get("X-RateLimit-Reset"), self.now() + 60) + 1
 
     def _pause(self, bucket):
         wait = self.resume.pop(bucket, 0) - self.now()
@@ -142,6 +145,13 @@ class GitHub(object):
                 wait // 60 + 1, "" if self.token else "; set GITHUB_TOKEN for a higher limit"))
         if wait > 0:
             self.sleep(wait)
+
+
+def _number(text, default):
+    try:
+        return float(text)
+    except (TypeError, ValueError):
+        return default
 
 
 def _text(name, data):

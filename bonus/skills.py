@@ -158,10 +158,48 @@ AMBIGUOUS = {"Go", "C", "R", "Swift", "Rust", "Ruby", "Dart", "Julia", "Express"
 # a skill that another one already proves (PostgreSQL code is also SQL work only when a query is there, so it is not listed)
 MIN_LINES = 100
 TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|(^|/)(test_[^/]*|[^/]*_test|conftest)\.\w+$|\.(test|spec)\.\w+$|Tests?\.(java|kt|cs|swift|php)$", re.I)
-SIDE_FILE = re.compile(r"(^|/)(migrations?|alembic|examples?|scripts?|docs?)/", re.I)      # shown last: application code says more
+SIDE_FILE = re.compile(r"(^|/)(migrations?|alembic|examples?|scripts?|docs?)/|(?-i:[a-z]Application\.(java|kt)$)", re.I)      # shown last: application code says more
 NOT_OWN = re.compile(r"(^|/)\.(?!github/|gitlab-ci|circleci/)[^/]+/|(^|/)(node_modules|bower_components|vendor|third[_-]?party|external|deps|dist|build|out|target|\.?venv|env|"
                      r"site-packages|Pods|generated|__generated__|\.next|public/lib|static/(?:lib|vendor|admin))/|"
                      r"\.min\.(js|css)$|\.(pb|g|generated|freezed)\.\w+$|_pb2(_grpc)?\.py$|\.d\.ts$", re.I)
+
+
+# tests that a project generator writes (Spring, Flutter, Xcode, Android Studio, Create React App, Angular, Nest): nobody's work
+STUB_TEST = re.compile(r"\bcontextLoads\b|\btestExample\b|\btestPerformanceExample\b|Counter increments smoke test|\baddition_isCorrect\b|\buseAppContext\b|"
+                       r"renders learn react link|should create the app|should return \"Hello World!\"")
+_TEST_SKILLS = ("automated tests", "JUnit", "Jest", "pytest", "Playwright", "Cypress")
+_HASH = (".py", ".rb", ".sh", ".bash", ".yml", ".yaml", ".toml", ".properties", ".r", ".ex", ".exs", ".tf", ".jl")
+_SLASH = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte", ".go", ".java", ".kt", ".kts", ".scala", ".rs", ".php", ".cs", ".c", ".cc", ".cpp",
+          ".cxx", ".h", ".hpp", ".cu", ".cuh", ".swift", ".dart", ".prisma", ".css", ".scss", ".sass", ".less")
+
+
+def code_rows(path, text):
+    """The lines of a file with whole-line comments, block comments and docstrings blanked; line numbers stay the same."""
+    ext = "." + path.rsplit(".", 1)[-1].lower() if "." in path.rsplit("/", 1)[-1] else ""
+    rows, inside = text.split("\n"), None
+    for i, row in enumerate(rows):
+        s = row.strip()
+        if inside:
+            rows[i] = ""
+            if inside in s:
+                inside = None
+        elif ext in _HASH or not ext:
+            q = next((q for q in ('"""', "'''") if re.match(r"[rRbBuU]?" + q, s)), None) if ext == ".py" else None
+            if q:
+                rows[i] = ""
+                inside = q if s.count(q) == 1 else None
+            elif s.startswith("#"):
+                rows[i] = ""
+        elif ext in _SLASH and s.startswith("/*"):
+            rows[i] = ""
+            inside = None if "*/" in s else "*/"
+        elif ext in _SLASH and s.startswith("//") or ext == ".sql" and s.startswith("--"):
+            rows[i] = ""
+    return rows
+
+
+def _stub(rows):
+    return any(STUB_TEST.search(r) for r in rows) and sum(1 for r in rows for e, rx in _TEST if re.search(rx, r)) <= 2
 
 
 def language_of(path):
@@ -179,7 +217,7 @@ def scan_names(files, names):
     for path, text in sorted(files):
         if NOT_OWN.search(path) or not language_of(path):
             continue
-        for i, row in enumerate(text.split("\n"), 1):
+        for i, row in enumerate(code_rows(path, text), 1):
             if len(row) < 500 and _LOADS.search(row):
                 for n in names:
                     if n not in out and rxs[n].search(row):
@@ -195,13 +233,16 @@ def scan(files):
         if NOT_OWN.search(path):
             continue
         ext = "." + path.rsplit(".", 1)[-1].lower() if "." in path.rsplit("/", 1)[-1] else ""
-        rows = text.split("\n")
+        rows = code_rows(path, text)
+        stub = bool(TEST_FILE.search(path)) and _stub(rows)
         lang = language_of(path)
         if lang:
             n = sum(1 for r in rows if r.strip())
             lines[lang] = lines.get(lang, 0) + n
             per_lang.setdefault(lang, []).append((-n, path))
         for skill, rules in SKILLS.items():
+            if stub and skill in _TEST_SKILLS:
+                continue
             for prx, exts, lrx in rules:
                 if prx is not None and not prx.search(path) or exts is not None and ext not in exts:
                     continue

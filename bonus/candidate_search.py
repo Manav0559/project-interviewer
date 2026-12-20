@@ -67,7 +67,7 @@ def _days(item):
 def _repos(body, last):
     items = body["items"] if isinstance(body, dict) else body
     return [[i["owner"]["login"], i["full_name"], _days(i)] for i in items
-            if i["owner"]["type"] == "User" and not i["fork"] and not i["archived"]]
+            if i.get("owner") and i["owner"].get("login") and i["owner"]["type"] == "User" and not i["fork"] and not i["archived"]]
 
 
 def search(gh, plan, since, notes, per_query=30):
@@ -104,7 +104,7 @@ def _dates(body, last):
 
 def _file_share(login):
     def reduce(body, last):
-        return [sum(((c.get("author") or {}).get("login") or "").lower() == login.lower() for c in body or []), len(body or [])]
+        return [sum(((c.get("author") or {}).get("login") or "").lower() == login.lower() for c in body or []), len(body or []), last]
     return reduce
 
 
@@ -158,7 +158,7 @@ def read_repo(gh, login, full, wanted, names=()):
         if info[1] or info[2].lower() != login.lower():
             return dict(out, authorship="no", reason="a fork, or owned by someone else")
         sha = gh.get("/repos/%s/commits/%s" % (full, q(info[0], safe="")), "sha", lambda b, l: b["sha"])
-        found, lines = gh.source(full, sha, "scan 5 " + ",".join(names), lambda files: _scan(files, names))
+        found, lines = gh.source(full, sha, "scan 6 " + ",".join(names), lambda files: _scan(files, names))
         out["authorship"], out["reason"] = authorship(gh, login, full, sum(lines.values()))
         if out["authorship"] == "no":
             return out
@@ -167,11 +167,11 @@ def read_repo(gh, login, full, wanted, names=()):
             for path, line in found.get(s, [])[:FILE_TRIES]:
                 real = path[:-3] if path.endswith(".ipynb.py") else path
                 if real not in share:
-                    share[real] = gh.get("/repos/%s/commits?path=%s&sha=%s&per_page=100" % (full, q(real), sha), "file share of " + login, _file_share(login))
-                a, b = share[real]
+                    share[real] = gh.get("/repos/%s/commits?path=%s&sha=%s&per_page=100" % (full, q(real), sha), "file share 2 of " + login, _file_share(login))
+                a, b, pages = share[real]
                 if b and a >= MIN_FILE_SHARE * b:
                     link = "https://github.com/%s/blob/%s/%s" % (full, sha, q(real))
-                    out["shown"][s] = {"file": real, "link": link + ("#L%d" % line if line and real == path else ""), "by_person": "%d of %d commits" % (a, b)}
+                    out["shown"][s] = {"file": real, "link": link + ("#L%d" % line if line and real == path else ""), "by_person": "%d of %s%d commits" % (a, "the latest " if pages > 1 else "", b)}
                     break
             else:
                 if found.get(s):

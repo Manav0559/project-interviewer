@@ -169,6 +169,10 @@ def test_only_code_that_uses_a_skill_shows_it():
     texts = ["x.replace(/a/, 'postgresql://***')", 'raise E("Expected postgresql://user:pass@host")']
     assert skills.scan([("a.js", t) for t in texts] + [(".tool/inbox/b.tsx", "import x from 'react'\n")])[0] == {}
     assert "PostgreSQL" in skills.scan([("ci.yml", "  DB: postgresql+psycopg://a@b/c\n")])[0]
+    assert skills.scan([("a.js", "// app.get('/x', f)\n/*\nconst e = require('express')\n*/\n"), ("b.py", '"""\nimport flask\n"""\n'), ("a.properties", "# jdbc:postgresql://localhost/x\n# u=jdbc:postgresql://h/x\n")])[0] == {}
+    stub = "import org.junit.jupiter.api.Test;\nclass T {\n  @Test\n  void contextLoads() {}\n}\n"
+    assert not {"automated tests", "JUnit"} & set(skills.scan([("src/test/java/ATests.java", stub)])[0])
+    assert "JUnit" in skills.scan([("src/test/java/ATests.java", stub + "@Test\n void a(){}\n@Test\n void b(){}\n")])[0]
     assert found["Flask"] == [("s.py", 2)] and found["REST API"] == [("s.py", 3)] and "automated tests" in found and "Express" in found and found["PostgreSQL"] == [("m.go", 2)]
 
 
@@ -259,7 +263,7 @@ def test_limit_used_up_keeps_what_was_checked():
     with online([(r"/bob/app/tarball", last)] + base("alice", "bob")) as gh:
         res = cs.run(JD, gh)
         assert [p["login"] for p in res["people"]] == ["alice"] and res["not_checked"] == 1 and "GITHUB_TOKEN" in res["stopped"]
-        assert gh.kept("bob/app@%s | scan 5 " % SHA)                 # the last answer was kept before stopping
+        assert gh.kept("bob/app@%s | scan 6 " % SHA)                 # the last answer was kept before stopping
 
 
 def test_short_waits_are_waited():
@@ -284,7 +288,9 @@ def test_second_run_makes_no_request_even_on_another_day():
 
 def test_broken_and_old_cache_files():
     with online([(r"/x", {"v": 1})]) as gh:
-        open(gh._file("/x | t"), "w").write('{"v": ')
+        for bad in ('{"v": ', '{"other": 1}', "[]"):
+            open(gh._file("/x | t"), "w").write(bad)
+            assert gh.kept("/x | t") is None
         assert gh.get("/x", "t", lambda b, l: b) == {"v": 1}
         os.utime(gh._file("/x | t"), (1, 1))
         GitHub(gh.cache)

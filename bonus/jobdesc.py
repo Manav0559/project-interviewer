@@ -12,10 +12,15 @@ from bonus.skills import AMBIGUOUS, LANGS, WORDS    # noqa: E402
 VAGUE = re.compile(r"\b(rock ?star|ninja|guru|wizard|passionate|self[- ]starter|team player|fast learner|quick learner|go[- ]getter|"
                    r"hard[- ]working|good communication|wear many hats|hit the ground running|positive attitude|great attitude|"
                    r"modern technolog(?:y|ies)|latest technolog(?:y|ies)|cutting[- ]edge|tech[- ]savvy|all-rounder)\b", re.I)
-NICE = re.compile(r"\b(nice[- ]to[- ]have|good[- ]to[- ]have|is a plus|are a plus|a plus\b|is a bonus|bonus(?: points)?|preferred|preferably|ideally|optional)\b", re.I)
+NICE = re.compile(r"\b(nice[- ]to[- ]have|good[- ]to[- ]have|is a plus|are a plus|a plus\b|is a bonus|bonus(?: points)?|preferred|preferably|ideally|optional|"
+                  r"(?:is|are|be|also) (?:useful|helpful|welcome|desirable|beneficial|an advantage)|desirable|but (?:is |are )?not (?:required|essential|necessary|mandatory))\b", re.I)
+# headings written in other words than the interviewer's parser knows
+_HEAD = re.compile(r"^[\s#*_]*(?:(?P<nice>desirable|desired|optional|extras?|pluses|advantageous|helpful|useful|nice extras?)|"
+                   r"(?P<must>required|essentials?|mandatory|minimum|you bring|what you(?:'|’)?(?:ll)? (?:bring|need)|you(?:'|’)ll need|you need|your profile|about you|who you are|tech(?:nical)? stack|stack))"
+                   r"(?: (?:skills?|experience|knowledge|criteria))?[\s*_]*(?P<end>:?)[\s*_]*$", re.I)
 NOT_WANTED = re.compile(r"\b(?:no need (?:for|to know)|not (?:required|needed|necessary|looking for)|(?:do not|don't|doesn't|does not) (?:need|require|use|want)|"
                         r"without|rather than|instead of|not|no)\s+(?:any\s+|prior\s+)*(?:experience (?:with|in)\s+|knowledge of\s+)?$", re.I)
-NOT_WANTED_AFTER = re.compile(r"^[^.;,]{0,30}\b(?:is|are) not (?:required|needed|necessary)\b", re.I)
+NOT_WANTED_AFTER = re.compile(r"^(?![^.;]*\b(?:helpful|useful|plus|welcome|bonus)\b)[^.;,]{0,30}\b(?:is|are) not (?:required|needed|necessary)\b", re.I)
 # a word of the trade right after an ambiguous name ("Swift developer", "Spring Boot", "Go services")
 TRADE = re.compile(r"^\s*(?:\d(?:\.\d+)?\b|developers?|engineers?|programm\w+|services?|codebase|code|apps?|applications?|apis?|boot|framework|backend|"
                    r"frontend|components?|microservices?|language|projects?|native|hooks|modules?)\b", re.I)
@@ -94,6 +99,15 @@ def skills_in(text):
     return out
 
 
+def _headings(text):
+    """The same text with its headings in the two forms the parser knows."""
+    out = []
+    for line in text.split("\n"):
+        m = _HEAD.match(line)
+        out.append(("## Nice to have" if m.group("nice") else "## Requirements") if m else line)
+    return "\n".join(out)
+
+
 def _prose(text):
     """Requirements of a description without a requirement list: the sentences that name something checkable."""
     out = []
@@ -106,9 +120,10 @@ def _prose(text):
 
 
 def assess(jd_text):
-    reqs = [(r.text, r.must and not NICE.search(r.text)) for r in parse_requirements(jd_text)]
-    if not any(skills_in(t) for t, _ in reqs):
-        reqs = reqs + _prose(jd_text)
+    reqs = [(r.text, r.must and not NICE.search(r.text)) for r in parse_requirements(_headings(jd_text))]
+    if not any(skills_in(t) and m for t, m in reqs):
+        have = set(t for t, _ in reqs)
+        reqs += [x for x in _prose(jd_text) if not any(x[0] in t or t in x[0] for t in have)]
     must, nice, unchecked = [], [], []
     for text, is_must in reqs:
         groups = skills_in(text)

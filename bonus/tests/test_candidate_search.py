@@ -142,6 +142,13 @@ def test_english_words_are_not_technologies():
     assert jobdesc.skills_in("Modern C++ only") == [["C++"]]
 
 
+def test_headings_and_optional_wordings():
+    p = jobdesc.assess("Required:\n- Rust and C++\n- gdb\n\nDesirable:\n- Docker\n")
+    assert not p["refused"] and [r["skills"] for r in p["must"]] == [[["Rust"], ["C++"]]] and [r["skills"] for r in p["nice"]] == [[["Docker"]]]
+    p = jobdesc.assess("The role needs SQL and Python. Docker experience is useful. Airflow would be helpful but is not required.")
+    assert len(p["must"]) == 1 and [r["skills"] for r in p["nice"]] == [[["Docker"]], [["Airflow"]]], p
+
+
 # ---- evidence
 def test_only_code_that_uses_a_skill_shows_it():
     files = [("setup.py", "from setuptools import setup\n"), ("checkout.py", "x=1\n"), ("latest_news.py", "x=1\n"), ("assets/logo.svg", ""),

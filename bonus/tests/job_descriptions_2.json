@@ -1,0 +1,244 @@
+[
+ {
+  "id": 1,
+  "text": "Senior Software Engineer — Cloud Transformation\n\nWe're looking for a rockstar to join our fast-paced team. You'll help us build innovative, scalable solutions using modern technologies and bring a growth mindset to everything you do.\n\nWhat you bring: a passion for excellence, strong communication, and a desire to make an impact. We value people who go above and beyond.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 2,
+  "text": "Subject: Backend developer opening\n\nHi there,\n\nWe're hiring a backend developer for our fintech group. You'll work on high-impact projects with a collaborative team and help us deliver robust, secure services. We use modern technologies and value ownership, curiosity, and clear communication.\n\nIf you enjoy solving complex problems and making a difference, we'd love to hear from you.\n\nThanks,\nTalent Team",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 3,
+  "text": "Product Engineer, Healthcare\n\nResponsibilities include shaping elegant experiences, championing quality, collaborating across disciplines, and delivering value in a rapidly evolving environment. You'll bring energy, empathy, and a bias for action. Familiarity with testing is helpful.",
+  "vague": true,
+  "must": [],
+  "nice": [
+   "automated tests"
+  ]
+ },
+ {
+  "id": 4,
+  "text": "What you'll do\n\n- Build the future of logistics with our world-class team\n- Think big and move fast\n- Make our platform delightful and seamless\n- Bring your best self every day\n\nWhat we're looking for\n\nA motivated engineer with a can-do attitude and a passion for modern technologies.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 5,
+  "text": "Staff Platform Developer | Media\n\nWe need a strategic thinker who can lead through influence, create alignment, and unlock business outcomes. You will help us scale our platform, improve the developer experience, and guide our technical evolution. Rust is a plus.",
+  "vague": true,
+  "must": [],
+  "nice": [
+   "Rust"
+  ]
+ },
+ {
+  "id": 6,
+  "text": "Full Stack Developer — Retail\n\nWe're seeking an adaptable, self-starting engineer to join our close-knit team. You should be comfortable wearing many hats, communicating with stakeholders, and delivering under pressure. You'll help us build a best-in-class customer journey with modern technologies.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 7,
+  "text": "Role: Data Engineer, Energy\n\nThe ideal candidate is a passionate problem solver who thrives in ambiguity. You'll collaborate with talented people, turn big ideas into business value, and help us make better decisions. Strong ownership and a love of learning are essential. Spark experience is a bonus.",
+  "vague": true,
+  "must": [],
+  "nice": [
+   "Apache Spark"
+  ]
+ },
+ {
+  "id": 8,
+  "text": "We're hiring a mobile developer for an education startup. Bring a positive attitude, creativity, and a willingness to do whatever it takes. You'll make learning more accessible and help the team go from idea to impact. Swift familiarity would be nice.",
+  "vague": true,
+  "must": [],
+  "nice": [
+   "Swift"
+  ]
+ },
+ {
+  "id": 9,
+  "text": "Principal Engineer — Travel\n\nJoin us to reimagine journeys. We want a visionary builder with strong instincts, a collaborative spirit, and a record of turning challenges into opportunities. You'll help shape our technology direction and deliver seamless experiences at scale. Experience with REST is a plus.",
+  "vague": true,
+  "must": [],
+  "nice": [
+   "REST API"
+  ]
+ },
+ {
+  "id": 10,
+  "text": "Junior Software Developer, Public Sector\n\nCome grow with us! We're looking for a team player with a flexible mindset and a passion for technology. You'll contribute to exciting projects, learn from kind colleagues, and help make a positive difference for the public. Familiarity with containers is welcome.",
+  "vague": true,
+  "must": [],
+  "nice": [
+   "containers"
+  ]
+ },
+ {
+  "id": 11,
+  "text": "Backend Engineer — Payments (mid-level)\n\nMust have:\n- 3+ years building services in go\n- PostgreSQL and SQL query tuning\n- REST API design\n- Automated tests in CI\n\nGood to have:\n- Docker\n- Kafka\n\nNo PHP required.",
+  "vague": false,
+  "must": [
+   "Go",
+   "PostgreSQL",
+   "SQL",
+   "REST API",
+   "automated tests",
+   "CI"
+  ],
+  "nice": [
+   "Docker",
+   "Apache Kafka"
+  ]
+ },
+ {
+  "id": 12,
+  "text": "Subject: Senior frontend engineer, digital health\n\nHi,\nWe need someone with 5+ years of professional experience who has shipped production interfaces using react and TypeScript. You should be comfortable building accessible web UI and integrating REST APIs.\n\nHelpful: Next.js, Playwright.\n\nRegards,\nHiring Team",
+  "vague": false,
+  "must": [
+   "React",
+   "TypeScript",
+   "REST API"
+  ],
+  "nice": [
+   "Next.js",
+   "Playwright"
+  ]
+ },
+ {
+  "id": 13,
+  "text": "Data Platform Developer | Climate Analytics\n\nWhat you bring\n• 4+ years with Python in production data systems\n• Apache Spark for distributed processing\n• Airflow for workflow orchestration\n• AWS (S3 and IAM)\n\nBonus points: dbt, Terraform, containerized deployments with Docker.",
+  "vague": false,
+  "must": [
+   "Python",
+   "Apache Spark",
+   "Apache Airflow",
+   "AWS",
+   "Amazon S3",
+   "AWS IAM"
+  ],
+  "nice": [
+   "dbt",
+   "Terraform",
+   "Docker"
+  ]
+ },
+ {
+  "id": 14,
+  "text": "Mobile Engineer, Consumer Banking\n\nWe are hiring an iOS engineer with at least 3 years of app development experience.\n\nRequired: Swift, SwiftUI, XCTest.\n\nUseful: Combine and Fastlane.\n\nYou will work with product and design to ship secure mobile banking features.",
+  "vague": false,
+  "must": [
+   "Swift",
+   "SwiftUI",
+   "XCTest"
+  ],
+  "nice": [
+   "Combine",
+   "Fastlane"
+  ]
+ },
+ {
+  "id": 15,
+  "text": "Title: Staff engineer — logistics APIs\n\nMinimum qualifications: 8+ years of software engineering; Java 17; Spring Boot; Kafka; Kubernetes.\nPreferred: gRPC and OpenTelemetry.\n\nThe team owns shipment tracking and partner integrations. You will review designs and help operate services in production.",
+  "vague": false,
+  "must": [
+   "Java",
+   "Spring Boot",
+   "Apache Kafka",
+   "Kubernetes"
+  ],
+  "nice": [
+   "gRPC",
+   "OpenTelemetry"
+  ]
+ },
+ {
+  "id": 16,
+  "text": "From: hiring@northstar.example\nSubject: Rust engineer — embedded devices\n\nHello,\nNorthstar builds environmental sensors. We need a developer with 2+ years of Rust and experience writing embedded software for ARM Cortex-M microcontrollers. C and Git are also required. Familiarity with FreeRTOS is a plus.\n\nThanks,\nNorthstar Hiring",
+  "vague": false,
+  "must": [
+   "Rust",
+   "embedded software",
+   "ARM Cortex-M",
+   "C",
+   "Git"
+  ],
+  "nice": [
+   "FreeRTOS"
+  ]
+ },
+ {
+  "id": 17,
+  "text": "Software Engineer II — Insurance Systems\n\nRequired skills and experience:\n| Area | Requirement |\n| --- | --- |\n| Backend | C# and .NET 8 |\n| Data | SQL Server, stored procedures |\n| Delivery | GitHub Actions CI |\n\n3+ years of professional experience. No PHP required.\n\nNice to have: Azure, Terraform.",
+  "vague": false,
+  "must": [
+   "C#",
+   ".NET",
+   "SQL Server",
+   "stored procedures",
+   "GitHub Actions",
+   "CI"
+  ],
+  "nice": [
+   "Microsoft Azure",
+   "Terraform"
+  ]
+ },
+ {
+  "id": 18,
+  "text": "Junior Full Stack Developer — University Research\n\nWe'd like someone with a CS degree or equivalent experience and 1+ year building web applications. Must have: JavaScript, Vue.js, Node.js, and MongoDB. You'll contribute to a research portal used by students and faculty.\n\nNice: Express, Cypress, Docker.",
+  "vague": false,
+  "must": [
+   "JavaScript",
+   "Vue.js",
+   "Node.js",
+   "MongoDB"
+  ],
+  "nice": [
+   "Express",
+   "Cypress",
+   "Docker"
+  ]
+ },
+ {
+  "id": 19,
+  "text": "Principal Data Engineer, Media Streaming\n\n8+ years in data engineering, including production pipelines built with Scala and Apache Flink. Strong SQL and experience with AWS Redshift are required. You will own data reliability and mentor a small team.\n\nGood to have: Iceberg, Terraform, and automated data quality testing.",
+  "vague": false,
+  "must": [
+   "Scala",
+   "Apache Flink",
+   "SQL",
+   "Amazon Redshift"
+  ],
+  "nice": [
+   "Apache Iceberg",
+   "Terraform",
+   "automated tests"
+  ]
+ },
+ {
+  "id": 20,
+  "text": "Platform Engineer — Manufacturing\n\nMinimum: 5 years in infrastructure or platform engineering; Linux administration; Ansible; Docker; and Kubernetes. Must have built CI pipelines with Jenkins. A bachelor's degree in computer science, engineering, or equivalent experience is accepted.\n\nPreferred: Helm, Prometheus, and Go.",
+  "vague": false,
+  "must": [
+   "Linux",
+   "Ansible",
+   "Docker",
+   "Kubernetes",
+   "Jenkins",
+   "CI"
+  ],
+  "nice": [
+   "Helm",
+   "Prometheus",
+   "Go"
+  ]
+ }
+]

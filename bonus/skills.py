@@ -42,6 +42,9 @@ LANGS = {
     "R": (".r",), "Shell": (".sh", ".bash"), "Elixir": (".ex", ".exs"), "Haskell": (".hs",), "Julia": (".jl",),
 }
 
+# a connection address is a value (after a quote, "=" or ": "), not a word in a message
+_URL = r"""(?:["'`=]|:\s)\s*"""
+
 # skill -> (how a job description writes it, [(path regex or None, extensions or None, line regex or None)])
 _S = {}
 
@@ -55,12 +58,12 @@ def _skill(name, words, code=(), paths=()):
 _skill("SQL", r"sql", [_SQL_FILE, _SQL_LINE])
 _skill("PostgreSQL", r"postgres(?:ql)?", _lib(py="psycopg2?|asyncpg", js="pg|postgres", go=r"github\.com/lib/pq|github\.com/jackc/pgx",
                                               java=r"org\.postgresql", rs="tokio_postgres|postgres")
-       + [(_CODE + (".yml", ".yaml", ".env", ".toml", ".properties"), r"postgres(?:ql)?(?:\+\w+)?://|jdbc:postgresql:"),
+       + [(_CODE + (".yml", ".yaml", ".env", ".toml", ".properties"), _URL + r"(?:postgres(?:ql)?(?:\+\w+)?|jdbc:postgresql)://[\w${<%\[]"),
           ((".prisma",), r"""provider\s*=\s*"postgresql\"""")])
 _skill("MySQL", r"mysql|mariadb", _lib(py=r"pymysql|MySQLdb|mysql\.connector", js="mysql2?", go=r"github\.com/go-sql-driver/mysql",
-                                       java=r"com\.mysql") + [(_CODE + (".yml", ".yaml", ".properties"), r"mysql(?:\+\w+)?://|jdbc:mysql:")])
+                                       java=r"com\.mysql") + [(_CODE + (".yml", ".yaml", ".properties"), _URL + r"(?:mysql(?:\+\w+)?|jdbc:mysql)://[\w${<%\[]")])
 _skill("SQLite", r"sqlite3?", _lib(py="sqlite3|aiosqlite", js="sqlite3?|better-sqlite3", go=r"github\.com/mattn/go-sqlite3|modernc\.org/sqlite",
-                                   rs="rusqlite") + [(_CODE, r"sqlite(?:\+\w+)?:///|jdbc:sqlite:")])
+                                   rs="rusqlite") + [(_CODE, _URL + r"(?:sqlite(?:\+\w+)?:///|jdbc:sqlite:)")])
 _skill("MongoDB", r"mongo(?:db)?", _lib(py="pymongo|motor|mongoengine", js="mongodb|mongoose", go=r"go\.mongodb\.org/mongo-driver",
                                         java=r"com\.mongodb|org\.springframework\.data\.mongodb", rs="mongodb"))
 _skill("Redis", r"redis", _lib(py="redis|aioredis", js="redis|ioredis", go=r"github\.com/(?:go-redis|redis|gomodule)/\w+",
@@ -156,7 +159,7 @@ AMBIGUOUS = {"Go", "C", "R", "Swift", "Rust", "Ruby", "Dart", "Julia", "Express"
 MIN_LINES = 100
 TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|(^|/)(test_[^/]*|[^/]*_test|conftest)\.\w+$|\.(test|spec)\.\w+$|Tests?\.(java|kt|cs|swift|php)$", re.I)
 SIDE_FILE = re.compile(r"(^|/)(migrations?|alembic|examples?|scripts?|docs?)/", re.I)      # shown last: application code says more
-NOT_OWN = re.compile(r"(^|/)(node_modules|bower_components|vendor|third[_-]?party|external|deps|dist|build|out|target|\.?venv|env|"
+NOT_OWN = re.compile(r"(^|/)\.(?!github/|gitlab-ci|circleci/)[^/]+/|(^|/)(node_modules|bower_components|vendor|third[_-]?party|external|deps|dist|build|out|target|\.?venv|env|"
                      r"site-packages|Pods|generated|__generated__|\.next|public/lib|static/(?:lib|vendor|admin))/|"
                      r"\.min\.(js|css)$|\.(pb|g|generated|freezed)\.\w+$|_pb2(_grpc)?\.py$|\.d\.ts$", re.I)
 

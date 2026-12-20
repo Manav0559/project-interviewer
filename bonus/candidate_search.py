@@ -48,7 +48,9 @@ def queries(plan, since):
         topics += plan["also_named"][:2]
     if len(topics) < 2:
         topics += [s for r in plan["nice"] for g in r["skills"] for s in g if s not in skills.LANGS and s not in jobdesc.GENERIC and s not in topics][:2]
-    base = "fork:false archived:false is:public size:30..40000 pushed:>%s" % since
+    # repositories too young to show a history are not asked for
+    before = (datetime.date.fromisoformat(since) + datetime.timedelta(days=365 - 2 * MIN_DAYS)).isoformat()
+    base = "fork:false archived:false is:public size:30..40000 pushed:>%s created:<%s" % (since, before)
     out = []
     for t in topics[:4] or [None]:
         for l in langs or [None]:
@@ -156,7 +158,7 @@ def read_repo(gh, login, full, wanted, names=()):
         if info[1] or info[2].lower() != login.lower():
             return dict(out, authorship="no", reason="a fork, or owned by someone else")
         sha = gh.get("/repos/%s/commits/%s" % (full, q(info[0], safe="")), "sha", lambda b, l: b["sha"])
-        found, lines = gh.source(full, sha, "scan 4 " + ",".join(names), lambda files: _scan(files, names))
+        found, lines = gh.source(full, sha, "scan 5 " + ",".join(names), lambda files: _scan(files, names))
         out["authorship"], out["reason"] = authorship(gh, login, full, sum(lines.values()))
         if out["authorship"] == "no":
             return out

@@ -111,6 +111,9 @@ class GitHub(object):
                 with urllib.request.urlopen(req, timeout=60) as r:
                     raw = r.read(limit + 1)
                     self._note(bucket, r.headers)
+                size = r.headers.get("Content-Length")
+                if size and size.isdigit() and len(raw) < min(int(size), limit):
+                    raise http.client.IncompleteRead(raw)       # cut off: read(n) itself does not complain
                 if len(raw) > limit:
                     raise Failed("answer too large")
                 return raw, r.headers

@@ -176,6 +176,9 @@ def test_only_code_that_uses_a_skill_shows_it():
     assert skills.scan([("db/schema.rb", "# This file is auto-generated\n" + "x = 1\n" * 200), ("config/routes.rb", 'get "up" => "rails/health#show", as: :h\n'),
                         ("app/concerns/test_access.rb", "  def test_access_ok?\n"), ("Dockerfile", "# This Dockerfile is designed for production, not development.\nFROM ruby\n")])[0] == {}
     assert set(skills.scan([("config/routes.rb", "  resources :orders\n"), ("spec/a_spec.rb", '  it "works" do\n')])[0]) == {"REST API", "automated tests"}
+    flow = "jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v4\n"
+    assert skills.scan([(".github/workflows/release.yml", flow), ("x/testdata/main.tf", 'resource "aws_x" "y" {\n')])[0] == {}
+    assert "CI" in skills.scan([(".github/workflows/ci.yml", flow + "      - run: npm test\n")])[0]
     assert found["Flask"] == [("s.py", 2)] and found["REST API"] == [("s.py", 3)] and "automated tests" in found and "Express" in found and found["PostgreSQL"] == [("m.go", 2)]
 
 
@@ -266,7 +269,7 @@ def test_limit_used_up_keeps_what_was_checked():
     with online([(r"/bob/app/tarball", last)] + base("alice", "bob")) as gh:
         res = cs.run(JD, gh)
         assert [p["login"] for p in res["people"]] == ["alice"] and res["not_checked"] == 1 and "GITHUB_TOKEN" in res["stopped"]
-        assert gh.kept("bob/app@%s | scan 7 " % SHA)                 # the last answer was kept before stopping
+        assert gh.kept("bob/app@%s | scan 8 " % SHA)                 # the last answer was kept before stopping
 
 
 def test_short_waits_are_waited():
@@ -277,6 +280,16 @@ def test_short_waits_are_waited():
         return http_error(429, Retry_After=7) if len(n) == 1 else {"ok": 1}
     with online([(r"/x", once)], now=lambda: 1000.0) as gh:
         assert gh.get("/x", "t", lambda b, l: b) == {"ok": 1} and gh.slept == [7.0]
+
+
+def test_a_cut_off_answer_is_asked_again():
+    n = []
+
+    def once(url):
+        n.append(1)
+        return Reply(b'{"ok"' if len(n) == 1 else b'{"ok": 1}', {"Content-Length": "9"})
+    with online([(r"/x", once)]) as gh:
+        assert gh.get("/x", "t", lambda b, l: b) == {"ok": 1} and len(n) == 2
 
 
 # ---- cache

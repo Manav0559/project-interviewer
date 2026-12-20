@@ -120,8 +120,11 @@ _skill("Prometheus", r"prometheus", _lib(py="prometheus_client", js="prom-client
 _skill("Docker", r"docker(?:file)?s?|containers?|containeri[sz]ation", (), [(r"(^|/)([\w.-]+\.)?Dockerfile(\.[\w.-]+)?$", r"^\s*(?:FROM|from)\s+\S+")])
 _skill("Kubernetes", r"kubernetes|k8s|helm", (), [(r"\.ya?ml$", r"^kind:\s*(?:Deployment|StatefulSet|DaemonSet|Service|Ingress|CronJob|Job|Pod)\s*$"), (r"(^|/)Chart\.yaml$", r"^apiVersion:")])
 _skill("Terraform", r"terraform", [((".tf",), r"""^\s*(?:resource|module|provider)\s+\"""")])
+# a workflow is CI when it builds, tests or checks the code; one that only releases or labels is not
+_CHECKS = (r"\b(?:npm|npx|pnpm|yarn|bun|go|cargo|make|mvnw?|gradlew?|dotnet|mix|flutter|dart|swift|sbt|cmake|poetry|uv|python3?|bundle|bin/\w+|docker|terraform)\b.*"
+           r"\b(?:test\w*|build|lint|check|verify|vet|compile|unittest|validate|rspec|rubocop|brakeman)\b|\b(?:pytest|tox|rspec|ctest|golangci-lint|ruff|mypy|jest|vitest)\b")
 _skill("CI", r"ci(?:/cd)?|continuous integration|github actions|gitlab ci|jenkins|deployment pipelines?", (),
-       [(r"^\.github/workflows/[^/]+\.ya?ml$", r"^\s*(?:-\s+)?(?:run|uses):"), (r"(^|/)\.gitlab-ci\.yml$", r"^\s*script:"), (r"(^|/)Jenkinsfile$", r"\bpipeline\b|\bnode\b")])
+       [(r"^\.github/workflows/[^/]+\.ya?ml$", _CHECKS), (r"(^|/)\.gitlab-ci\.yml$", r"^\s*script:"), (r"(^|/)Jenkinsfile$", r"\bpipeline\b|\bnode\b")])
 _skill("AWS", r"aws|amazon web services", _lib(py="boto3|aiobotocore|aws_cdk", js=r"aws-sdk|@aws-sdk/[\w-]+|aws-cdk-lib", go=r"github\.com/aws/aws-sdk-go(?:-v2)?", java=r"software\.amazon\.awssdk|com\.amazonaws", rs=r"aws_sdk_\w+")
        + [((".tf",), r"""^\s*resource\s+"aws_""")])
 _skill("GCP", r"gcp|google cloud", _lib(py=r"google\.cloud", js=r"@google-cloud/[\w-]+", go=r"cloud\.google\.com/go", java=r"com\.google\.cloud") + [((".tf",), r"""^\s*resource\s+"google_""")])
@@ -161,7 +164,7 @@ AMBIGUOUS = {"Go", "C", "R", "Swift", "Rust", "Ruby", "Dart", "Julia", "Express"
 MIN_LINES = 100
 TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|(^|/)(test_[^/]*|conftest)\.py$|(^|/)[^/]*_(test|spec)\.\w+$|\.(test|spec)\.\w+$|Tests?\.(java|kt|cs|swift|php)$", re.I)
 SIDE_FILE = re.compile(r"(^|/)(migrations?|alembic|examples?|scripts?|docs?)/|(?-i:[a-z]Application\.(java|kt)$)|(^|/)application_\w+\.rb$", re.I)      # shown last: application code says more
-NOT_OWN = re.compile(r"(^|/)\.(?!github/|gitlab-ci|circleci/)[^/]+/|(^|/)(node_modules|bower_components|vendor|third[_-]?party|external|deps|dist|build|out|target|\.?venv|env|"
+NOT_OWN = re.compile(r"(^|/)\.(?!github/|gitlab-ci|circleci/)[^/]+/|(^|/)(testdata|fixtures?|node_modules|bower_components|vendor|third[_-]?party|external|deps|dist|build|out|target|\.?venv|env|"
                      r"site-packages|Pods|generated|__generated__|\.next|public/lib|static/(?:lib|vendor|admin))/|"
                      r"\.min\.(js|css)$|\.(pb|g|generated|freezed)\.\w+$|_pb2(_grpc)?\.py$|\.d\.ts$", re.I)
 

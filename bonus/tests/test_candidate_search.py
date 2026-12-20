@@ -149,6 +149,13 @@ def test_headings_and_optional_wordings():
     assert len(p["must"]) == 1 and [r["skills"] for r in p["nice"]] == [[["Docker"]], [["Airflow"]]], p
 
 
+def test_names_outside_the_list_make_a_description_concrete():
+    p = jobdesc.assess("Required: Swift, SwiftUI, XCTest.\n\nUseful: Combine and Fastlane.\n")
+    assert not p["refused"] and [r["skills"] for r in p["must"]] == [[["Swift"]]] and {"SwiftUI", "XCTest"} <= set(p["also_named"]), p
+    assert skills.scan_names([("a.swift", "// SwiftUI\nimport SwiftUI\n")], ["SwiftUI", "XCTest"]) == {"SwiftUI": [("a.swift", 2)]}
+    assert jobdesc.assess("We use AI to delight customers. MBA or BS required. Know MS Office.")["refused"]
+
+
 # ---- evidence
 def test_only_code_that_uses_a_skill_shows_it():
     files = [("setup.py", "from setuptools import setup\n"), ("checkout.py", "x=1\n"), ("latest_news.py", "x=1\n"), ("assets/logo.svg", ""),
@@ -247,7 +254,7 @@ def test_limit_used_up_keeps_what_was_checked():
     with online([(r"/bob/app/tarball", last)] + base("alice", "bob")) as gh:
         res = cs.run(JD, gh)
         assert [p["login"] for p in res["people"]] == ["alice"] and res["not_checked"] == 1 and "GITHUB_TOKEN" in res["stopped"]
-        assert gh.kept("bob/app@%s | scan 2" % SHA)                 # the last answer was kept before stopping
+        assert gh.kept("bob/app@%s | scan 3 " % SHA)                 # the last answer was kept before stopping
 
 
 def test_short_waits_are_waited():

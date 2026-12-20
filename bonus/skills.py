@@ -161,6 +161,24 @@ def language_of(path):
     return next((l for l, exts in LANGS.items() if ext in exts), None)
 
 
+_LOADS = re.compile(r"""^\s*(?:@?import|from|#\s*include|(?:pub\s+)?use|using|library)\b|\brequire\(""")
+
+
+def scan_names(files, names):
+    """Skills outside the list above: {name: (path, line)} of the first line that imports something with that name."""
+    rxs = {n: re.compile(r"(?<![a-z0-9])%s(?![a-z0-9])" % r"[-_. ]?".join(re.escape(x) for x in re.split(r"[-_. ]+", n)), re.I) for n in names}
+    out = {}
+    for path, text in sorted(files):
+        if NOT_OWN.search(path) or not language_of(path):
+            continue
+        for i, row in enumerate(text.split("\n"), 1):
+            if len(row) < 500 and _LOADS.search(row):
+                for n in names:
+                    if n not in out and rxs[n].search(row):
+                        out[n] = (path, i)
+    return {k: [v] for k, v in out.items()}
+
+
 def scan(files):
     """files: [(path, text)] -> {skill: [(path, line or 0)]}, best evidence first, plus lines of code per language."""
     found, lines = {}, {}

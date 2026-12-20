@@ -45,6 +45,8 @@ def queries(plan, since):
     langs = list(dict.fromkeys(jobdesc.languages(plan)))[:3]
     topics = list(dict.fromkeys(s for r in plan["must"] for g in r["skills"] for s in g if s not in skills.LANGS and s not in jobdesc.GENERIC))
     if len(topics) < 2:
+        topics += plan["also_named"][:2]
+    if len(topics) < 2:
         topics += [s for r in plan["nice"] for g in r["skills"] for s in g if s not in skills.LANGS and s not in jobdesc.GENERIC and s not in topics][:2]
     base = "fork:false archived:false is:public size:30..40000 pushed:>%s" % since
     out = []
@@ -134,7 +136,12 @@ def authorship(gh, login, full, lines):
     return "ok", base
 
 
-def read_repo(gh, login, full, wanted):
+def _scan(files, names):
+    found, lines = skills.scan(files)
+    return [dict(skills.scan_names(files, names), **found), lines]
+
+
+def read_repo(gh, login, full, wanted, names=()):
     """One repository: authorship, and for each wanted skill a link to code the person wrote."""
     out = {"repository": "https://github.com/" + full, "shown": {}, "others": []}
     try:
@@ -142,8 +149,7 @@ def read_repo(gh, login, full, wanted):
         if info[1] or info[2].lower() != login.lower():
             return dict(out, authorship="no", reason="a fork, or owned by someone else")
         sha = gh.get("/repos/%s/commits/%s" % (full, q(info[0], safe="")), "sha", lambda b, l: b["sha"])
-        version = "scan 2"
-        found, lines = gh.source(full, sha, version, lambda files: list(skills.scan(files)))
+        found, lines = gh.source(full, sha, "scan 3 " + ",".join(names), lambda files: _scan(files, names))
         out["authorship"], out["reason"] = authorship(gh, login, full, sum(lines.values()))
         if out["authorship"] == "no":
             return out
@@ -199,7 +205,8 @@ def decide(plan, repos):
     missing = [" or ".join(g["skills"]) for r in cover(plan["must"], good) for g in r["groups"] if not g["evidence"]]
     if missing:
         reasons.append("not shown in the repositories read: " + ", ".join(dict.fromkeys(missing)))
-    return {"status": status, "must_shown": n, "nice_shown": sum(r["shown"] for r in nice), "reasons": reasons, "must": must, "nice": nice}
+    return {"status": status, "must_shown": n, "nice_shown": sum(r["shown"] for r in nice), "reasons": reasons, "must": must, "nice": nice,
+            "also": {n: next((x["shown"][n] for x in good if n in x["shown"]), None) for n in plan["also_named"]}}
 
 
 def _more(body, last):
@@ -208,6 +215,7 @@ def _more(body, last):
 
 def check_person(gh, login, matched, plan):
     wanted = set(s for r in plan["must"] + plan["nice"] for g in r["skills"] for s in g)
+    names = plan["also_named"]
     need = [g for r in plan["must"] for g in r["skills"]]
     repos, queue = [], list(matched)
     asked = False
@@ -227,7 +235,7 @@ def check_person(gh, login, matched, plan):
                 break
         if not queue:
             break
-        repos.append(read_repo(gh, login, queue.pop(0), wanted))
+        repos.append(read_repo(gh, login, queue.pop(0), wanted | set(names), names))
     return dict(decide(plan, repos), login=login, profile="https://github.com/" + login,
                 repositories=[{k: r[k] for k in ("repository", "authorship", "reason", "others")} for r in repos], not_read=len(queue))
 
@@ -249,7 +257,7 @@ def run(jd_text, gh, people=25, limit=10, today=None):
             res["not_checked"] -= 1
     except OutOfRequests as e:
         res["stopped"] = str(e)
-    res["people"].sort(key=lambda p: (STATUS.index(p["status"]), -p["must_shown"], -p["nice_shown"], p["login"].lower()))
+    res["people"].sort(key=lambda p: (STATUS.index(p["status"]), -p["must_shown"], -p["nice_shown"], -sum(v is not None for v in p["also"].values()), p["login"].lower()))
     res["shortlist"] = [p["login"] for p in res["people"] if p["status"] in ("verified", "partial")][:limit]
     return res
 
@@ -270,6 +278,8 @@ def markdown(res):
     md = ["# Candidate search"] + reqs("Must-have:", p["must"]) + reqs("Good to have:", p["nice"])
     if p["cannot_be_checked"]:
         md += ["", "Cannot be checked in public code (ask the person):", ""] + ["- " + _line(t) for t in p["cannot_be_checked"]]
+    if p["also_named"]:
+        md += ["", "Also named, checked only where code imports it, never counted against anyone: " + _line(", ".join(p["also_named"]))]
     if res["stopped"]:
         md += ["", "**The search stopped early: %s.**" % res["stopped"]]
     count = {s: sum(x["status"] == s for x in res["people"]) for s in STATUS}
@@ -288,6 +298,7 @@ def markdown(res):
                     e = g["evidence"]
                     md.append("  - %s: [%s](%s), %s theirs" % (e["skill"], _line(e["file"]), e["link"], e["by_person"]) if e
                               else "  - %s: not shown" % " or ".join(g["skills"]))
+        md += ["- Also named: %s: [%s](%s), %s theirs" % (n, _line(e["file"]), e["link"], e["by_person"]) for n, e in x["also"].items() if e]
         md.append("")
     md += ["## Unclear: a person should look", ""]
     rows = [x for x in res["people"] if x["status"] == "unclear"]

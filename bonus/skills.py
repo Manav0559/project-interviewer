@@ -1,0 +1,189 @@
+"""What each skill looks like in a job description and in source code.
+
+A skill is shown by the code that uses it (an import, a Dockerfile, a workflow, a query), never by a file name that
+happens to contain the word, by a README, or by a dependency that is only declared.
+"""
+import re
+
+
+def _lib(py=None, js=None, go=None, java=None, rs=None, rb=None, php=None, cs=None):
+    """Patterns for the lines that load a library, per file extension."""
+    out = []
+    if py:
+        out.append(((".py",), r"^\s*(?:from|import)\s+(?:%s)(?![\w-])" % py))
+    if js:
+        out.append(((".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".vue", ".svelte"),
+                    r"""(?:\bfrom\s+|\brequire\(\s*|^\s*import\s+|\bimport\(\s*)['"](?:%s)(?:/[^'"]*)?['"]""" % js))
+    if go:
+        out.append(((".go",), r"""^\s*(?:import\s+)?(?:[\w.]+\s+)?"(?:%s)(?:/[^"]*)?"\s*(?://.*)?$""" % go))
+    if java:
+        out.append(((".java", ".kt", ".kts", ".scala"), r"^\s*import\s+(?:static\s+)?(?:%s)\b" % java))
+    if rs:
+        out.append(((".rs",), r"^\s*(?:pub\s+)?use\s+(?:%s)\b|^\s*#\[(?:%s)::" % (rs, rs)))
+    if rb:
+        out.append(((".rb",), r"""^\s*require\s+['"](?:%s)""" % rb))
+    if php:
+        out.append(((".php",), r"^\s*use\s+(?:%s)\\" % php))
+    if cs:
+        out.append(((".cs",), r"^\s*using\s+(?:%s)\b" % cs))
+    return out
+
+
+_CODE = (".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".java", ".kt", ".scala", ".rs", ".rb", ".php",
+         ".cs", ".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".swift", ".dart", ".ex", ".exs", ".r", ".jl")
+_SQL_LINE = (_CODE, r"""["'`(]\s*(?:SELECT\s.+\sFROM\s|INSERT\s+INTO\s+\w|UPDATE\s+\w+\s+SET\s|CREATE\s+TABLE\s)""")
+_SQL_FILE = ((".sql",), r"(?i)^\s*(?:SELECT|INSERT\s+INTO|CREATE\s+(?:TABLE|VIEW|INDEX)|UPDATE|WITH)\b")
+
+# language -> extensions; shown by at least MIN_LINES lines of code in that language
+LANGS = {
+    "Python": (".py",), "Java": (".java",), "JavaScript": (".js", ".jsx", ".mjs", ".cjs"), "TypeScript": (".ts", ".tsx"),
+    "Go": (".go",), "Rust": (".rs",), "C++": (".cpp", ".cc", ".cxx", ".hpp"), "C": (".c",), "C#": (".cs",),
+    "Kotlin": (".kt",), "Swift": (".swift",), "Ruby": (".rb",), "PHP": (".php",), "Scala": (".scala",), "Dart": (".dart",),
+    "R": (".r",), "Shell": (".sh", ".bash"), "Elixir": (".ex", ".exs"), "Haskell": (".hs",), "Julia": (".jl",),
+}
+
+# skill -> (how a job description writes it, [(path regex or None, extensions or None, line regex or None)])
+_S = {}
+
+
+def _skill(name, words, code=(), paths=()):
+    rules = [(None, tuple(e), re.compile(rx)) for e, rx in code]
+    rules += [(re.compile(p, re.I), None, re.compile(rx) if rx else None) for p, rx in paths]
+    _S[name] = (words, rules)
+
+
+_skill("SQL", r"sql", [_SQL_FILE, _SQL_LINE])
+_skill("PostgreSQL", r"postgres(?:ql)?", _lib(py="psycopg2?|asyncpg", js="pg|postgres", go=r"github\.com/lib/pq|github\.com/jackc/pgx",
+                                              java=r"org\.postgresql", rs="tokio_postgres|postgres")
+       + [(_CODE + (".yml", ".yaml", ".env", ".toml", ".properties"), r"postgres(?:ql)?(?:\+\w+)?://|jdbc:postgresql:"),
+          ((".prisma",), r"""provider\s*=\s*"postgresql\"""")])
+_skill("MySQL", r"mysql|mariadb", _lib(py=r"pymysql|MySQLdb|mysql\.connector", js="mysql2?", go=r"github\.com/go-sql-driver/mysql",
+                                       java=r"com\.mysql") + [(_CODE + (".yml", ".yaml", ".properties"), r"mysql(?:\+\w+)?://|jdbc:mysql:")])
+_skill("SQLite", r"sqlite3?", _lib(py="sqlite3|aiosqlite", js="sqlite3?|better-sqlite3", go=r"github\.com/mattn/go-sqlite3|modernc\.org/sqlite",
+                                   rs="rusqlite") + [(_CODE, r"sqlite(?:\+\w+)?:///|jdbc:sqlite:")])
+_skill("MongoDB", r"mongo(?:db)?", _lib(py="pymongo|motor|mongoengine", js="mongodb|mongoose", go=r"go\.mongodb\.org/mongo-driver",
+                                        java=r"com\.mongodb|org\.springframework\.data\.mongodb", rs="mongodb"))
+_skill("Redis", r"redis", _lib(py="redis|aioredis", js="redis|ioredis", go=r"github\.com/(?:go-redis|redis|gomodule)/\w+",
+                               java=r"redis\.clients|io\.lettuce|org\.springframework\.data\.redis", rs="redis"))
+_skill("Kafka", r"kafka", _lib(py="kafka|confluent_kafka|aiokafka", js="kafkajs", go=r"github\.com/(?:segmentio/kafka-go|IBM/sarama|Shopify/sarama|confluentinc/confluent-kafka-go)",
+                               java=r"org\.apache\.kafka|org\.springframework\.kafka", rs="rdkafka"))
+_skill("RabbitMQ", r"rabbitmq|amqp", _lib(py="pika|aio_pika", js="amqplib", go=r"github\.com/(?:rabbitmq|streadway)/\S+", java=r"com\.rabbitmq|org\.springframework\.amqp", rs="lapin"))
+_skill("Flask", r"flask", _lib(py="flask"))
+_skill("FastAPI", r"fastapi", _lib(py="fastapi"))
+_skill("Django", r"django", _lib(py="django|rest_framework"))
+_skill("Express", r"express(?:\.?js)?", _lib(js="express"))
+_skill("Node.js", r"node(?:\.?js)?", _lib(js=r"express|koa|fastify|@nestjs/core|(?:node:)?(?:fs|http|https|net|child_process|worker_threads|cluster|stream)(?:/promises)?"))
+_skill("NestJS", r"nest\.?js", _lib(js="@nestjs/(?:core|common)"))
+_skill("React", r"react(?:\.?js)?", _lib(js="react"))
+_skill("React Native", r"react[ -]native", _lib(js="react-native|expo"))
+_skill("Next.js", r"next\.?js", _lib(js="next"))
+_skill("Vue", r"vue(?:\.?js)?", _lib(js="vue"))
+_skill("Angular", r"angular", _lib(js="@angular/core"))
+_skill("Svelte", r"svelte(?:kit)?", _lib(js="svelte"), [(r"\.svelte$", None)])
+_skill("Spring", r"spring(?: ?boot)?", _lib(java=r"org\.springframework"))
+_skill("Hibernate", r"hibernate|jpa", _lib(java=r"org\.hibernate|(?:javax|jakarta)\.persistence"))
+_skill("Rails", r"rails|ruby on rails", [((".rb",), r"<\s*(?:ApplicationController|ApplicationRecord|ActiveRecord::Base|ActionController::\w+)")])
+_skill("Laravel", r"laravel", _lib(php="Illuminate"))
+_skill(".NET", r"(?:asp)?\.net(?: core)?", _lib(cs=r"Microsoft\.AspNetCore|Microsoft\.EntityFrameworkCore|Microsoft\.Extensions"))
+_skill("Gin", r"gin(?:-gonic)?", _lib(go=r"github\.com/gin-gonic/gin"))
+_skill("gRPC", r"grpc", _lib(py="grpc", js="@grpc/grpc-js|grpc", go=r"google\.golang\.org/grpc", java=r"io\.grpc", rs="tonic"))
+_skill("GraphQL", r"graphql", _lib(py="graphene|strawberry|ariadne", js="graphql|@apollo/(?:server|client)|apollo-server(?:-express)?", go=r"github\.com/(?:99designs/gqlgen|graphql-go/graphql)", rs="async_graphql|juniper"))
+_REST = [((".py",), r"""^\s*@\w+(?:\.\w+)*\.(?:route|get|post|put|patch|delete)\(\s*(?:path\s*=\s*)?['"]/"""),
+         ((".js", ".ts", ".mjs", ".cjs"), r"""\b\w*(?:app|router|server|fastify|api)\w*\.(?:get|post|put|patch|delete)\(\s*['"`]/"""),
+         ((".js", ".ts"), r"^\s*@(?:Get|Post|Put|Patch|Delete)\("),
+         ((".java", ".kt"), r"@(?:RestController|(?:Get|Post|Put|Patch|Delete|Request)Mapping)\b"),
+         ((".go",), r"""\.(?:HandleFunc|Handle|GET|POST|PUT|PATCH|DELETE|Get|Post|Put|Patch|Delete)\(\s*"(?:[A-Z]+ )?/"""),
+         ((".rs",), r"""\.route\(\s*"/|^\s*#\[(?:get|post|put|patch|delete)\(\s*"/"""),
+         ((".cs",), r"\[(?:ApiController|Http(?:Get|Post|Put|Patch|Delete))\b|\.Map(?:Get|Post|Put|Patch|Delete)\("),
+         ((".php",), r"""\bRoute::(?:get|post|put|patch|delete|apiResource)\("""),
+         ((".py",), r"^\s*(?:from|import)\s+rest_framework\b")]
+_skill("REST API", r"rest(?:ful)?(?: apis?)?|web services?|http apis?|web apis?|backend apis?", _REST)
+_TEST = [((".py",), r"^\s*(?:async\s+)?def\s+test_\w+\s*\("),
+         ((".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs"), r"""^\s*(?:it|test)(?:\.each\(.*\))?\(\s*['"`]"""),
+         ((".java", ".kt", ".scala"), r"^\s*@(?:Test|ParameterizedTest)\b"), ((".go",), r"^func\s+(?:Test|Fuzz)\w*\(\w+\s+\*testing\.[TF]\)"),
+         ((".rs",), r"^\s*#\[(?:\w+::)?test\b"), ((".rb",), r"""^\s*it\s+['"]|^\s*def\s+test_"""),
+         ((".cs",), r"^\s*\[(?:Fact|Theory|Test|TestMethod)\b"), ((".cpp", ".cc", ".cxx"), r"^\s*(?:TEST(?:_F|_P|_CASE)?)\s*\("),
+         ((".php",), r"^\s*public\s+function\s+test\w+\("), ((".swift",), r"^\s*func\s+test\w+\("),
+         ((".dart",), r"""^\s*(?:test|testWidgets)\(\s*['"]""")]
+_skill("automated tests", r"(?:unit|integration|automated|end-to-end|e2e)[ -]tests?|(?:unit|integration|automated) testing|testing|tests", _TEST)
+_skill("pytest", r"pytest", _lib(py="pytest"))
+_skill("JUnit", r"junit", _lib(java=r"org\.junit"))
+_skill("Jest", r"jest", _lib(js="@jest/globals"), [(r"(^|/)jest\.config\.\w+$", None)])
+_skill("Docker", r"docker(?:file)?s?|containers?|containeri[sz]ation", (), [(r"(^|/)([\w.-]+\.)?Dockerfile(\.[\w.-]+)?$", r"^\s*(?:FROM|from)\s+\S+")])
+_skill("Kubernetes", r"kubernetes|k8s|helm", (), [(r"\.ya?ml$", r"^kind:\s*(?:Deployment|StatefulSet|DaemonSet|Service|Ingress|CronJob|Job|Pod)\s*$"), (r"(^|/)Chart\.yaml$", r"^apiVersion:")])
+_skill("Terraform", r"terraform", [((".tf",), r"""^\s*(?:resource|module|provider)\s+\"""")])
+_skill("CI", r"ci(?:/cd)?|continuous integration|github actions|gitlab ci|jenkins|deployment pipelines?", (),
+       [(r"^\.github/workflows/[^/]+\.ya?ml$", r"^\s*(?:-\s+)?(?:run|uses):"), (r"(^|/)\.gitlab-ci\.yml$", r"^\s*script:"), (r"(^|/)Jenkinsfile$", r"\bpipeline\b|\bnode\b")])
+_skill("AWS", r"aws|amazon web services", _lib(py="boto3|aiobotocore|aws_cdk", js=r"aws-sdk|@aws-sdk/[\w-]+|aws-cdk-lib", go=r"github\.com/aws/aws-sdk-go(?:-v2)?", java=r"software\.amazon\.awssdk|com\.amazonaws", rs=r"aws_sdk_\w+")
+       + [((".tf",), r"""^\s*resource\s+"aws_""")])
+_skill("GCP", r"gcp|google cloud", _lib(py=r"google\.cloud", js=r"@google-cloud/[\w-]+", go=r"cloud\.google\.com/go", java=r"com\.google\.cloud") + [((".tf",), r"""^\s*resource\s+"google_""")])
+_skill("Azure", r"azure", _lib(py="azure", js=r"@azure/[\w-]+", cs="Azure", java=r"com\.azure") + [((".tf",), r"""^\s*resource\s+"azurerm_""")])
+_skill("NumPy", r"numpy", _lib(py="numpy"))
+_skill("pandas", r"pandas", _lib(py="pandas"))
+_skill("scikit-learn", r"scikit-learn|sklearn", _lib(py="sklearn"))
+_skill("PyTorch", r"pytorch|torch", _lib(py="torch"))
+_skill("TensorFlow", r"tensorflow|keras", _lib(py="tensorflow|keras"))
+_skill("machine learning", r"machine[ -]learning|deep learning|ml models?", _lib(py="sklearn|torch|tensorflow|keras|xgboost|lightgbm|catboost|jax"))
+_skill("Transformers", r"hugging ?face|transformers", _lib(py="transformers"))
+_skill("OpenCV", r"opencv|computer vision", _lib(py="cv2") + [((".cpp", ".cc", ".hpp"), r"^\s*#include\s*<opencv2/")])
+_skill("Spark", r"(?:py|apache )?spark", _lib(py="pyspark", java=r"org\.apache\.spark"))
+_skill("Airflow", r"airflow", _lib(py="airflow"))
+_skill("CUDA", r"cuda", [((".cu", ".cuh"), r"__global__|__device__"), ((".cpp", ".cc", ".h"), r"^\s*#include\s*<cuda")])
+_skill("concurrency", r"concurren(?:cy|t)|multi-?threading|multi-?threaded|parallel programming",
+       _lib(py=r"threading|asyncio|multiprocessing|concurrent\.futures", js="(?:node:)?worker_threads", go="sync|golang\\.org/x/sync", java=r"java\.util\.concurrent|kotlinx\.coroutines", rs=r"std::sync|std::thread|tokio|rayon|crossbeam")
+       + [((".cpp", ".cc", ".cxx", ".hpp", ".h", ".c"), r"^\s*#include\s*<(?:thread|mutex|atomic|future|condition_variable|pthread\.h|omp\.h)>")])
+_skill("WebSockets", r"web ?sockets?", _lib(py="websockets?|socketio|flask_socketio", js=r"ws|socket\.io(?:-client)?", go=r"github\.com/gorilla/websocket|nhooyr\.io/websocket", rs="tokio_tungstenite|tungstenite")
+       + [((".js", ".jsx", ".ts", ".tsx"), r"\bnew\s+WebSocket\(")])
+_skill("HTML", r"html5?", (), [(r"\.html?$", r"(?i)<(?:!doctype html|html|body|div|main|section)\b")])
+_skill("CSS", r"css3?|sass|scss|tailwind(?:css)?", (), [(r"\.(?:css|scss|sass|less)$", r"[{:]")])
+_skill("Android", r"android", _lib(java=r"androidx?"))
+_skill("Flutter", r"flutter", [((".dart",), r"^\s*import\s+'package:flutter/")])
+_skill("Linux kernel", r"linux kernel|kernel modules?|ebpf", [((".c", ".h"), r"^\s*#include\s*<linux/(?:module|kernel|init|bpf)\.h>")])
+SKILLS = {k: v[1] for k, v in _S.items()}
+
+_LANG_WORDS = {"Python": r"python ?3?", "Java": r"java", "JavaScript": r"javascript|js|es6", "TypeScript": r"typescript",
+               "Go": r"golang|go", "Rust": r"rust", "C++": r"c\+\+(?:\d\d)?|cpp", "C": r"c", "C#": r"c#", "Kotlin": r"kotlin", "Swift": r"swift",
+               "Ruby": r"ruby", "PHP": r"php", "Scala": r"scala", "Dart": r"dart", "R": r"r", "Shell": r"bash|shell scripts?|shell scripting",
+               "Elixir": r"elixir", "Haskell": r"haskell", "Julia": r"julia"}
+WORDS = dict(_LANG_WORDS, **{k: v[0] for k, v in _S.items()})
+# also English words (or single letters): they count only when written as the name, see jobdesc.py
+AMBIGUOUS = {"Go", "C", "R", "Swift", "Rust", "Ruby", "Dart", "Julia", "Express", "Spring", "React", "REST API", "Rails", "Flask",
+             "Node.js", "Gin", "Spark", "Angular", "automated tests", "Docker", "Jest", "Scala", "Azure"}
+# a skill that another one already proves (PostgreSQL code is also SQL work only when a query is there, so it is not listed)
+MIN_LINES = 100
+NOT_OWN = re.compile(r"(^|/)(node_modules|bower_components|vendor|third[_-]?party|external|deps|dist|build|out|target|\.?venv|env|"
+                     r"site-packages|Pods|generated|__generated__|\.next|public/lib|static/(?:lib|vendor|admin))/|"
+                     r"\.min\.(js|css)$|\.(pb|g|generated|freezed)\.\w+$|_pb2(_grpc)?\.py$|\.d\.ts$", re.I)
+
+
+def language_of(path):
+    ext = "." + path.rsplit(".", 1)[-1].lower() if "." in path.rsplit("/", 1)[-1] else ""
+    return next((l for l, exts in LANGS.items() if ext in exts), None)
+
+
+def scan(files):
+    """files: [(path, text)] -> {skill: [(path, line or 0)]}, best evidence first, plus lines of code per language."""
+    found, lines = {}, {}
+    per_lang = {}
+    for path, text in sorted(files):
+        if NOT_OWN.search(path):
+            continue
+        ext = "." + path.rsplit(".", 1)[-1].lower() if "." in path.rsplit("/", 1)[-1] else ""
+        rows = text.split("\n")
+        lang = language_of(path)
+        if lang:
+            n = sum(1 for r in rows if r.strip())
+            lines[lang] = lines.get(lang, 0) + n
+            per_lang.setdefault(lang, []).append((-n, path))
+        for skill, rules in SKILLS.items():
+            for prx, exts, lrx in rules:
+                if prx is not None and not prx.search(path) or exts is not None and ext not in exts:
+                    continue
+                hit = 0 if lrx is None else next((i for i, r in enumerate(rows, 1) if len(r) < 2000 and lrx.search(r)), None)
+                if hit is not None:
+                    found.setdefault(skill, []).append((path, hit))
+                    break
+    for lang, n in lines.items():
+        if n >= MIN_LINES:
+            found[lang] = [(p, 0) for _, p in sorted(per_lang[lang])]
+    return {k: v[:8] for k, v in found.items()}, lines

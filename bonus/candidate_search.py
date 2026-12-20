@@ -1,326 +1,328 @@
 """Candidate search from a job description (optional feature; the only part of the system that uses the internet).
 
-  python3 -m bonus.candidate_search JOB.md [--limit 10] [--out DIR] [--cache DIR] [--offline]
+  python3 -m bonus.candidate_search JOB.md [--out DIR] [--cache DIR] [--people 25] [--limit 10] [--offline]
 
-Steps
-  1. Read the job description. Refuse it, with the reasons, when it is too vague to search for: fewer than two
-     requirements that name something checkable (a language, a technology or a concrete skill).
-     Otherwise keep the must-have and good-to-have requirements and the checkable terms of each.
-  2. Search public GitHub repositories (REST search API) for projects that show the must-have terms.
-     The owners of those repositories (personal accounts only) are the people found.
-  3. Verify each person against their own repository, the same way the interviewer checks a candidate:
-       - authorship: the person made most of the commits (contributors API), the repository is not a fork,
-         and the history is spread over time rather than one upload;
-       - requirements: languages (languages API), dependency files and file paths of the repository
-         (git tree and file contents) show the terms of each requirement; every match links to the file.
-     A person is "verified" when authorship holds and at least one must-have is shown, "unclear" when the
-     history is too thin to decide, and "rejected" otherwise. Every decision lists its reasons.
-  4. Write candidates.json and candidates.md: public profile link, the repository, the requirements shown with
-     links, the reasons. No e-mail address, real name, location or other personal data is collected or stored.
+  1. Job description (jobdesc.py). Too vague: refused, with the reasons. Else: must-have and good-to-have requirements,
+     each with the skills that can be checked in code, and the requirements that cannot be checked at all.
+  2. Search. Public GitHub repositories that name the must-have skills; their owners (personal accounts) are the people.
+  3. Verify, per person, in up to REPOS of their own repositories:
+       a. authorship of the repository: not a fork, the person made most of the commits (commits without an account count
+          as someone else's), over at least MIN_DAYS, not in bursts, and the first commit did not bring in most of the code;
+       b. each skill: the source code uses it (skills.py), at a fixed commit, with a link to the line;
+       c. authorship of that file: the person made at least half of its commits. Otherwise it is not evidence about them.
+  4. Decide:
+       verified   every checkable must-have is shown in code they wrote
+       partial    at least half of the must-haves are
+       unclear    the code fits, but authorship cannot be judged, or a request failed
+       rejected   otherwise
+     "verified" means shown in public code under that account. It does not say who typed it: that is what the interview
+     is for. A missing skill means "not shown in the repositories read", never "does not have it".
 
-Only public data, read through GitHub's documented REST API, with a fixed User-Agent, a token if GITHUB_TOKEN is
-set, and pauses when the rate limit says so. Every response is cached on disk, so a second run makes no request;
---offline answers only from the cache (used by the tests). Results are sorted, so the same responses give the
-same output.
+Kept about a person: account name, repository, counts, dates and links. Never a name, e-mail address or location.
+Nobody is contacted. The same cache gives the same output.
 """
-import argparse, base64, datetime, hashlib, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, datetime, json, os, re, sys, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from interviewer.resume import parse_requirements   # noqa: E402
-from interviewer.analysis import TECH               # noqa: E402
+from bonus import jobdesc, skills                          # noqa: E402
+from bonus.github import Failed, GitHub, OutOfRequests     # noqa: E402
 
-API = "https://api.github.com"
-UA = "candidate-search/1.0 (public repository metadata only)"
-
-# languages GitHub reports, as written in job descriptions
-LANGS = {"python": "Python", "java": "Java", "javascript": "JavaScript", "typescript": "TypeScript", "go": "Go",
-         "golang": "Go", "rust": "Rust", "c++": "C++", "cpp": "C++", "c#": "C#", "kotlin": "Kotlin", "swift": "Swift",
-         "ruby": "Ruby", "php": "PHP", "scala": "Scala", "sql": "SQL", "html": "HTML", "css": "CSS", "dart": "Dart",
-         "r": "R", "c": "C", "shell": "Shell", "bash": "Shell", "elixir": "Elixir", "haskell": "Haskell"}
-# concrete skills that are visible in a repository: term -> regex over file paths and dependency files
-SKILLS = {"sql": r"\.sql$|sqlite|postgres|mysql|psycopg|sqlalchemy|knex|prisma|jdbc",
-          "etl": r"etl|pipeline|extract|ingest|airflow|luigi|dagster|prefect",
-          "testing": r"(^|/)(tests?|__tests__|spec)/|_test\.|\.test\.|\.spec\.|test_|pytest|junit|jest|mocha|vitest",
-          "tests": r"(^|/)(tests?|__tests__|spec)/|_test\.|\.test\.|\.spec\.|test_|pytest|junit|jest|mocha|vitest",
-          "unit tests": r"(^|/)(tests?|__tests__|spec)/|_test\.|\.test\.|\.spec\.|test_|pytest|junit|jest",
-          "rest": r"flask|fastapi|django|express|spring|gin-gonic|actix|axum|routes?|controllers?|openapi",
-          "api": r"flask|fastapi|django|express|spring|gin-gonic|actix|axum|routes?|controllers?|openapi",
-          "csv": r"\.csv$|csv", "json": r"\.json$", "cron": r"cron|schedule|airflow|systemd|\.github/workflows/",
-          "ci": r"\.github/workflows/|\.gitlab-ci|jenkinsfile|\.circleci",
-          "data quality": r"great_expectations|pandera|validat|quality|check",
-          "concurrency": r"thread|async|tokio|goroutine|asyncio|concurrent|mutex",
-          "machine learning": r"sklearn|scikit|torch|tensorflow|keras|xgboost|lightgbm",
-          "pandas": r"pandas", "numpy": r"numpy", "linux": r"\.sh$|makefile|dockerfile",
-          "git": r"\.gitignore$|\.github/"}
-for _t, _rx in TECH.items():
-    SKILLS.setdefault(_t, _rx)
-# words that say nothing checkable about a person
-VAGUE = re.compile(r"\b(rock ?star|ninja|guru|passionate|self[- ]starter|team player|fast learner|go[- ]getter|"
-                   r"hard[- ]working|good communication|wear many hats|hit the ground running|positive attitude)\b", re.I)
-DEP_FILES = ("requirements.txt", "pyproject.toml", "setup.py", "Pipfile", "package.json", "go.mod", "Cargo.toml",
-             "pom.xml", "build.gradle", "build.gradle.kts", "Gemfile", "composer.json")
-MIN_SHARE = 0.6        # share of the commits made by the person
-MIN_COMMITS = 8        # fewer commits: the history is too thin to judge authorship
-MIN_SPAN_DAYS = 30     # first to last commit: shorter histories are a burst, not a project grown over time
-MAX_PER_DAY = 15       # more commits per active day than this looks like a bulk or generated history
-
-
-# ---------------------------------------------------------------- step 1: the job description
-def terms_of(text):
-    """Checkable terms named in one requirement: languages and concrete skills."""
-    low = " " + text.lower() + " "
-    found = []
-    for t in sorted(set(LANGS) | set(SKILLS), key=lambda x: (-len(x), x)):
-        if t in ("r", "c", "go"):
-            # short names count only as written ("R", "C", "Go"), and not inside words like "go-getter" or "C++"
-            if re.search(r"(?<![A-Za-z0-9-])%s(?![A-Za-z0-9+#-])" % {"r": "R", "c": "C", "go": "Go"}[t], text):
-                found.append(t)
-            continue
-        if re.search(r"(?<![a-z0-9])%s(?![a-z0-9+#])" % re.escape(t), low):   # a whole word, not "sql" inside "postgresql"
-            found.append(t)
-    return found
-
-
-def assess(jd_text):
-    reqs = parse_requirements(jd_text)
-    must, nice, vague = [], [], []
-    for r in reqs:
-        terms = terms_of(r.text)
-        item = {"text": r.text, "terms": terms}
-        if not terms:
-            vague.append(r.text)
-            continue
-        (must if r.must else nice).append(item)
-    reasons = []
-    if not reqs:
-        reasons.append("no requirements are listed")
-    if len(must) + len(nice) < 2:
-        reasons.append("fewer than two requirements name a language, technology or concrete skill (%d found)" % (len(must) + len(nice)))
-    if not must and nice:
-        reasons.append("no must-have requirement names something checkable")
-    buzz = sorted(set(m.group(0).lower() for m in VAGUE.finditer(jd_text)))
-    if reasons and buzz:
-        reasons.append("the description relies on words that cannot be checked: %s" % ", ".join(buzz))
-    return {"refused": bool(reasons), "reasons": reasons, "must": must, "nice": nice, "too_vague_requirements": vague}
-
-
-# ---------------------------------------------------------------- GitHub access (cached, polite)
-class GitHub(object):
-    def __init__(self, cache, offline=False, token=None):
-        self.cache, self.offline, self.token, self.calls = cache, offline, token, 0
-        os.makedirs(cache, exist_ok=True)
-
-    def get(self, path, raw=False):
-        url = path if path.startswith("http") else API + path
-        key = os.path.join(self.cache, hashlib.sha256(url.encode()).hexdigest()[:24] + ".json")
-        if os.path.exists(key):
-            return json.load(open(key))["body"]
-        if self.offline:
-            return None
-        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/vnd.github+json"})
-        if self.token:
-            req.add_header("Authorization", "Bearer " + self.token)
-        for attempt in range(3):
-            try:
-                self.calls += 1
-                with urllib.request.urlopen(req, timeout=30) as r:
-                    body = json.loads(r.read().decode("utf-8", "replace"))
-                    left = r.headers.get("X-RateLimit-Remaining")
-                    if left is not None and int(left) <= 1:
-                        self._wait(r.headers.get("X-RateLimit-Reset"))
-                break
-            except urllib.error.HTTPError as e:
-                if e.code in (403, 429) and attempt < 2:
-                    self._wait(e.headers.get("X-RateLimit-Reset"), e.headers.get("Retry-After"))
-                    continue
-                body = None if e.code in (404, 409, 451) else {"error": e.code}
-                break
-            except (urllib.error.URLError, OSError) as e:
-                if attempt == 2:
-                    raise SystemExit("network error for %s: %s" % (url, e))
-                time.sleep(2 ** attempt)
-        if not (isinstance(body, dict) and "error" in body):      # errors (rate limit, server) are never cached
-            json.dump({"url": url, "body": body}, open(key, "w"))
-        return body
-
-    @staticmethod
-    def _wait(reset, retry_after=None):
-        now = time.time()
-        wait = float(retry_after) if retry_after else max(1.0, float(reset or now + 60) - now + 1)
-        if wait > 900:
-            raise SystemExit("GitHub rate limit: next requests allowed in %d s; run again later (responses so far are cached)" % wait)
-        time.sleep(wait)
+REPOS = 3              # repositories read per person
+MIN_SHARE = 0.6        # share of the repository's commits made by the person
+MIN_FILE_SHARE = 0.5   # share of the evidence file's commits made by the person
+MIN_COMMITS = 10
+MIN_DAYS = 30          # first to last commit
+MAX_PER_DAY = 15       # commits per active day: above this a bulk or generated history
+MAX_FIRST = 0.7        # share of today's code size that the first commit added: above this an upload of finished code
+FILE_TRIES = 3         # evidence files whose authorship is checked per skill
+STATUS = ("verified", "partial", "unclear", "rejected")
+q = urllib.parse.quote
 
 
 # ---------------------------------------------------------------- step 2: search
-def queries(plan):
-    """Search queries: the main language of the must-haves, with one concrete topic term each."""
-    terms = [t for r in plan["must"] for t in r["terms"]] + [t for r in plan["nice"] for t in r["terms"]]
-    langs = [LANGS[t] for t in terms if t in LANGS and LANGS[t] not in ("SQL", "HTML", "CSS", "Shell")]
-    lang = langs[0] if langs else None
-    topics = []
-    for t in terms:
-        if t not in LANGS and t not in topics and t not in ("tests", "testing", "unit tests", "git", "json", "linux", "api"):
-            topics.append(t)
-    since = (datetime.date.today() - datetime.timedelta(days=730)).isoformat()
-    base = "fork:false is:public pushed:>%s size:50..50000" % since + (" language:%s" % lang if lang else "")
-    out = ["%s %s in:name,description,readme" % (t, base) for t in topics[:4]] or [base + " stars:1..200"]
-    return out
+def queries(plan, since):
+    """[(query, skills it stands for)]: every accepted must-have language with every other must-have skill."""
+    langs = list(dict.fromkeys(jobdesc.languages(plan)))[:3]
+    topics = list(dict.fromkeys(s for r in plan["must"] for g in r["skills"] for s in g if s not in skills.LANGS and s not in jobdesc.GENERIC))
+    if len(topics) < 2:
+        topics += [s for r in plan["nice"] for g in r["skills"] for s in g if s not in skills.LANGS and s not in jobdesc.GENERIC and s not in topics][:2]
+    base = "fork:false archived:false is:public size:30..40000 pushed:>%s" % since
+    out = []
+    for t in topics[:4] or [None]:
+        for l in langs or [None]:
+            out.append(" ".join(x for x in (t and '"%s" in:name,description,readme,topics' % t, base, l and 'language:"%s"' % l, None if t else "stars:>1") if x))
+    return out[:9]
 
 
-def search(gh, plan, per_query=30):
-    found = {}
-    for q in queries(plan):
-        res = gh.get("/search/repositories?" + urllib.parse.urlencode({"q": q, "sort": "updated", "per_page": per_query}))
-        for it in (res or {}).get("items", []) or []:
-            owner = it.get("owner") or {}
-            if owner.get("type") != "User" or it.get("fork") or it.get("archived"):
-                continue
-            found.setdefault(owner["login"], []).append(it["full_name"])
-    return {k: sorted(set(v)) for k, v in sorted(found.items())}
+def _repos(body, last):
+    items = body["items"] if isinstance(body, dict) else body
+    return [[i["owner"]["login"], i["full_name"]] for i in items
+            if i["owner"]["type"] == "User" and not i["fork"] and not i["archived"]]
+
+
+def search(gh, plan, since, notes, per_query=30):
+    """{login: [repository, matched by the most queries first]}, people matched by the most queries first."""
+    found, failed, qs = {}, 0, queries(plan, since)
+    for text in qs:
+        try:
+            for login, full in gh.get("/search/repositories?" + urllib.parse.urlencode({"q": text, "sort": "updated", "per_page": per_query}), "repos", _repos):
+                r = found.setdefault(login, {})
+                r[full] = r.get(full, 0) + 1
+        except Failed as e:
+            failed += 1
+            notes.append("a search query failed: %s" % e)
+    if qs and failed == len(qs):
+        raise OutOfRequests("every search query failed")
+    order = sorted(found, key=lambda l: (-max(found[l].values()), -len(found[l]), l.lower()))
+    return {l: sorted(found[l], key=lambda f: (-found[l][f], f.lower())) for l in order}
 
 
 # ---------------------------------------------------------------- step 3: verify
-def verify(gh, login, full_name, plan):
-    reasons, shown = [], []
-    repo = gh.get("/repos/%s" % full_name) or {}
-    if repo.get("fork"):
-        return dict(status="rejected", reasons=["the repository is a fork"], shown=[])
-    contrib = gh.get("/repos/%s/contributors?per_page=100" % full_name) or []
-    total = sum(c.get("contributions", 0) for c in contrib if isinstance(c, dict))
-    mine = sum(c.get("contributions", 0) for c in contrib if isinstance(c, dict) and (c.get("login") or "").lower() == login.lower())
+def _mine(login):
+    """Contributors reduced to [commits of the person, commits of everyone but bots]."""
+    def reduce(body, last):
+        rows = [c for c in body or [] if c.get("type") != "Bot" and not str(c.get("login") or "").endswith("[bot]")]
+        return [sum(c["contributions"] for c in rows if (c.get("login") or "").lower() == login.lower()),
+                sum(c["contributions"] for c in rows), last]
+    return reduce
+
+
+def _dates(body, last):
+    return {"days": sorted(c["commit"]["author"]["date"][:10] for c in body or []), "shas": [c["sha"] for c in body or []], "last": last}
+
+
+def _file_share(login):
+    def reduce(body, last):
+        return [sum(((c.get("author") or {}).get("login") or "").lower() == login.lower() for c in body or []), len(body or [])]
+    return reduce
+
+
+def _added(body, last):
+    return sum(f.get("additions", 0) for f in body.get("files") or []
+               if skills.language_of(f["filename"]) and not skills.NOT_OWN.search(f["filename"]))
+
+
+def authorship(gh, login, full, lines):
+    """("ok" | "thin" | "no", reason)"""
+    mine = total = 0
+    page = 1
+    while True:
+        a, b, last = gh.get("/repos/%s/contributors?anon=1&per_page=100&page=%d" % (full, page), "share of " + login, _mine(login))
+        mine, total = mine + a, total + b
+        if page >= min(last, 10):
+            break
+        page += 1
     share = mine / float(total) if total else 0.0
-    commits = gh.get("/repos/%s/commits?author=%s&per_page=100" % (full_name, urllib.parse.quote(login))) or []
-    dates = sorted(c["commit"]["author"]["date"][:10] for c in commits if isinstance(c, dict) and c.get("commit"))
-    span = (datetime.date.fromisoformat(dates[-1]) - datetime.date.fromisoformat(dates[0])).days if dates else 0
-    authorship = "ok"
-    if total and share < MIN_SHARE:
-        authorship = "no"
-        reasons.append("made %d of %d commits (%.0f%%, below %.0f%%)" % (mine, total, share * 100, MIN_SHARE * 100))
-    elif mine < MIN_COMMITS or span < MIN_SPAN_DAYS:
-        authorship = "thin"
-        reasons.append("history too thin to judge authorship: %d commits over %d days (needs %d over %d)" % (
-            mine, span, MIN_COMMITS, MIN_SPAN_DAYS))
-    elif len(commits) / float(len(set(dates)) or 1) > MAX_PER_DAY:
-        authorship = "thin"
-        reasons.append("burst history: %d commits on %d active days (more than %d a day)" % (len(commits), len(set(dates)), MAX_PER_DAY))
-    else:
-        reasons.append("made %d of %d commits (%.0f%%) over %d days" % (mine, total, share * 100, span))
-    # what the repository shows
-    langs = gh.get("/repos/%s/languages" % full_name) or {}
-    branch = repo.get("default_branch") or "HEAD"
-    tree = gh.get("/repos/%s/git/trees/%s?recursive=1" % (full_name, urllib.parse.quote(branch))) or {}
-    paths = [t["path"] for t in tree.get("tree", []) if t.get("type") == "blob"]
-    paths = [p for p in paths if not re.search(r"(^|/)(node_modules|vendor|third_party|dist|build|target|venv|docs?)/", p)
-             and not re.search(r"\.(md|rst|txt|adoc)$", p, re.I) or os.path.basename(p) in DEP_FILES]
-    deps = {}
-    for p in sorted(p for p in paths if os.path.basename(p) in DEP_FILES)[:4]:
-        c = gh.get("/repos/%s/contents/%s?ref=%s" % (full_name, urllib.parse.quote(p), urllib.parse.quote(branch))) or {}
-        if c.get("encoding") == "base64":
-            deps[p] = base64.b64decode(c.get("content", "")).decode("utf-8", "replace")
-    blob = "https://github.com/%s/blob/%s/" % (full_name, branch)
-    for kind, reqs in (("must", plan["must"]), ("nice", plan["nice"])):
-        for r in reqs:
-            ev = []
-            for t in r["terms"]:
-                if t in LANGS and LANGS[t] in langs:
-                    ev.append({"term": t, "what": "%s is a language of the repository" % LANGS[t],
-                               "link": "https://github.com/%s" % full_name})
-                    continue
-                rx = re.compile(SKILLS.get(t, re.escape(t)), re.I | re.M)
-                hit = next((p for p in sorted(paths) if rx.search(p)), None)
-                if hit:
-                    ev.append({"term": t, "what": "file %s" % hit, "link": blob + urllib.parse.quote(hit)})
-                    continue
-                dhit = next(((p, i) for p, txt in sorted(deps.items()) for i, line in enumerate(txt.split("\n"), 1) if rx.search(line)), None)
-                if dhit:
-                    ev.append({"term": t, "what": "%s line %d" % dhit, "link": blob + urllib.parse.quote(dhit[0]) + "#L%d" % dhit[1]})
-            seen = set()
-            ev = [e for e in ev if not (e["link"] in seen or seen.add(e["link"]))]   # one link once
-            if ev:
-                shown.append({"requirement": r["text"], "kind": kind, "evidence": ev})
-    n_must = sum(1 for s in shown if s["kind"] == "must")
-    if authorship == "no":
-        status = "rejected"
-    elif not n_must:
-        status = "rejected"
-        reasons.append("no must-have requirement is shown in the repository")
-    elif authorship == "thin":
-        status = "unclear"
-    else:
-        status = "verified"
-    reasons.append("%d of %d must-have and %d of %d good-to-have requirements shown" % (
-        n_must, len(plan["must"]), len(shown) - n_must, len(plan["nice"])))
-    return dict(status=status, reasons=reasons, shown=shown, share=round(share, 2), commits=mine, span_days=span)
+    if share < MIN_SHARE:
+        return "no", "made %d of %d commits (%d%%, needs %d%%)" % (mine, total, share * 100, MIN_SHARE * 100)
+    path = "/repos/%s/commits?author=%s&per_page=100&page=%%d" % (full, q(login))
+    new = gh.get(path % 1, "dates", _dates)
+    old = gh.get(path % new["last"], "dates", _dates) if new["last"] > 1 else new
+    if not new["days"] or not old["days"]:
+        return "thin", "no commit is linked to the account"
+    days = old["days"] + (new["days"] if old is not new else [])
+    n = 100 * (new["last"] - 1) + len(old["days"])
+    span = (datetime.date.fromisoformat(max(days)) - datetime.date.fromisoformat(min(days))).days
+    base = "made %d of %d commits (%d%%) over %d days" % (mine, total, share * 100, span)
+    if n < MIN_COMMITS or span < MIN_DAYS:
+        return "thin", base + ": too short a history to judge (needs %d commits over %d days)" % (MIN_COMMITS, MIN_DAYS)
+    if len(days) / float(len(set(days))) > MAX_PER_DAY:
+        return "thin", base + ": more than %d commits per active day looks like a bulk history" % MAX_PER_DAY
+    first = gh.get("/repos/%s/commits/%s" % (full, old["shas"][-1]), "added", _added)
+    if lines and first > MAX_FIRST * lines:
+        return "thin", base + ": the first commit added %d lines of code and the repository has %d, so most of it arrived finished" % (first, lines)
+    return "ok", base
 
 
-def run(jd_text, gh, limit=10, per_query=30):
-    plan = assess(jd_text)
-    out = {"plan": plan, "candidates": []}
-    if plan["refused"]:
-        return out
-    for login, repos in search(gh, plan, per_query).items():
-        best = None
-        for full in repos[:2]:
-            v = verify(gh, login, full, plan)
-            score = (v["status"] == "verified", 2 * sum(s["kind"] == "must" for s in v["shown"]) + sum(s["kind"] == "nice" for s in v["shown"]))
-            if best is None or score > best[0]:
-                best = (score, full, v)
-        if best:
-            score, full, v = best
-            out["candidates"].append(dict(login=login, profile="https://github.com/%s" % login,
-                                          repository="https://github.com/%s" % full, score=score[1], **v))
-    order = {"verified": 0, "unclear": 1, "rejected": 2}
-    out["candidates"].sort(key=lambda c: (order[c["status"]], -c["score"], c["login"].lower()))
-    shortlist = [c for c in out["candidates"] if c["status"] != "rejected"][:limit]
-    out["shortlist"] = [c["login"] for c in shortlist]
+def read_repo(gh, login, full, wanted):
+    """One repository: authorship, and for each wanted skill a link to code the person wrote."""
+    out = {"repository": "https://github.com/" + full, "shown": {}, "others": []}
+    try:
+        info = gh.get("/repos/" + full, "info", lambda b, l: [b["default_branch"], b["fork"], b["owner"]["login"]])
+        if info[1] or info[2].lower() != login.lower():
+            return dict(out, authorship="no", reason="a fork, or owned by someone else")
+        sha = gh.get("/repos/%s/commits/%s" % (full, q(info[0], safe="")), "sha", lambda b, l: b["sha"])
+        version = "scan 2"
+        found, lines = gh.source(full, sha, version, lambda files: list(skills.scan(files)))
+        out["authorship"], out["reason"] = authorship(gh, login, full, sum(lines.values()))
+        if out["authorship"] == "no":
+            return out
+        share = {}
+        for s in sorted(wanted):
+            for path, line in found.get(s, [])[:FILE_TRIES]:
+                real = path[:-3] if path.endswith(".ipynb.py") else path
+                if real not in share:
+                    share[real] = gh.get("/repos/%s/commits?path=%s&sha=%s&per_page=100" % (full, q(real), sha), "file share of " + login, _file_share(login))
+                a, b = share[real]
+                if b and a >= MIN_FILE_SHARE * b:
+                    link = "https://github.com/%s/blob/%s/%s" % (full, sha, q(real))
+                    out["shown"][s] = {"file": real, "link": link + ("#L%d" % line if line and real == path else ""), "by_person": "%d of %d commits" % (a, b)}
+                    break
+            else:
+                if found.get(s):
+                    out["others"].append(s)
+    except Failed as e:
+        out.update(authorship="unknown", reason="not checked: %s" % e)
     return out
+
+
+def decide(plan, repos):
+    """Status, reasons and the evidence per requirement from the repositories read."""
+    good = [r for r in repos if r["authorship"] == "ok"]
+    open_ = [r for r in repos if r["authorship"] in ("thin", "unknown")]
+
+    def cover(reqs, rs):
+        rows = []
+        for r in reqs:
+            groups = []
+            for g in r["skills"]:
+                ev = next(((s, x["shown"][s]) for x in rs for s in g if s in x["shown"]), None)
+                groups.append({"skills": g, "evidence": ev and dict(ev[1], skill=ev[0])})
+            rows.append({"requirement": r["text"], "shown": all(g["evidence"] for g in groups), "groups": groups})
+        return rows
+    must, nice = cover(plan["must"], good), cover(plan["nice"], good)
+    n = sum(r["shown"] for r in must)
+    might = sum(r["shown"] for r in cover(plan["must"], good + open_))
+    unknown = any(r["authorship"] == "unknown" for r in repos)
+    if n == len(must):
+        status = "verified"
+    elif 2 * n >= len(must):
+        status = "partial"
+    elif 2 * might >= len(must) or unknown:
+        status = "unclear"
+        if might > n:
+            must = cover(plan["must"], good + open_)
+    else:
+        status = "rejected"
+    reasons = ["%d of %d must-have and %d of %d good-to-have requirements shown in code they wrote" % (
+        n, len(must), sum(r["shown"] for r in nice), len(nice))]
+    missing = [" or ".join(g["skills"]) for r in cover(plan["must"], good) for g in r["groups"] if not g["evidence"]]
+    if missing:
+        reasons.append("not shown in the repositories read: " + ", ".join(dict.fromkeys(missing)))
+    return {"status": status, "must_shown": n, "nice_shown": sum(r["shown"] for r in nice), "reasons": reasons, "must": must, "nice": nice}
+
+
+def _more(body, last):
+    return [[i["full_name"], i["language"], i["size"]] for i in body or [] if not i["fork"] and not i["archived"]]
+
+
+def check_person(gh, login, matched, plan):
+    wanted = set(s for r in plan["must"] + plan["nice"] for g in r["skills"] for s in g)
+    need = [g for r in plan["must"] for g in r["skills"]]
+    repos, queue = [], list(matched)
+    asked = False
+    while len(repos) < REPOS:
+        have = set(s for r in repos if r["authorship"] == "ok" for s in r["shown"])
+        if repos and all(have & set(g) for g in need):
+            break
+        if not queue and not asked:      # their other recent repositories, those in a wanted language first
+            asked = True
+            try:
+                rows = gh.get("/users/%s/repos?sort=pushed&type=owner&per_page=30" % q(login), "more", _more)
+                langs = set(wanted) & set(skills.LANGS)
+                rows = [r for r in rows if r[0] not in matched and 30 <= r[2] <= 40000]
+                queue = [r[0] for r in sorted(rows, key=lambda r: r[1] not in langs)]
+            except Failed as e:
+                repos.append({"repository": "https://github.com/" + login, "shown": {}, "others": [], "authorship": "unknown", "reason": "not checked: %s" % e})
+                break
+        if not queue:
+            break
+        repos.append(read_repo(gh, login, queue.pop(0), wanted))
+    return dict(decide(plan, repos), login=login, profile="https://github.com/" + login,
+                repositories=[{k: r[k] for k in ("repository", "authorship", "reason", "others")} for r in repos], not_read=len(queue))
+
+
+def run(jd_text, gh, people=25, limit=10, today=None):
+    plan = jobdesc.assess(jd_text)
+    res = {"plan": plan, "people": [], "shortlist": [], "found": 0, "not_checked": 0, "notes": [], "stopped": None}
+    if plan["refused"]:
+        return res
+    kept = gh.kept("search date")        # the date is part of every query: keep it with the cache so a second run asks the same
+    since = kept["v"] if kept else gh.keep("search date", ((today or datetime.date.today()) - datetime.timedelta(days=365)).isoformat())
+    try:
+        found = search(gh, plan, since, res["notes"])
+        res["found"] = len(found)
+        todo = list(found)[:people]
+        res["not_checked"] = len(found)
+        for login in todo:
+            res["people"].append(check_person(gh, login, found[login], plan))
+            res["not_checked"] -= 1
+    except OutOfRequests as e:
+        res["stopped"] = str(e)
+    res["people"].sort(key=lambda p: (STATUS.index(p["status"]), -p["must_shown"], -p["nice_shown"], p["login"].lower()))
+    res["shortlist"] = [p["login"] for p in res["people"] if p["status"] in ("verified", "partial")][:limit]
+    return res
+
+
+# ---------------------------------------------------------------- step 4: report
+def _line(text):
+    return re.sub(r"\s+", " ", text).replace("|", "\\|").replace("<", "&lt;")
 
 
 def markdown(res):
     p = res["plan"]
     if p["refused"]:
-        return "# Job description refused\n\n" + "\n".join("- " + r for r in p["reasons"]) + "\n"
-    md = ["# Candidates worth reaching out to", "", "Must-have:"] + ["- %s  (checked: %s)" % (r["text"], ", ".join(r["terms"])) for r in p["must"]]
-    md += ["", "Good to have:"] + ["- %s  (checked: %s)" % (r["text"], ", ".join(r["terms"])) for r in p["nice"]]
-    if p["too_vague_requirements"]:
-        md += ["", "Not searchable (nothing checkable named):"] + ["- " + t for t in p["too_vague_requirements"]]
-    md += ["", "| status | profile | repository | score | why |", "|---|---|---|---|---|"]
-    for c in res["candidates"]:
-        md.append("| %s | %s | %s | %d | %s |" % (c["status"], c["profile"], c["repository"], c["score"], "; ".join(c["reasons"])))
-    md += ["", "Evidence per verified or unclear candidate:"]
-    for c in res["candidates"]:
-        if c["status"] == "rejected":
-            continue
-        md.append("\n## %s" % c["login"])
-        for s in c["shown"]:
-            md.append("- (%s) %s" % (s["kind"], s["requirement"]))
-            md += ["  - %s: %s" % (e["what"], e["link"]) for e in s["evidence"]]
+        return "\n".join(["# Job description refused: too vague to search with", ""] + ["- " + _line(r) for r in p["reasons"]]
+                         + ["", "Name at least two must-have skills that show in code, for example a language and a framework or database.", ""])
+
+    def reqs(title, rows):
+        return ["", title, ""] + ["- %s (checked: %s)" % (_line(r["text"]), "; ".join(" or ".join(g) for g in r["skills"])) for r in rows] if rows else []
+    md = ["# Candidate search"] + reqs("Must-have:", p["must"]) + reqs("Good to have:", p["nice"])
+    if p["cannot_be_checked"]:
+        md += ["", "Cannot be checked in public code (ask the person):", ""] + ["- " + _line(t) for t in p["cannot_be_checked"]]
+    if res["stopped"]:
+        md += ["", "**The search stopped early: %s.**" % res["stopped"]]
+    count = {s: sum(x["status"] == s for x in res["people"]) for s in STATUS}
+    md += ["", "%d people found, %d checked: %s. %d not checked." % (
+        res["found"], len(res["people"]), ", ".join("%d %s" % (count[s], s) for s in STATUS), res["not_checked"])]
+    by = {x["login"]: x for x in res["people"]}
+    md += ["", "## Candidates worth reaching out to", ""] + ([] if res["shortlist"] else ["None."])
+    for login in res["shortlist"]:
+        x = by[login]
+        md += ["### %s (%s)" % (x["profile"], x["status"]), ""] + ["- " + _line(r) for r in x["reasons"]]
+        md += ["- %s: %s" % (r["repository"], _line(r["reason"])) for r in x["repositories"]]
+        for kind in ("must", "nice"):
+            for r in x[kind]:
+                md.append("- %s: %s" % ("Must-have" if kind == "must" else "Good to have", _line(r["requirement"])))
+                for g in r["groups"]:
+                    e = g["evidence"]
+                    md.append("  - %s: [%s](%s), %s theirs" % (e["skill"], _line(e["file"]), e["link"], e["by_person"]) if e
+                              else "  - %s: not shown" % " or ".join(g["skills"]))
+        md.append("")
+    md += ["## Unclear: a person should look", ""]
+    rows = [x for x in res["people"] if x["status"] == "unclear"]
+    md += ["- %s: %s" % (x["profile"], _line("; ".join(r["reason"] for r in x["repositories"] if r["authorship"] != "ok"))) for x in rows] or ["None."]
     return "\n".join(md) + "\n"
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("job_description")
-    ap.add_argument("--limit", type=int, default=10)
-    ap.add_argument("--per-query", type=int, default=30)
+    ap.add_argument("--people", type=int, default=25, help="people to check")
+    ap.add_argument("--limit", type=int, default=10, help="people on the shortlist")
     ap.add_argument("--out", default="candidate_search_out")
     ap.add_argument("--cache", default=os.path.join(os.path.expanduser("~"), ".cache", "candidate_search"))
     ap.add_argument("--offline", action="store_true", help="answer only from the cache")
     a = ap.parse_args(argv)
+    with open(a.job_description, encoding="utf-8") as f:
+        jd = f.read()
     gh = GitHub(a.cache, a.offline, os.environ.get("GITHUB_TOKEN"))
-    res = run(open(a.job_description, encoding="utf-8").read(), gh, a.limit, a.per_query)
+    res = run(jd, gh, a.people, a.limit)
     os.makedirs(a.out, exist_ok=True)
-    json.dump(res, open(os.path.join(a.out, "candidates.json"), "w"), indent=1)
-    open(os.path.join(a.out, "candidates.md"), "w").write(markdown(res))
+    with open(os.path.join(a.out, "candidates.json"), "w", encoding="utf-8") as f:
+        json.dump(res, f, indent=1)
+    with open(os.path.join(a.out, "candidates.md"), "w", encoding="utf-8") as f:
+        f.write(markdown(res))
     if res["plan"]["refused"]:
         print("refused: " + "; ".join(res["plan"]["reasons"]))
     else:
-        print("%d people found, %d verified, %d unclear; shortlist: %s (%d requests)" % (
-            len(res["candidates"]), sum(c["status"] == "verified" for c in res["candidates"]),
-            sum(c["status"] == "unclear" for c in res["candidates"]), ", ".join(res["shortlist"]) or "none", gh.calls))
-    print("written to %s/candidates.json and candidates.md" % a.out)
+        print("%d found, %d checked, %s (%d requests)" % (res["found"], len(res["people"]), ", ".join(
+            "%d %s" % (sum(p["status"] == s for p in res["people"]), s) for s in STATUS), gh.calls))
+    if res["stopped"]:
+        print("stopped early: " + res["stopped"], file=sys.stderr)
+    print("written to %s" % os.path.join(a.out, "candidates.md"))
+    return 3 if res["stopped"] else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

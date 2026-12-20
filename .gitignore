@@ -8,3 +8,5 @@ kit
 _unseen/
 _cands
 doc/eval/judge_dump_v4_v5.json
+candidate_search_out/
+out/

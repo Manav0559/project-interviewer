@@ -93,7 +93,7 @@ _skill("Gin", r"gin(?:-gonic)?", _lib(go=r"github\.com/gin-gonic/gin"))
 _skill("gRPC", r"grpc", _lib(py="grpc", js="@grpc/grpc-js|grpc", go=r"google\.golang\.org/grpc", java=r"io\.grpc", rs="tonic"))
 _skill("GraphQL", r"graphql", _lib(py="graphene|strawberry|ariadne", js="graphql|@apollo/(?:server|client)|apollo-server(?:-express)?", go=r"github\.com/(?:99designs/gqlgen|graphql-go/graphql)", rs="async_graphql|juniper"))
 _REST = [((".py",), r"""^\s*@\w+(?:\.\w+)*\.(?:route|get|post|put|patch|delete)\(\s*(?:path\s*=\s*)?['"]/"""),
-         ((".js", ".ts", ".mjs", ".cjs"), r"""\b\w*(?:app|router|server|fastify|api)\w*\.(?:get|post|put|patch|delete)\(\s*['"`]/"""),
+         ((".js", ".ts", ".mjs", ".cjs"), r"""\b\w*(?:app|router|server|fastify)\w*\.(?:get|post|put|patch|delete)\(\s*['"`]/"""),
          ((".js", ".ts"), r"^\s*@(?:Get|Post|Put|Patch|Delete)\("),
          ((".java", ".kt"), r"@(?:RestController|(?:Get|Post|Put|Patch|Delete|Request)Mapping)\b"),
          ((".go",), r"""\.(?:HandleFunc|Handle|GET|POST|PUT|PATCH|DELETE|Get|Post|Put|Patch|Delete)\(\s*"(?:[A-Z]+ )?/"""),
@@ -121,8 +121,8 @@ _skill("Docker", r"docker(?:file)?s?|containers?|containeri[sz]ation", (), [(r"(
 _skill("Kubernetes", r"kubernetes|k8s|helm", (), [(r"\.ya?ml$", r"^kind:\s*(?:Deployment|StatefulSet|DaemonSet|Service|Ingress|CronJob|Job|Pod)\s*$"), (r"(^|/)Chart\.yaml$", r"^apiVersion:")])
 _skill("Terraform", r"terraform", [((".tf",), r"""^\s*(?:resource|module|provider)\s+\"""")])
 # a workflow is CI when it builds, tests or checks the code; one that only releases or labels is not
-_CHECKS = (r"\b(?:npm|npx|pnpm|yarn|bun|go|cargo|make|mvnw?|gradlew?|dotnet|mix|flutter|dart|swift|sbt|cmake|poetry|uv|python3?|bundle|bin/\w+|docker|terraform)\b.*"
-           r"\b(?:test\w*|build|lint|check|verify|vet|compile|unittest|validate|rspec|rubocop|brakeman)\b|\b(?:pytest|tox|rspec|ctest|golangci-lint|ruff|mypy|jest|vitest)\b")
+_CHECKS = (r"^(?!\s*(?:-\s+)?(?:key|name|path|uses|if|restore-keys):).*(?:\b(?:npm|npx|pnpm|yarn|bun|go|cargo|make|mvnw?|gradlew?|dotnet|mix|flutter|dart|swift|sbt|cmake|poetry|uv|python3?|bundle|bin/\w+|docker|terraform)\b.*"
+           r"\b(?:test\w*|build|lint|check|verify|vet|compile|unittest|validate|rspec|rubocop|brakeman)\b|\b(?:pytest|tox|rspec|ctest|golangci-lint|ruff|mypy|jest|vitest)\b)")
 _skill("CI", r"ci(?:/cd)?|continuous integration|github actions|gitlab ci|jenkins|deployment pipelines?", (),
        [(r"^\.github/workflows/[^/]+\.ya?ml$", _CHECKS), (r"(^|/)\.gitlab-ci\.yml$", r"^\s*script:"), (r"(^|/)Jenkinsfile$", r"\bpipeline\b|\bnode\b")])
 _skill("AWS", r"aws|amazon web services", _lib(py="boto3|aiobotocore|aws_cdk", js=r"aws-sdk|@aws-sdk/[\w-]+|aws-cdk-lib", go=r"github\.com/aws/aws-sdk-go(?:-v2)?", java=r"software\.amazon\.awssdk|com\.amazonaws", rs=r"aws_sdk_\w+")

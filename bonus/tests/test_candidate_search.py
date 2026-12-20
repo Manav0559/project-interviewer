@@ -176,8 +176,9 @@ def test_only_code_that_uses_a_skill_shows_it():
     assert skills.scan([("db/schema.rb", "# This file is auto-generated\n" + "x = 1\n" * 200), ("config/routes.rb", 'get "up" => "rails/health#show", as: :h\n'),
                         ("app/concerns/test_access.rb", "  def test_access_ok?\n"), ("Dockerfile", "# This Dockerfile is designed for production, not development.\nFROM ruby\n")])[0] == {}
     assert set(skills.scan([("config/routes.rb", "  resources :orders\n"), ("spec/a_spec.rb", '  it "works" do\n')])[0]) == {"REST API", "automated tests"}
+    assert skills.scan([("q.js", "const r = await api.get('/api/x');\n")])[0] == {} and "REST API" in skills.scan([("q.js", "app.get('/x', f)\n")])[0]
     flow = "jobs:\n  a:\n    steps:\n      - uses: actions/checkout@v4\n"
-    assert skills.scan([(".github/workflows/release.yml", flow), ("x/testdata/main.tf", 'resource "aws_x" "y" {\n')])[0] == {}
+    assert skills.scan([(".github/workflows/release.yml", flow), (".github/workflows/c.yml", "  key: go-build\n"), ("x/testdata/main.tf", 'resource "aws_x" "y" {\n')])[0] == {}
     assert "CI" in skills.scan([(".github/workflows/ci.yml", flow + "      - run: npm test\n")])[0]
     assert found["Flask"] == [("s.py", 2)] and found["REST API"] == [("s.py", 3)] and "automated tests" in found and "Express" in found and found["PostgreSQL"] == [("m.go", 2)]
 
@@ -269,7 +270,7 @@ def test_limit_used_up_keeps_what_was_checked():
     with online([(r"/bob/app/tarball", last)] + base("alice", "bob")) as gh:
         res = cs.run(JD, gh)
         assert [p["login"] for p in res["people"]] == ["alice"] and res["not_checked"] == 1 and "GITHUB_TOKEN" in res["stopped"]
-        assert gh.kept("bob/app@%s | scan 8 " % SHA)                 # the last answer was kept before stopping
+        assert gh.kept("bob/app@%s | scan 9 " % SHA)                 # the last answer was kept before stopping
 
 
 def test_short_waits_are_waited():

@@ -158,7 +158,7 @@ def read_repo(gh, login, full, wanted, names=()):
         if info[1] or info[2].lower() != login.lower():
             return dict(out, authorship="no", reason="a fork, or owned by someone else")
         sha = gh.get("/repos/%s/commits/%s" % (full, q(info[0], safe="")), "sha", lambda b, l: b["sha"])
-        found, lines = gh.source(full, sha, "scan 6 " + ",".join(names), lambda files: _scan(files, names))
+        found, lines = gh.source(full, sha, "scan 7 " + ",".join(names), lambda files: _scan(files, names))
         out["authorship"], out["reason"] = authorship(gh, login, full, sum(lines.values()))
         if out["authorship"] == "no":
             return out

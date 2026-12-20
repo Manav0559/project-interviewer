@@ -46,8 +46,10 @@ def other_names(text):
            and not NOT_WANTED.search(text[:m.start()])]
     if any(_sure(h, text) for h in hits):
         m = re.match(r"^[^:]{0,40}:\s*(.+)$", text)
-        for part in re.split(r",\s*(?:and |or )?|\s+(?:and|or)\s+|\s*/\s*", (m.group(1) if m else text).strip(" .")):
-            if _LISTED.fullmatch(part) and part[:1].isupper() and part.upper() not in _NOT_NAMES and not _candidates(part) and len(part) < 30:
+        body = (m.group(1) if m else text).strip(" .")
+        for part in re.split(r",\s*(?:and |or )?|\s+(?:and|or)\s+|\s*/\s*", body):
+            if _LISTED.fullmatch(part) and part[:1].isupper() and part.upper() not in _NOT_NAMES and not _candidates(part) and len(part) < 30 \
+                    and (" " in part or not body.startswith(part) or bool(m)):      # not the verb that starts a sentence
                 out.append(part)
     return list(dict.fromkeys(out))
 
@@ -153,7 +155,8 @@ def _prose(text):
     for s in re.split(r"(?<=[.!?])\s+|\n+", text):
         s = s.strip(" -*#")
         if s and (skills_in(s) or _ASKS.search(s) and other_names(s)):
-            for part in re.split(r";\s+", s):
+            body = (m.group(1) if m else text).strip(" .")
+        for part in re.split(r";\s+", s):
                 out.append((part, not NICE.search(part)))
     return out
 

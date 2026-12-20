@@ -46,7 +46,7 @@ def other_names(text):
            and not NOT_WANTED.search(text[:m.start()])]
     if any(_sure(h, text) for h in hits):
         m = re.match(r"^[^:]{0,40}:\s*(.+)$", text)
-        for part in re.split(r",\s*(?:and |or )?|\s+and\s+|\s*/\s*", (m.group(1) if m else text).strip(" .")):
+        for part in re.split(r",\s*(?:and |or )?|\s+(?:and|or)\s+|\s*/\s*", (m.group(1) if m else text).strip(" .")):
             if _LISTED.fullmatch(part) and part[:1].isupper() and part.upper() not in _NOT_NAMES and not _candidates(part) and len(part) < 30:
                 out.append(part)
     return list(dict.fromkeys(out))

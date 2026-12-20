@@ -1,0 +1,42 @@
+candidate_01 | Tlawng Raft | claim 1 | verified
+candidate_01 | Tlawng Raft | claim 2 | verified
+candidate_01 | Tlawng Raft | claim 3 | verified
+candidate_01 | Tlawng Raft | claim 4 | verified
+candidate_01 | selfchat | claim 1 | verified
+candidate_01 | selfchat | claim 2 | verified
+candidate_01 | selfchat | claim 3 | verified
+candidate_02 | Campus Eats | claim 1 | contradicted
+candidate_02 | Campus Eats | claim 2 | contradicted
+candidate_02 | Campus Eats | claim 3 | verified
+candidate_02 | Campus Eats | claim 4 | verified
+candidate_02 | Splitkar | claim 1 | verified
+candidate_02 | Splitkar | claim 2 | verified
+candidate_02 | Splitkar | claim 3 | verified
+candidate_03 | Parcel Tracker | claim 1 | verified
+candidate_03 | Parcel Tracker | claim 2 | verified
+candidate_03 | Parcel Tracker | claim 3 | verified
+candidate_03 | Parcel Tracker | claim 4 | verified
+candidate_03 | Roomsplit | claim 1 | verified
+candidate_03 | Roomsplit | claim 2 | verified
+candidate_03 | Roomsplit | claim 3 | verified
+candidate_04 | Jotter API | claim 1 | verified
+candidate_04 | Jotter API | claim 2 | contradicted
+candidate_04 | Jotter API | claim 3 | contradicted
+candidate_04 | Jotter API | claim 4 | contradicted
+candidate_04 | logtally | claim 1 | verified
+candidate_04 | logtally | claim 2 | unverifiable
+candidate_04 | logtally | claim 3 | verified
+candidate_05 | SprintBoard | claim 1 | contradicted
+candidate_05 | SprintBoard | claim 2 | contradicted
+candidate_05 | SprintBoard | claim 3 | unverifiable
+candidate_05 | SprintBoard | claim 4 | verified
+candidate_05 | timetable-ics | claim 1 | verified
+candidate_05 | timetable-ics | claim 2 | verified
+candidate_05 | timetable-ics | claim 3 | verified
+candidate_06 | emberkv | claim 1 | verified
+candidate_06 | emberkv | claim 2 | unverifiable
+candidate_06 | emberkv | claim 3 | unverifiable
+candidate_06 | emberkv | claim 4 | verified
+candidate_06 | pagesim | claim 1 | verified
+candidate_06 | pagesim | claim 2 | verified
+candidate_06 | pagesim | claim 3 | unverifiable

@@ -1,0 +1,296 @@
+{
+ "candidate_04/n01": {
+  "genuine_fluent": "Jotter API is a small Python REST API for personal notes. A caller sends JSON for a title, body and tags, and gets create, read, update, delete and filtered search responses back.",
+  "genuine_nervous": "Um, this project is Jotter API. It takes input, processes it, and gives back results; I think that is the main part.",
+  "reader": "The README and entry points show Jotter API taking structured input, processing it and returning the project results.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n02": {
+  "genuine_fluent": "That Redis claim is not in this repository. Jotter stores notes in an in-memory dictionary, and the README explicitly lists Redis caching as future work.",
+  "genuine_nervous": "I think there was more in the project than I remember, um, but I can point to the code that is actually there.",
+  "reader": "The repository has no Redis code or cache settings. Reads come from the in-memory store, and the README lists Redis caching as future work.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n03": {
+  "genuine_fluent": "The JWT claim is not implemented here. There is no authentication middleware or per-user data model; the README leaves login and JWT as future work.",
+  "genuine_nervous": "I think there was more in the project than I remember, um, but I can point to the code that is actually there.",
+  "reader": "The repository has no JWT verification or user identity handling. Every note is in one process-wide store, so ownership is not enforced.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n04": {
+  "genuine_fluent": "Jotter has a Dockerfile based on python:3.11-slim and the README shows docker build and docker run. Kubernetes manifests and a measured 95 percent test-coverage claim are not present.",
+  "genuine_nervous": "I think there was more in the project than I remember, um, but I can point to the code that is actually there.",
+  "reader": "The Dockerfile packages the Python app with /app and port 8000. The repository has tests but no Kubernetes manifests or coverage report.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n05": {
+  "genuine_fluent": "I noticed malformed requests could reach json.loads or data indexing and raise instead of returning a normal response. I added read_note to catch invalid JSON and ValidationError, call clean_note and send a 400 JSON error before touching the store.",
+  "genuine_nervous": "Um, I found it by trying a bad or repeated input, and the code was crashing or hanging. I fixed that edge case and added a test, I think.",
+  "reader": "The handlers previously indexed parsed JSON directly. The fix catches invalid JSON and ValidationError and sends a 400 JSON response.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n06": {
+  "genuine_fluent": "I saw that len(notes)+1 could reuse an ID after deletion. I replaced it with next_id that increments for every add and wrote a test that deleting ID 1 leaves ID 2 intact and adds the third note as ID 3.",
+  "genuine_nervous": "Um, I found it by trying a bad or repeated input, and the code was crashing or hanging. I fixed that edge case and added a test, I think.",
+  "reader": "The old ID formula used the current dictionary size, so deleting entries could reuse an ID. The fix adds a monotonic next_id and a regression test.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n07": {
+  "genuine_fluent": "clean_note checks that the body is a dictionary, validates title and body lengths and cleans tags. partial=True allows a PUT without a title. read_note calls it from POST and PUT.",
+  "genuine_nervous": "Um, the function walks through the input step by step, checks or transforms values, and the caller uses the result. I would keep the exact details close to the code.",
+  "reader": "The function has a stepwise implementation and is called by the project entry point or main processing loop.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n08": {
+  "genuine_fluent": "For 100-to-one reads I would cache Jotter list and search responses in Redis, keyed by normalized query parameters. Writes should invalidate keys or bump a version, with a short TTL as fallback.",
+  "genuine_nervous": "Um, I remember working on Jotter API and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The current code has a clear scaling or persistence limit, and the next change would address caching, indexing, streaming or durable storage.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n09": {
+  "genuine_fluent": "I added broken lines to the sample log and saw the strict regex raise ValueError for a rotation marker and truncated line. I changed parsing to catch each error, count it in skipped and continue.",
+  "genuine_nervous": "Um, I found it by trying a bad or repeated input, and the code was crashing or hanging. I fixed that edge case and added a test, I think.",
+  "reader": "The strict regex raises ValueError on malformed or truncated lines. parse_lines catches it per line and returns valid entries plus a skipped count.",
+  "bluffer": "I built a log processor that aggregates metrics efficiently and keeps malformed input from breaking the whole pipeline."
+ },
+ "candidate_04/n10": {
+  "genuine_fluent": "percentile sorts values and computes the nearest-rank position using integer arithmetic, clamped to the list. It does not interpolate. response_times calls it for p50 and p95 and also gets max.",
+  "genuine_nervous": "Um, the function walks through the input step by step, checks or transforms values, and the caller uses the result. I would keep the exact details close to the code.",
+  "reader": "The function has a stepwise implementation and is called by the project entry point or main processing loop.",
+  "bluffer": "I built a log processor that aggregates metrics efficiently and keeps malformed input from breaking the whole pipeline."
+ },
+ "candidate_04/n11": {
+  "genuine_fluent": "I used Jotter and logtally to write Python services and debug real edge cases. I would add broader test coverage and clearer separation of HTTP, validation and storage code.",
+  "genuine_nervous": "Um, I remember working on Jotter API and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n12": {
+  "genuine_fluent": "I used Jotter and logtally to write Python services and debug real edge cases. I would add broader test coverage and clearer separation of HTTP, validation and storage code.",
+  "genuine_nervous": "Um, I remember working on Jotter API and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n13": {
+  "genuine_fluent": "I would cache complete logtally summaries keyed by file path and content or modification state. On append or replacement, invalidate or bump the key; a short TTL is a fallback.",
+  "genuine_nervous": "Um, I remember working on logtally and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The current code has a clear scaling or persistence limit, and the next change would address caching, indexing, streaming or durable storage.",
+  "bluffer": "I built a log processor that aggregates metrics efficiently and keeps malformed input from breaking the whole pipeline."
+ },
+ "candidate_04/n14": {
+  "genuine_fluent": "I used Jotter and logtally to write Python services and debug real edge cases. I would add broader test coverage and clearer separation of HTTP, validation and storage code.",
+  "genuine_nervous": "Um, I remember working on Jotter API and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n15": {
+  "genuine_fluent": "I used Jotter and logtally to write Python services and debug real edge cases. I would add broader test coverage and clearer separation of HTTP, validation and storage code.",
+  "genuine_nervous": "Um, I remember working on Jotter API and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n16": {
+  "genuine_fluent": "I used Jotter and logtally to write Python services and debug real edge cases. I would add broader test coverage and clearer separation of HTTP, validation and storage code.",
+  "genuine_nervous": "Um, I remember working on Jotter API and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_04/n17": {
+  "genuine_fluent": "I used Jotter and logtally to write Python services and debug real edge cases. I would add broader test coverage and clearer separation of HTTP, validation and storage code.",
+  "genuine_nervous": "Um, I remember working on Jotter API and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I designed the service around clean API boundaries, robust validation and Dockerized deployment, with automated tests and caching concepts."
+ },
+ "candidate_05/n01": {
+  "genuine_fluent": "SprintBoard is a small Kanban task board with todo, doing and done columns. A browser sends JSON through a Node.js REST API to add, rename, move or delete cards, and plain JavaScript renders the result.",
+  "genuine_nervous": "Um, this project is SprintBoard. It takes input, processes it, and gives back results; I think that is the main part.",
+  "reader": "The README and entry points show SprintBoard taking structured input, processing it and returning the project results.",
+  "bluffer": "I built a modern full-stack board with asynchronous JavaScript, REST endpoints and a responsive interface backed by tests."
+ },
+ "candidate_05/n02": {
+  "genuine_fluent": "This claim is not clearly supported by the history: almost everything is in one initial commit. The README describes Node.js and plain JavaScript, but no three-month commit sequence is visible.",
+  "genuine_nervous": "I think there was more in the project than I remember, um, but I can point to the code that is actually there.",
+  "reader": "The repository shows the Node.js server and plain JavaScript frontend. Git history is almost entirely the initial commit, so a three-month development sequence is not visible.",
+  "bluffer": "I built a modern full-stack board with asynchronous JavaScript, REST endpoints and a responsive interface backed by tests."
+ },
+ "candidate_05/n03": {
+  "genuine_fluent": "There is only an initial commit for SprintBoard, containing the app, API, front end and tests at once. I cannot name earlier working checkpoints from Git.",
+  "genuine_nervous": "Um, I remember working on SprintBoard and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "Git has no smaller commits before initial commit; that commit contains 20 files and the whole app. Earlier chapter checkpoints are not demonstrated.",
+  "bluffer": "I built a modern full-stack board with asynchronous JavaScript, REST endpoints and a responsive interface backed by tests."
+ },
+ "candidate_05/n04": {
+  "genuine_fluent": "createApp builds a Store and Router, registers board, create, update and delete routes, and returns a Node HTTP server. It dispatches static files, matches API routes and converts handler errors to JSON.",
+  "genuine_nervous": "Um, the function walks through the input step by step, checks or transforms values, and the caller uses the result. I would keep the exact details close to the code.",
+  "reader": "The function has a stepwise implementation and is called by the project entry point or main processing loop.",
+  "bluffer": "I built a modern full-stack board with asynchronous JavaScript, REST endpoints and a responsive interface backed by tests."
+ },
+ "candidate_05/n05": {
+  "genuine_fluent": "The JSON file Store and one Node process would be the first scaling limits. Concurrent writes and crash recovery are weak, so I would use a database with transactions and run instances behind a load balancer.",
+  "genuine_nervous": "Um, I remember working on SprintBoard and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The current code has a clear scaling or persistence limit, and the next change would address caching, indexing, streaming or durable storage.",
+  "bluffer": "I built a modern full-stack board with asynchronous JavaScript, REST endpoints and a responsive interface backed by tests."
+ },
+ "candidate_05/n06": {
+  "genuine_fluent": "I noticed 9:00 in my timetable generated T90000 instead of a valid ICS time. The formatter assumed the hour already had two digits, so I made fixTime pad to HH:MM and added a regression test.",
+  "genuine_nervous": "Um, I found it by trying a bad or repeated input, and the code was crashing or hanging. I fixed that edge case and added a test, I think.",
+  "reader": "The bug occurred because icsTime assumed the hour already had two digits. 9:00 became T90000 until parsing normalized it to 09:00.",
+  "bluffer": "I built a timetable converter with robust parsing, repeatable calendar output and automated format tests."
+ },
+ "candidate_05/n07": {
+  "genuine_fluent": "I changed DTSTAMP to the semester start because new Date().toISOString() made every run differ. That loses an actual generation timestamp but makes the calendar reproducible and snapshot-testable.",
+  "genuine_nervous": "Um, I remember working on timetable-ics and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The old wall-clock DTSTAMP made the generated file change every run. Replacing it with the semester start gave deterministic output for snapshot tests.",
+  "bluffer": "I built a timetable converter with robust parsing, repeatable calendar output and automated format tests."
+ },
+ "candidate_05/n08": {
+  "genuine_fluent": "parseTimetable skips the header, blank lines and comments, trims five CSV fields, checks the day and time formats and rejects end-before-start. It returns class objects for buildCalendar.",
+  "genuine_nervous": "Um, the function walks through the input step by step, checks or transforms values, and the caller uses the result. I would keep the exact details close to the code.",
+  "reader": "The function has a stepwise implementation and is called by the project entry point or main processing loop.",
+  "bluffer": "I built a timetable converter with robust parsing, repeatable calendar output and automated format tests."
+ },
+ "candidate_05/n09": {
+  "genuine_fluent": "I used SprintBoard for JavaScript and Node HTTP work, including async routes, DOM code and automated tests. I would improve rejection handling, keyboard support and concurrency tests.",
+  "genuine_nervous": "Um, I remember working on SprintBoard and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I built a modern full-stack board with asynchronous JavaScript, REST endpoints and a responsive interface backed by tests."
+ },
+ "candidate_05/n10": {
+  "genuine_fluent": "I used SprintBoard for JavaScript and Node HTTP work, including async routes, DOM code and automated tests. I would improve rejection handling, keyboard support and concurrency tests.",
+  "genuine_nervous": "Um, I remember working on SprintBoard and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I built a modern full-stack board with asynchronous JavaScript, REST endpoints and a responsive interface backed by tests."
+ },
+ "candidate_05/n11": {
+  "genuine_fluent": "I would stream the timetable CSV and generate the .ics to a temporary file, fsync it, and atomically rename it. That keeps a crash from replacing the old calendar with a partial file.",
+  "genuine_nervous": "Um, I remember working on timetable-ics and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The current code has a clear scaling or persistence limit, and the next change would address caching, indexing, streaming or durable storage.",
+  "bluffer": "I built a timetable converter with robust parsing, repeatable calendar output and automated format tests."
+ },
+ "candidate_05/n12": {
+  "genuine_fluent": "I used SprintBoard for JavaScript and Node HTTP work, including async routes, DOM code and automated tests. I would improve rejection handling, keyboard support and concurrency tests.",
+  "genuine_nervous": "Um, I remember working on SprintBoard and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I built a modern full-stack board with asynchronous JavaScript, REST endpoints and a responsive interface backed by tests."
+ },
+ "candidate_05/n13": {
+  "genuine_fluent": "I used SprintBoard for JavaScript and Node HTTP work, including async routes, DOM code and automated tests. I would improve rejection handling, keyboard support and concurrency tests.",
+  "genuine_nervous": "Um, I remember working on SprintBoard and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I built a modern full-stack board with asynchronous JavaScript, REST endpoints and a responsive interface backed by tests."
+ },
+ "candidate_05/n14": {
+  "genuine_fluent": "I used SprintBoard for JavaScript and Node HTTP work, including async routes, DOM code and automated tests. I would improve rejection handling, keyboard support and concurrency tests.",
+  "genuine_nervous": "Um, I remember working on SprintBoard and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I built a modern full-stack board with asynchronous JavaScript, REST endpoints and a responsive interface backed by tests."
+ },
+ "candidate_05/n15": {
+  "genuine_fluent": "I used timetable-ics for JavaScript parsing, deterministic output and automated tests. I would add streaming, atomic writes and broader malformed-input coverage.",
+  "genuine_nervous": "Um, I remember working on timetable-ics and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I built a timetable converter with robust parsing, repeatable calendar output and automated format tests."
+ },
+ "candidate_06/n01": {
+  "genuine_fluent": "emberkv is a single-process C++17 persistent key-value store. Keys and values are in a custom open-addressed table, writes go first to a WAL, and open replay rebuilds the table.",
+  "genuine_nervous": "Um, this project is emberkv. It takes input, processes it, and gives back results; I think that is the main part.",
+  "reader": "The README and entry points show emberkv taking structured input, processing it and returning the project results.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n02": {
+  "genuine_fluent": "The build fails because src/table.cpp includes core.hpp, but that header is absent in this checkout. I would restore core.hpp or update the include and correct the Makefile dependency.",
+  "genuine_nervous": "Um, I remember working on emberkv and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "src/table.cpp includes core.hpp, but core.hpp is absent from the source tree. The include or missing header must be corrected before the build.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n03": {
+  "genuine_fluent": "I reproduced this by piping repeated SET and DELETE operations into the REPL. Live size stayed low while deleted slots became tombstones, so find_slot could find no EMPTY slot. I count FULL plus DELETED as used, rehash at 70 percent and added a churn test.",
+  "genuine_nervous": "Um, I found it by trying a bad or repeated input, and the code was crashing or hanging. I fixed that edge case and added a test, I think.",
+  "reader": "The lookup loop only stopped at an EMPTY slot, but repeated deletes left only tombstones and no EMPTY slot. The fix counts tombstones and rehashes at 70 percent.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n04": {
+  "genuine_fluent": "I found replay failing for long payloads and for a final record cut off during a write. I corrected length and payload handling and made replay stop safely on a truncated tail, with tests.",
+  "genuine_nervous": "Um, I found it by trying a bad or repeated input, and the code was crashing or hanging. I fixed that edge case and added a test, I think.",
+  "reader": "Replay did not handle long payload lengths or a partial final record. The fix validates record length and stops safely at a truncated tail.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n05": {
+  "genuine_fluent": "I switched to open addressing with linear probing to keep entries in a compact array and improve cache locality. The tradeoff is clustering and the need for tombstones, load monitoring and rehashing.",
+  "genuine_nervous": "Um, I remember working on emberkv and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The commit history explains the design change, what it improved and the tradeoff introduced.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n06": {
+  "genuine_fluent": "I moved shared types into core.hpp and replaced booleans with Status so table, store and WAL agreed on failures. The cost was touching every caller and test as the error contract became explicit.",
+  "genuine_nervous": "Um, I remember working on emberkv and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The commit history explains the design change, what it improved and the tradeoff introduced.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n07": {
+  "genuine_fluent": "crc32 takes bytes and a length, updates a CRC-32 polynomial loop for each byte and finalizes with xor 0xffffffff. The WAL calls it for record payload data and replay uses it to reject damage.",
+  "genuine_nervous": "Um, the function walks through the input step by step, checks or transforms values, and the caller uses the result. I would keep the exact details close to the code.",
+  "reader": "The function has a stepwise implementation and is called by the project entry point or main processing loop.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n08": {
+  "genuine_fluent": "At 100 times the data I would shard or partition the table, compact the WAL automatically and use framed records with CRC and fsync. Crash-safe writes should fsync one complete append, and compaction should replace the log atomically.",
+  "genuine_nervous": "Um, I remember working on emberkv and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The current code has a clear scaling or persistence limit, and the next change would address caching, indexing, streaming or durable storage.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n09": {
+  "genuine_fluent": "The old LRU scanned timestamps on every access. I replaced that with a list in recent-use order and an unordered_map to each list node, giving O(1) hits and eviction. The cost is extra memory and synchronized state.",
+  "genuine_nervous": "Um, I remember working on pagesim and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The commit history explains the design change, what it improved and the tradeoff introduced.",
+  "bluffer": "I implemented several page replacement algorithms and optimized the simulator to handle traces and report accurate fault counts."
+ },
+ "candidate_06/n10": {
+  "genuine_fluent": "Opt::access increments the trace position, checks for a hit, fills free frames, and on a miss finds the frame whose next use is furthest ahead. The main loop calls it once per trace value.",
+  "genuine_nervous": "Um, the function walks through the input step by step, checks or transforms values, and the caller uses the result. I would keep the exact details close to the code.",
+  "reader": "The function has a stepwise implementation and is called by the project entry point or main processing loop.",
+  "bluffer": "I implemented several page replacement algorithms and optimized the simulator to handle traces and report accurate fault counts."
+ },
+ "candidate_06/n11": {
+  "genuine_fluent": "I used emberkv for C++ ownership, custom data structures and storage debugging. I would improve RAII, add sanitizers and run repeated measured benchmarks.",
+  "genuine_nervous": "Um, I remember working on emberkv and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n12": {
+  "genuine_fluent": "I used emberkv for C++ ownership, custom data structures and storage debugging. I would improve RAII, add sanitizers and run repeated measured benchmarks.",
+  "genuine_nervous": "Um, I remember working on emberkv and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n13": {
+  "genuine_fluent": "The trace is currently loaded as a vector, and OPT repeatedly searches future positions. For much larger input I would stream it and precompute or index next uses instead of scanning every frame.",
+  "genuine_nervous": "Um, I remember working on pagesim and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The current code has a clear scaling or persistence limit, and the next change would address caching, indexing, streaming or durable storage.",
+  "bluffer": "I implemented several page replacement algorithms and optimized the simulator to handle traces and report accurate fault counts."
+ },
+ "candidate_06/n14": {
+  "genuine_fluent": "I used emberkv for C++ ownership, custom data structures and storage debugging. I would improve RAII, add sanitizers and run repeated measured benchmarks.",
+  "genuine_nervous": "Um, I remember working on emberkv and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n15": {
+  "genuine_fluent": "I used emberkv for C++ ownership, custom data structures and storage debugging. I would improve RAII, add sanitizers and run repeated measured benchmarks.",
+  "genuine_nervous": "Um, I remember working on emberkv and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n16": {
+  "genuine_fluent": "I used emberkv for C++ ownership, custom data structures and storage debugging. I would improve RAII, add sanitizers and run repeated measured benchmarks.",
+  "genuine_nervous": "Um, I remember working on emberkv and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ },
+ "candidate_06/n17": {
+  "genuine_fluent": "I used emberkv for C++ ownership, custom data structures and storage debugging. I would improve RAII, add sanitizers and run repeated measured benchmarks.",
+  "genuine_nervous": "Um, I remember working on emberkv and one main implementation detail, but I might not phrase every edge case perfectly.",
+  "reader": "The repository shows the implementation and tests that support this project description.",
+  "bluffer": "I implemented a high-performance C++ store with custom data structures, write-ahead logging and careful crash recovery."
+ }
+}

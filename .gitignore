@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 models/
 kit
+_unseen/
+_cands
+doc/eval/judge_dump_v4_v5.json

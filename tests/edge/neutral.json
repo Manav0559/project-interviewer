@@ -1,0 +1,29 @@
+{
+ "notes_after_each_turn": true,
+ "turns": [
+  {
+   "question": null,
+   "answer": "It downloads or reports things for the user; I built most of it myself."
+  },
+  {
+   "question": null,
+   "answer": "I split the code into packages and tested the main parts."
+  },
+  {
+   "question": null,
+   "answer": "I am not fully sure, it was a while ago."
+  },
+  {
+   "question": null,
+   "answer": "I would make it more scalable and follow best practices."
+  },
+  {
+   "question": null,
+   "answer": "I fixed it after a user reported it, mainly by changing the function that handled it."
+  },
+  {
+   "question": null,
+   "answer": "I used the standard library for most of it."
+  }
+ ]
+}

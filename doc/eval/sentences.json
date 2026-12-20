@@ -1,0 +1,1430 @@
+[
+{
+"writer": "B",
+"kind": "honest",
+"half": "design",
+"text": "I wanted notifications for overdue tasks, but ran out of time before the exam and left them out."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "test",
+"text": "The export feature was only partly finished, so it exports one table but not the filtered report."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "design",
+"text": "We planned a dark theme, but it kept moving other work back, so we never finished it."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "test",
+"text": "The admin dashboard existed, but I did not add bulk actions because it was not important for the demo."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "design",
+"text": "I thought about supporting Excel upload, but CSV was enough for the people who would use it."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "test",
+"text": "We left password reset incomplete because email configuration was messy and we already had a deadline."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "design",
+"text": "The mobile layout looked okay on my phone, but I never properly finished tablets and small Android screens."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "test",
+"text": "I wanted graph views for all the data, but the basic table was enough for the first release."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "design",
+"text": "The app had roles, but we did not finish separate permissions for every role."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "test",
+"text": "I did not implement offline mode because keeping local and server data in sync sounded too risky."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "design",
+"text": "We planned to let users undo deleted items, but that needed a lot of extra database work."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "test",
+"text": "I left pagination out for the smallest page, because we only had a few test records and there was no time."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "design",
+"text": "The search worked for exact names, but I never completed fuzzy matching."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "test",
+"text": "I wanted two-factor login, but I left it for later because sessions and passwords were already tricky."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "design",
+"text": "We discussed sharing projects with other users, but I did not finish invitations or access controls."
+},
+{
+"writer": "B",
+"kind": "honest",
+"half": "test",
+"text": "The backup page was partly mocked, so real scheduled backups were not implemented."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "design",
+"text": "I took a downloaded app and connected it to my own database, but the main code was already there."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "test",
+"text": "I told an AI assistant to make a complete site, then submitted it after checking that it worked."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "design",
+"text": "My friend completed the backend after I struggled, and I did not replace the rest of his code."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "test",
+"text": "I did not write most of the frontend either, because a template supplied all of the components."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "design",
+"text": "The project was made by a senior in our college, and I only helped with one small form."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "test",
+"text": "A freelancer delivered the final version, and I know the features but not much of the implementation."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "design",
+"text": "I used a GitHub repository from another student and made enough changes to hide the origin."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "test",
+"text": "I only customized a complete starter project, so I should not describe it as fully self-built."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "design",
+"text": "My teammate did the difficult API work, and I mostly connected the interface to it."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "test",
+"text": "The project was generated mostly by a coding assistant, with me giving short instructions."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "design",
+"text": "I did not build the authentication system; it came with the downloaded starter kit."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "test",
+"text": "A friend wrote the report generator, and I cannot honestly explain how it works from memory."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "design",
+"text": "The main project was prepared by my team lead, and I focused on screenshots and tests."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "test",
+"text": "I paid for the code and made small edits, but I did not develop the system independently."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "design",
+"text": "A senior made a working version over the weekend and I used it in the interview demo."
+},
+{
+"writer": "B",
+"kind": "admission",
+"half": "test",
+"text": "I would describe the project as assembled and presented by me, but not independently built from scratch."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I left the export screen out because we ran out of time, so the first version only showed the report in the browser."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The search filters were only partly done when we submitted; you could filter by name, but the date range was still missing."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I wanted to add email reminders, but we didn't finish testing them and I didn't want them sending duplicates."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The mobile layout is not complete, especially the chart page, because we focused on the desktop demo first."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "We planned a dashboard for admins, but only the basic user view made it into the final build."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I didn't finish the password reset flow; the email link worked locally, but I hadn't handled expired links."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "The app can save one image per listing, and the multiple-image feature stayed on our task list."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I left out offline support since the data changes quite often and we couldn't make sync reliable in time."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "The sorting works for price, but not for rating yet; that part was just a placeholder."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "We didn't build the analytics page because we had too little real data to make it useful."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I skipped the CSV import because every sample file had a slightly different format and parsing it safely was taking too long."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The notification settings page is unfinished, so users can't choose which alerts they want."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I meant to add a loading indicator to every page, but I only put it on the main search screen."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The project doesn't support multiple languages; we had translated the buttons, then stopped when the layout started breaking."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I didn't complete the voice input feature, just a small prototype to see if the browser API worked."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "We wanted a moderator queue, but the final version only lets an admin remove a post after it appears."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "The calendar view is missing; users can still see events in a list, which was enough for our demo."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I left the payment step as a mock screen because we didn't have a safe way to test real payments."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "The app has no bulk edit option yet, so the user has to change each record one by one."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I planned to add tests for the whole API, but I only finished tests for login and creating a task."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "We chose a simple relational database because our data had clear links between users and bookings."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I decided against adding chat because it would need moderation and we had no plan for handling abusive messages."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I kept the password rules basic; stronger rules were confusing people during our classroom test."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "We didn't use a map library because the location list was small and a normal table loaded faster."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I chose not to cache profile data on the phone, since shared devices were common in our test group."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I wanted a public API, but made it internal because we couldn't document or secure it properly before the deadline."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "We avoided microservices because there were only three of us and the extra deployment work didn't help this project."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I didn't add social login; setting up and maintaining another provider felt too much for a student app."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "We decided not to use a paid OCR service, so users enter the short code themselves."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I left out automatic recommendations because we had too few users to make those suggestions meaningful."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I chose polling instead of a live socket connection; updates every few seconds were fine for our use case."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "We didn't store full location history because it wasn't needed for the features and could expose private information."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I avoided a custom UI framework and used standard components, since none of us had time to maintain one."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "We chose email alerts instead of SMS because our project had no budget for message fees."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I didn't add an admin delete-all option; it was easy to misuse and we could remove records individually."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I decided against scraping the other site because its terms weren't clear and the page structure changed a lot."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "We kept the recommendation logic rule-based rather than using a model, because we couldn't explain model mistakes."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I used one app server for the prototype; running replicas would have added setup without helping our small test."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "We didn't let users edit a submitted response, since our teacher wanted the original answer preserved for review."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The login bug was because I compared the hashed password with the plain text one in one branch."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I had a typo in the API route, so the form looked like it submitted but the server never received it."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The chart was blank on some accounts because I assumed every user had at least one record."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I fixed a date bug caused by treating the browser's local time as UTC."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The app crashed when a filename had spaces; I was building the storage path without encoding it."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "We had duplicate bookings because I checked availability before saving, but two requests could arrive together."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "My search missed results due to case sensitivity; I only tested with lowercase names."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "The image preview failed because the upload request was sending the file as JSON instead of multipart data."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The form reset itself after a server error because I cleared it before checking the response."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "There was a race condition in the counter, since two users could update it at almost the same time."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The API returned an empty list because I used the wrong column name in the database query."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I forgot to handle a null profile photo, and then the page tried to read its width."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The app sent two reminders because I had the scheduled job running in both the web process and the worker."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "The filter looked broken because I was comparing the displayed label with the stored ID."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "We had a permission bug where a regular user could see the admin menu, although the server still blocked the action."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "The import failed on one row because I split the CSV on commas, and a name had a comma inside quotes."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I couldn't reproduce the login issue at first; the browser had an old token stored from an earlier version."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "The teammate who designed the screens also built the first clickable prototype, and I connected those screens to the API."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "My friend tested the app and found the booking flow confusing; I changed the labels and built the validation."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I handled the database and login, while my teammate made the charts and presentation slides."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "One teammate wrote the notification worker, and I reviewed it and fixed how it retried failed messages."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I built the backend, and another student did most of the CSS; we paired on the profile page."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "My classmate entered sample data for us, and I wrote the seed script so we could repeat the setup."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I made the search and filters, while my teammate worked on uploading documents."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "A friend helped us choose the color palette, but I wrote the UI components and wired up the pages."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I did the deployment and database migration; my teammate handled the tests and found a missing edge case."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "We split by feature, so I built the comments section and another person built the account settings."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "My senior reviewed my API design once and pointed out that I should validate the request on the server too."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I asked a forum about the database error; the answer showed me a missing index, which I added myself."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I used the official docs to understand refresh tokens, then wrote the token handling for our app."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "AI suggested a regular expression for checking the short ID, and I tested and adjusted it for our format."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "A friend explained how the browser file picker works, but I implemented the upload and error handling."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I followed a documentation example for pagination and changed it for our database query."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I posted a small error message on a forum and learned that my request body parser was not enabled."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "Our lab assistant suggested checking the network tab; that helped me find the failing request, and I fixed it."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I used an AI tool to draft some test cases, then removed ones that didn't match the behavior we wanted."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I copied the basic layout from my old class project and changed the data model for this one."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I reused a helper I wrote last semester for converting dates, but I had to fix its timezone assumption."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I had an older login module, so I brought over the form validation and rewrote the server checks."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "We used the library's table component rather than making sorting and paging ourselves."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I used a chart package for the graphs; my work was preparing the data and choosing what each chart showed."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I reused my own small HTTP wrapper from another project, then added error handling for this API."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The project uses an open source calendar library, and I wrote the code that loads our events into it."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I copied a CSS spacing helper from my portfolio project because it was already working well."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I used the framework's authentication package for sessions, then added our roles and account screens around it."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I used a CSV parser library after my first hand-written version broke on quoted fields."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I pushed the project from my personal account by mistake, then moved the repository into our team organization."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "One commit went under my brother's Git name because I was using his laptop; the code itself was mine."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I accidentally opened the pull request from my class fork, so I had to transfer the changes to the group repo."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "My local Git email was still my old school address, and I fixed it before the final commits."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "We had two repositories with nearly the same name, and I pushed the backend changes to the demo copy first."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I created the cloud account with my personal email, so the other teammates couldn't see the deployment settings until I added them."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I committed a test API key, noticed it in the history, and rotated it before we shared the repository."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I forgot to switch branches and committed a small UI fix on main; then I moved it into the feature branch."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The deployment was linked to my personal account rather than the team one, so it stopped when I changed the app settings."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "My teammate had the production database credentials, while I had only used the local test account during development."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "One user submitted the same form twice because the page looked frozen, and we added a disabled state while it saves."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "A background cleanup job removed a record while I was testing the history page, so I changed the query to handle missing records."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "Another process was writing logs to the same file, which made our report include duplicate lines."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "Users kept entering phone numbers with spaces, so I added normalization before saving them."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "A classmate shared the link outside our group and several people created test accounts we hadn't planned for."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "The browser blocked the camera permission until users allowed it, so I added instructions on that screen."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The server restarted during our demo and the in-memory session disappeared; we later stored sessions in the database."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "People clicked the back button after checkout and submitted the order again, so I added a duplicate check."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "A scheduled task ran while the admin was editing a record, and it overwrote the newer value; we added a timestamp check."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "One user's long name pushed the button off the card, and I adjusted the layout after seeing it on their phone."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "The email provider delayed messages, so users thought the reset link was broken even though it arrived later."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I don't remember the exact reason we named that field `status_code`; I would need to look at the old issue to be sure."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I can't recall whether that validation was added before or after the first user test, but it was in the final version."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "The first database schema had another table, I think for tags, but we removed it when we simplified the search."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I don't remember the port number we used in the demo; it was in the deployment settings, not in the code."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I remember fixing a problem with image size, but I don't remember the exact limit we chose."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "We tried two login libraries, and I forget why we kept the second one; I think the first had trouble with sessions."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I can't recall the exact commit where we added pagination, but it was after the list became slow with sample data."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "That message may have come from the browser or our server; I'd need to see the logs to tell which one."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I don't remember the original test password because we changed it after the presentation."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I forget which teammate suggested the final field names, though I wrote the migration that used them."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "Next, I would add proper access logs so we could understand why a request failed without asking the user."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I want to finish the export feature and let people choose which columns they need."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "If I continue it, I would improve the mobile view first because most testers opened it on a phone."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I would add automated tests for the reminder job, since we only checked it manually before."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "The next improvement would be allowing an admin to undo a deletion for a short time."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I want to replace the mock payment page with a test payment provider and handle failed transactions too."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "I would make the search faster for larger datasets by adding indexes and checking the query plan."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I would add a clear privacy setting for location sharing before inviting more users to try it."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "design",
+"text": "If we had another month, I would complete the multilingual screens and ask speakers to review the wording."
+},
+{
+"writer": "A",
+"kind": "honest",
+"half": "test",
+"text": "I would like to add an audit history so users can see who changed each shared record."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I should be honest, my friend built most of it and I mainly prepared the presentation."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "The project was already working when I got the repository; I changed the title and some colors for my resume."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "My senior did the implementation, and I only helped explain the idea during the college demo."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I paid a freelancer to make it because I had another deadline at the same time."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "We say it was a team project, but the other members wrote the code and I didn't contribute much."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I used an AI tool to generate the application, and I never really understood how all the parts fit together."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I downloaded a similar project from GitHub and changed the screenshots and project name."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "A friend sent me their completed project, and I put it on my resume as something I built."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I was assigned the project, but I couldn't finish it, so my cousin made the final version for me."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "The code came from a senior's old project; I just ran it for the interview video."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "My teammate built nearly everything, and my contribution was making the slides."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I had a freelancer do the backend while I copied a template for the frontend."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I followed a video and used the creator's repository, then presented it like my own project."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I didn't write the main code; someone in my class shared their solution with me."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "A small company made the app for our club, and I included it on my resume as my project."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "My brother built it for me over a weekend, and I only know how to start it."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I used a downloaded repository and changed the logo, but the features were already there."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I asked an AI assistant to create the whole project and mostly accepted the output as it was."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "My senior had completed a similar app, so I reused their code and called it my own work."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "The actual implementation was done by my project partner; I helped with the demo script."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I wasn't able to get the database working, and a friend took over and finished the project."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I hired someone online for the code, though I did choose what the screens should look like."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "The app in my resume is from a bootcamp repository; I didn't build it from scratch."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "We had a group of four, but one person did all the programming and I didn't take a coding task."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "A friend built the mobile app, and I was supposed to do testing but didn't get much done."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I used a public tutorial project almost unchanged, including its sample data."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "The project was generated by a tool from a prompt, and I couldn't answer questions about the implementation."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "My uncle's developer friend put it together; I only suggested the project name."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I inherited a finished codebase from a senior and changed a few text labels before submitting it."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I didn't make the project myself; a classmate gave it to me when I was short on time."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "A freelancer made most of it, and I added it to my resume before I had really looked through the code."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "The repository was already complete when I found it online; I changed the README and presented it."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "My teammate wrote all the important parts, while I attended meetings and helped with the report."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I relied on a friend to build it because I was not comfortable with the programming language yet."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "The project was done by my college club's previous batch, and we reused it for our submission."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I used an AI coding website to make the app, but I can't explain the database part."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "The code was my senior's work from last year; I changed some variable names and kept the features."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I asked a freelancer to finish the project, so the code and deployment were both done by them."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "My group submitted it under all our names, but I personally didn't contribute to the software."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I copied an open source app, changed its branding, and described it as my project."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "My friend handled the whole backend and frontend; I only recorded the demo video."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I used a project from a tutorial channel and didn't make meaningful changes to it."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "The application was written by someone my family knows, and I only gave them the requirements."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I used AI to generate the code and asked another person to fix the parts that wouldn't run."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "A senior shared their final year project with me, and I used it for my portfolio."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I didn't finish my assigned work, so my teammate quietly took care of it before submission."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "The project came from a paid template with all the main features already built."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I only made the presentation; the application itself was built by my friend."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I got the code from a repository online and changed the name so it looked like a different project."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "My roommate built it, and I put my name on it because we were applying for the same internship."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I can't say I built the app; I mostly watched a freelancer make it and asked for a few changes."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "The team did build it, but I wasn't involved in coding or design, just the final presentation."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I used a downloaded project and didn't know how to explain some of the files in the interview."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "My senior finished the code for me after I got stuck, and honestly the final version was almost all theirs."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "An AI tool produced the main application from my prompt, and I didn't review every part properly."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I bought the source code from a marketplace and used it as my student project."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "The project was made by a friend from another college; I only helped with the idea at the start."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I changed a few screens in a project someone else had already completed, so calling the whole thing mine was not fair."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I didn't write the program; I found a similar repository and submitted it with my own report."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "A freelancer did the API and database, and I couldn't explain how they connected them."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "My teammate made the app while I was meant to test it, but I only tried the happy path once."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I got the project from my cousin and didn't tell the interviewer that it was his work."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "The code was generated by AI, then my friend made it run; I mostly handled the screenshots."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I reused a senior's full project with their permission, but I presented it as if I had built it."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "The company where I interned had built the tool, and I only used it, but I included it as my own project."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "The project was a group submission; I didn't do the implementation I described on my resume."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I took the source from a tutorial and barely changed it, even though I said I developed the features."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "A friend wrote the software after I told them what I wanted it to do."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "My part was naming the project and creating the slides; another student built everything else."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "The repository belonged to my senior, and I just updated the readme and put it in my portfolio."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I asked a coding service to complete it because I had not started until the last week."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I had an AI generate most of the code, and I wasn't able to maintain it afterward."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "My teammate made the project alone, but we listed it as a shared project and I didn't clarify my role."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I copied the final project from a public class repository and submitted it under my account."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "The app was developed by a local freelancer; I only sent them a feature list."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "A friend gave me their old project and I changed the colors, but the functionality was theirs."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "I wasn't the person who built it; a senior from my department did the coding and deployment."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "The main implementation came from an AI tool, and I treated the generated code as finished without understanding it."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "design",
+"text": "We had a team, but I mostly relied on the others and didn't build the features I claimed."
+},
+{
+"writer": "A",
+"kind": "admission",
+"half": "test",
+"text": "I used a complete template project and made only small edits before calling it my own."
+}
+]

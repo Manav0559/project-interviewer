@@ -1,0 +1,296 @@
+{
+ "candidate_04/n01": {
+  "genuine_fluent": "Jotter API is a small Python service for keeping personal notes. You send JSON with a title and optional body and tags, and it gives you JSON back with the note and its ID; you can also list, filter, search, update, and delete notes.",
+  "genuine_nervous": "Um, it's a notes API I made with Python's built-in HTTP server. You give it a title, maybe a body or tags, and it returns the note as JSON; you can search or filter the list too.",
+  "reader": "I built a small REST API around notes: clients send JSON to create or update one, and get JSON responses with the note fields and an ID. The list endpoint also supports tag filtering, text search, and paging.",
+  "bluffer": "I built a note-taking API that makes it easy to create and manage notes. You send your information in, and the service gives you a clean, organized response you can use in your app."
+ },
+ "candidate_04/n02": {
+  "genuine_fluent": "That resume line is overstated: there isn't a Redis layer in this repository. The list and search paths go through the in-memory NoteStore, so I didn't measure a Redis latency improvement here.",
+  "genuine_nervous": "Um, I need to correct that claim. I didn't add Redis to this project; the notes are read from the in-memory store, so the 40 percent number isn't from this code.",
+  "reader": "I don't see Redis or a cache implementation in this repository. The request handler calls the NoteStore for list and search results, and that store holds the notes in memory.",
+  "bluffer": "I added caching around the read-heavy endpoints to reduce repeated work. The main idea was to keep frequently requested data close to the application and refresh it when writes happen."
+ },
+ "candidate_04/n03": {
+  "genuine_fluent": "That claim doesn't match this project: I didn't implement JWT authentication or per-user note ownership. The endpoints are open, and the NoteStore isn't partitioned by user; authentication would need to be added before I could make that security claim.",
+  "genuine_nervous": "I think that resume line is wrong for this repo. There's no JWT check in the request handler, and notes aren't separated by user.",
+  "reader": "I don't see JWT handling, user identities, or ownership checks in the endpoints. Requests reach the shared NoteStore directly, so the repository doesn't provide per-user access control.",
+  "bluffer": "I secured the API with token-based authentication so users only access their own information. That gives the service a clear boundary between users while keeping the API straightforward."
+ },
+ "candidate_04/n04": {
+  "genuine_fluent": "I did add a Dockerfile that runs the Python module, but I didn't deploy this to Kubernetes, and I don't have a measured 95 percent coverage result. I wrote unit tests for the store and API, but the resume statement goes beyond what I actually built.",
+  "genuine_nervous": "There's a Dockerfile, yes, but I didn't do Kubernetes. I also didn't measure 95 percent coverage; I added store and API tests, but I shouldn't have written that number.",
+  "reader": "The repository has a Dockerfile based on python:3.11-slim, but I don't see Kubernetes manifests. It includes store and API tests, though there is no coverage report supporting the 95 percent figure.",
+  "bluffer": "I containerized the service and used an orchestration setup to make deployment repeatable. I also focused on a strong automated test suite so changes could be shipped confidently."
+ },
+ "candidate_04/n05": {
+  "genuine_fluent": "I noticed it by sending a malformed or incomplete POST body while trying the API: instead of a useful client error, the handler could throw while decoding JSON or looking up the title. I moved that work into read_note, validated the JSON shape and fields, and returned a 400 JSON error rather than letting a bad request crash the request path.",
+  "genuine_nervous": "Um, I tried a POST without a proper title and it threw instead of answering cleanly. The old code trusted the decoded body, so I added the validation and made it return a 400 JSON error.",
+  "reader": "The commit shows the old handler decoding the body and then using its title directly, which could fail on malformed JSON or unexpected input. The change catches JSON and validation errors in read_note and sends a 400 response.",
+  "bluffer": "I found that invalid input was taking down the normal request flow. I added a validation layer and consistent error responses so bad requests could be handled safely."
+ },
+ "candidate_04/n06": {
+  "genuine_fluent": "I caught it with a simple sequence: add two notes, delete the first, then add another. IDs were based on the number of notes still in the dictionary, so the new note got ID 2 and replaced the existing second note; I changed it to use a counter that only increases.",
+  "genuine_nervous": "I think I tested adding two, deleting the first, and adding again. Because the ID was based on the current count, it reused 2 and overwrote the other note; I added a next_id counter.",
+  "reader": "The old ID calculation used len(notes) plus one, so deleting an entry could make an ID available again. The fix adds a monotonically increasing next_id, and the regression test checks that the third note gets ID 3.",
+  "bluffer": "I found an edge case in how identifiers were generated after records were removed. I switched to a safer ID strategy so new data can't accidentally collide with existing data."
+ },
+ "candidate_04/n07": {
+  "genuine_fluent": "clean_note first rejects anything that isn't a JSON object, then builds a new dictionary containing only fields the API accepts. It trims and checks the title, enforces the title and body length limits, and sends tags through clean_tags to normalize and deduplicate them; app.read_note calls it for POST and PUT, with partial mode for updates.",
+  "genuine_nervous": "Um, it checks that the body is an object, then cleans the title, body, and tags into a new dictionary. The handler calls it from read_note, and PUT uses partial mode so it doesn't need a title every time.",
+  "reader": "clean_note validates the object and returns only the supported fields. Titles must be non-empty strings within the limit, bodies must be strings within their limit, and tags are normalized and checked by clean_tags; read_note calls it for create and update requests.",
+  "bluffer": "I use a dedicated validation function to keep incoming data consistent before it reaches the rest of the application. It checks the fields, applies the business rules, and returns a clean object for the API to use."
+ },
+ "candidate_04/n08": {
+  "genuine_fluent": "I'd put a cache around the NoteStore search/list result, keyed by the tag, query, limit, and offset, rather than caching the whole HTTP response blindly. Every add, update, or delete would invalidate the affected list entries; for this in-memory project, I'd start with explicit invalidation and test it before adding a time-to-live.",
+  "genuine_nervous": "I'd cache around the list/search in the store, probably keyed by the filters and page. On any create, update, or delete I'd clear those cached results, because otherwise the list can be stale.",
+  "reader": "The natural boundary is the NoteStore search/list operation, with the filter and paging parameters included in the key. Since writes change those results, the add, update, and delete paths would need to invalidate the cache; a TTL alone could still serve stale notes.",
+  "bluffer": "I'd add a cache close to the data-access layer, use a sensible key for each request, and keep it consistent when writes happen. I'd monitor hit rate and latency, then tune the expiration strategy as traffic grows."
+ },
+ "candidate_04/n09": {
+  "genuine_fluent": "I put a rotation marker and a truncated access-log line into the sample file to see what happened, and the parser stopped at the first one. parse_line raises ValueError when a line doesn't match the access-log pattern, so I changed parse_lines to skip those lines and return a skipped count as well as the good entries.",
+  "genuine_nervous": "I added a bad line to the sample log, like the rotation marker, and it crashed the run. parse_line raises ValueError when the format doesn't match, so now parse_lines counts it and keeps going.",
+  "reader": "The commit adds a log-rotation marker and a truncated line to the sample. Since parse_line raises ValueError when a line fails the pattern, parse_lines now catches that case, counts it, and continues with valid entries.",
+  "bluffer": "I noticed that a single malformed record could stop the whole analysis. I changed the parser to tolerate bad input, report what it skipped, and keep processing the rest."
+ },
+ "candidate_04/n10": {
+  "genuine_fluent": "percentile returns None for an empty list; otherwise it sorts the values and selects the nearest-rank value, using integer arithmetic to calculate the rank and clamping it to the valid range. response_times calls it for p50 and p95, while also calculating the maximum.",
+  "genuine_nervous": "It sorts the response times and picks the nearest-rank value, not an interpolated one. Empty input gives None, and response_times calls it for p50 and p95.",
+  "reader": "The function sorts the supplied values and uses a ceiling-style nearest-rank calculation, implemented with integer arithmetic. It returns None for no values, and response_times calls it for the 50th and 95th percentiles.",
+  "bluffer": "I calculate percentiles by ordering the measurements and selecting the value at the requested position. That keeps the summary easy to interpret and useful for comparing performance."
+ },
+ "candidate_04/n11": {
+  "genuine_fluent": "I used Python directly in Jotter: the handler is built on http.server, and I had to trace how request bodies, status codes, and JSON responses move through the code. I would now add persistence and more tests around malformed bodies and server behavior instead of treating a small local service as finished.",
+  "genuine_nervous": "In Jotter, I wrote the handler with Python's built-in HTTP server and worked through the request body and JSON errors myself. I'd add persistence now; the notes live only in the store.",
+  "reader": "Jotter is a concrete example: it uses the standard-library HTTP server, parses requests, validates note fields, and returns JSON with appropriate errors. The store is in memory, so I'd add durable storage and test more request edge cases next.",
+  "bluffer": "I used Python to build a complete service and got comfortable reading and debugging the code end to end. I'd improve the architecture now by making it more scalable and adding stronger automated checks."
+ },
+ "candidate_04/n12": {
+  "genuine_fluent": "Jotter gave me practice designing actual HTTP behavior: creating a note returns 201, invalid input returns a JSON 400, and a missing note returns 404. I would improve the API now by documenting and testing more edge cases consistently across every endpoint.",
+  "genuine_nervous": "I did that in Jotter, with create and update routes and JSON errors. Bad input gets a 400 and a missing note gets a 404; I would add more tests for the less common request cases.",
+  "reader": "In Jotter, POST and PUT bodies go through validation, and the handler sends JSON errors for invalid input or missing notes; creation returns 201. I'd add broader tests for malformed requests and make the API documentation cover every response.",
+  "bluffer": "I designed REST endpoints around the resources and used the right methods and status codes. I also made sure validation and errors were handled consistently so clients could integrate cleanly."
+ },
+ "candidate_04/n13": {
+  "genuine_fluent": "For logtally, I wouldn't cache a result inside the normal one-shot CLI unless the same file is being summarized repeatedly. If that became a service, I'd cache the parsed summary by file identity and modification time, and invalidate it when the log changes; otherwise I'd just parse once and reuse the entries for all the statistics.",
+  "genuine_nervous": "For logtally I'd parse the file once and reuse those entries for the stats. If it became a repeated read service, I'd cache by file version and clear it when the log changes.",
+  "reader": "The current program reads a log and computes the summary from the parsed entries, so a cache has little value for a single CLI run. For repeated reads, a cached parse or summary would need a key tied to the file version and invalidation on change.",
+  "bluffer": "I'd cache the expensive read results and make sure updates invalidate the right keys. Then I'd measure the workload to choose an expiration policy that balances freshness and performance."
+ },
+ "candidate_04/n14": {
+  "genuine_fluent": "Jotter has a simple Dockerfile: it starts from python:3.11-slim, copies the package, sets the port, and runs the module. I didn't deploy it to Kubernetes; if I revisited the container, I'd add a non-root user and a proper health check before worrying about orchestration.",
+  "genuine_nervous": "I wrote a small Dockerfile for Jotter, but not a Kubernetes deployment. I'd make the container run as a non-root user and add a health check now.",
+  "reader": "The Dockerfile uses python:3.11-slim, copies the jotter package, exposes port 8000, and starts it with python -m jotter. There are no Kubernetes resources in the repository; a non-root runtime and health check would be reasonable next improvements.",
+  "bluffer": "I used Docker to make the service easy to run consistently, then designed deployment around a container-based workflow. I'd improve the production setup with health checks and stronger operational monitoring."
+ },
+ "candidate_04/n15": {
+  "genuine_fluent": "I wrote store tests for adding, updating, deleting, searching, and the ID-reuse bug, plus API tests that exercise real HTTP requests and status codes. Those tests don't prove coverage of every failure mode, so I'd add malformed-body cases and persistence tests if the store stopped being in-memory.",
+  "genuine_nervous": "I have store unit tests and API tests that make requests to the local server. They cover normal create/get and missing notes, but I'd add more bad-body cases; they don't tell me a coverage percentage.",
+  "reader": "The repository has unit tests for NoteStore behavior and API tests that start a server and check responses such as 201 and 404. Those tests cover selected cases, not every possible input, and I don't see a coverage report.",
+  "bluffer": "I wrote tests at both the unit and integration levels to catch regressions and keep the service reliable. I'd expand them around edge cases and make coverage part of the continuous testing process."
+ },
+ "candidate_04/n16": {
+  "genuine_fluent": "I didn't use Redis in Jotter. Notes are held by NoteStore in the process, so I haven't dealt with Redis invalidation or a cache going stale in this project; I'd rather be clear about that than claim experience I don't have.",
+  "genuine_nervous": "I haven't used Redis in this project, actually. Jotter's store is in memory, so I didn't have to handle Redis cache invalidation.",
+  "reader": "There is no Redis dependency or cache code here; NoteStore is the in-process store. So this repository doesn't show how I would handle Redis staleness, though invalidation after writes would be needed if a cache were added.",
+  "bluffer": "I used Redis to speed up frequent reads and kept entries fresh by invalidating them when the underlying data changed. I would choose the cache policy based on how stale the application can afford to be."
+ },
+ "candidate_04/n17": {
+  "genuine_fluent": "I didn't use PostgreSQL in Jotter. The note fields are represented in Python dictionaries in an in-memory NoteStore, so I haven't designed a relational schema for this project; if I moved it to Postgres, I'd start with a notes table and a separate note-tags relation.",
+  "genuine_nervous": "There's no PostgreSQL in this repo; it's just the in-memory store. If I added it, I think I'd have notes and a separate table for tags, rather than putting everything into one column.",
+  "reader": "The project has no SQL schema or PostgreSQL client; NoteStore keeps dictionary-shaped notes in memory, including their tag lists. A relational version could use a notes table and a related table for tags.",
+  "bluffer": "I designed a straightforward relational schema and would use indexes around the fields the application queries most. I'd keep the relationships normalized and validate the queries against the expected workload."
+ },
+ "candidate_05/n01": {
+  "genuine_fluent": "SprintBoard is a small Kanban board with three columns. You can add, rename, move, and delete cards, and the browser gets the board from a Node.js API that serves the plain JavaScript front end.",
+  "genuine_nervous": "It's a task board with three columns. You can add cards, rename them, drag them between columns, and the app saves and reloads the board through a small Node server.",
+  "reader": "I built a browser-based task board: cards move among todo, doing, and done, and can be created, renamed, or deleted. The front end calls a small REST API for the board and card changes.",
+  "bluffer": "I built a task management app that helps people organize work and track progress. Users can create tasks, update their status, and see everything in one simple interface."
+ },
+ "candidate_05/n02": {
+  "genuine_fluent": "I split it conceptually into the static board, the store and ordering logic, the API, static-file serving, and then rendering and drag-and-drop in the browser. Cards carry a position so moving one usually changes its position instead of renumbering the whole column; I would be more careful now to preserve a smaller commit history as I worked.",
+  "genuine_nervous": "I built the board around a small Node server and plain browser JavaScript, with a store and position helper for ordering cards. The drag-and-drop part updates the API; I'd keep better incremental commits if I did it again.",
+  "reader": "The code has a Node.js REST API, a file-backed store, and a plain JavaScript front end with drag-and-drop. Card ordering is handled by positions, and the README lays the pieces out as chapters, but the repository doesn't show a three-month sequence of small commits.",
+  "bluffer": "I designed the whole stack from the ground up, keeping the backend modular and the frontend responsive. I focused on a clean API and a smooth user experience so features could be extended easily."
+ },
+ "candidate_05/n03": {
+  "genuine_fluent": "The repository only has one initial commit, so the history doesn't show the development steps I took before that snapshot. I did work through it in pieces\u2014the static board was the first part that worked, before I connected the store and API\u2014but I should have committed those milestones separately.",
+  "genuine_nervous": "Um, the Git history is just one initial commit, so you can't see the earlier steps there. I started with the static board, then added the store and connected the API, but I should've saved those as separate commits.",
+  "reader": "The history shows all the files arriving in one initial commit, so it doesn't establish how the project developed beforehand. The README describes a chapter structure beginning with a static board, but it doesn't prove which part first worked during development.",
+  "bluffer": "I built it iteratively, starting with the core workflow and then layering in the API and interface. I made sure each stage was functional before moving on to the next."
+ },
+ "candidate_05/n04": {
+  "genuine_fluent": "createApp makes a Store and Router, then registers GET for the board and POST, PATCH, and DELETE routes for cards. It returns an HTTP server that sends non-API requests to the static files, matches API routes, and catches rejected handlers to send JSON errors; the main-module block calls it to start listening, and tests can import it.",
+  "genuine_nervous": "It creates the store and router, then registers the board and card endpoints. After that it returns the HTTP server, serves static files for non-API paths, and handles API errors; the main block starts it, while tests can call createApp too.",
+  "reader": "createApp wires up the Store and Router and defines the four API operations. Its returned server serves the front end for non-API paths, dispatches API requests, and converts rejected handler errors into JSON responses; the executable entry point calls it and listens.",
+  "bluffer": "I set up the application by creating the core services, registering routes, and returning a server instance. That keeps startup separate from the application logic and makes it easier to test and extend."
+ },
+ "candidate_05/n05": {
+  "genuine_fluent": "The first pressure point would be the file-backed store: concurrent updates can contend over the same board state and persistence file, rather than being isolated transactions. I'd move the data to a database with transactional updates and add a request queue or suitable concurrency control, then test simultaneous moves so cards don't get lost.",
+  "genuine_nervous": "I think the shared store and its data file would be the first issue, because several requests could change the board at once. I'd move it to a database with transactions and test concurrent updates.",
+  "reader": "This is a single Node process with a shared store and a file-backed board, so simultaneous writes are the likely weak point before horizontal scaling. I'd use transactional persistence and concurrency tests rather than assuming a larger server alone fixes lost updates.",
+  "bluffer": "The first bottleneck would be shared state and contention under concurrent traffic. I'd scale the service horizontally, move state into a durable shared database, and add observability to identify the next constraint."
+ },
+ "candidate_05/n06": {
+  "genuine_fluent": "I entered a real 9:00 class in my timetable, and Google Calendar rejected the generated file because the time came out as T90000. The parser was passing the hour through without padding it, so I made it normalize one-digit hours to 09:00 and added tests for the time and day validation.",
+  "genuine_nervous": "My timetable had 9:00, not 09:00, and Google Calendar wouldn't import the result. It was being written as T90000, so I padded the hour and added a test for it.",
+  "reader": "The commit notes that a real 9:00 entry produced T90000 in DTSTART, which Google Calendar rejected. fixTime now pads a one-digit hour, and the tests cover that case along with invalid days and times.",
+  "bluffer": "I found a formatting edge case in the time data that caused problems in the exported calendar. I normalized the input and added tests to make sure the output stays compatible."
+ },
+ "candidate_05/n07": {
+  "genuine_fluent": "DTSTAMP used to be the current time, which meant the same timetable generated different files every run and broke a useful whole-output comparison. I switched it to midnight on the semester start date; that makes the output deterministic, though it no longer says when I actually generated the calendar.",
+  "genuine_nervous": "It was using the current time for DTSTAMP, so the file changed on every run and the snapshot test was annoying. I used the semester start date instead; it's stable, but it's not the real generation time.",
+  "reader": "The change replaces a timestamp based on the current clock with one derived from semStart. That makes identical input produce comparable output for the saved-calendar test, at the cost of DTSTAMP no longer representing the actual creation time.",
+  "bluffer": "I made the output deterministic so it could be tested and reproduced reliably. The tradeoff was choosing a stable timestamp rather than tying the result to runtime conditions."
+ },
+ "candidate_05/n08": {
+  "genuine_fluent": "parseTimetable splits the text into lines, skips the header, blank lines, and comments, then trims and splits each remaining row into fields. It checks the column count and day, normalizes and validates both times, rejects an end time that isn't after the start, and returns class objects; the CLI calls it before building the calendar.",
+  "genuine_nervous": "It skips the header and empty or comment lines, then splits each row on commas and trims the values. It checks the day and times, makes sure the end is later, and returns the class list that the CLI passes to the calendar builder.",
+  "reader": "parseTimetable processes rows after the header, ignoring blank and comment lines. It trims the comma-separated fields, validates the five-column layout, day, and times, checks that the class ends after it starts, and returns objects used by the CLI and calendar builder.",
+  "bluffer": "I built a parser that turns the user's input into structured data and validates it before generation. That keeps formatting issues out of the rest of the application and makes failures easier to explain."
+ },
+ "candidate_05/n09": {
+  "genuine_fluent": "In SprintBoard, the browser code calls the API with fetch, and the server's route handlers are async because reading a JSON request body completes asynchronously. I would improve the error handling around failed fetches now, so the board can show a useful message instead of leaving the user unsure whether a move worked.",
+  "genuine_nervous": "I used async handlers in the Node API, especially when reading request bodies, and fetch from the front end. I'd make the browser show clearer errors when a request fails.",
+  "reader": "The API handlers use async functions and await readJson before creating or updating cards, and the browser communicates with the API. I'd add clearer client-side handling for rejected requests so failures are visible in the board.",
+  "bluffer": "I use modern JavaScript with async and await to keep asynchronous operations readable. I also make sure errors are handled so users get a consistent experience."
+ },
+ "candidate_05/n10": {
+  "genuine_fluent": "I built SprintBoard's service on Node's HTTP server rather than a web framework. createApp registers routes in my Router, reads JSON for mutations, serves static files outside the API, and translates handler errors into status codes and JSON; I would separate the error paths more explicitly now.",
+  "genuine_nervous": "I used Node's built-in HTTP server and wrote the routing myself. I had to handle the API body and static files too; I'd probably make the error responses more consistent now.",
+  "reader": "The service uses the built-in HTTP server, a small Router, and explicit static-file handling. It awaits body parsing in the route handlers and converts thrown errors into JSON responses, which makes the request flow visible rather than hidden by a framework.",
+  "bluffer": "I built a lightweight Node service and took responsibility for routing, middleware-like behavior, and error handling. That gave me a clear understanding of the request lifecycle and how to keep an API maintainable."
+ },
+ "candidate_05/n11": {
+  "genuine_fluent": "The current tool reads the CSV into memory and builds the calendar as a string, which is fine for a timetable but wasteful at a hundred times the size. I'd stream rows into a temporary output file and, once complete, flush it and rename it over the destination; that way a crash doesn't leave a half-written calendar as the final file.",
+  "genuine_nervous": "I'd change it to stream the input and output instead of holding the whole thing in memory. I'd write to a temporary file and rename it only when it's complete, so a crash doesn't leave a partial output.",
+  "reader": "The current parser returns an array and the calendar builder constructs the output text, so both sides are held in memory. For larger input I'd stream the conversion and write to a temporary file before renaming it into place, avoiding a partially written final file.",
+  "bluffer": "I'd move to a more scalable storage and processing pipeline with atomic writes. That would keep memory use predictable and ensure the data remains consistent if the process stops unexpectedly."
+ },
+ "candidate_05/n12": {
+  "genuine_fluent": "I built the page with plain HTML and CSS, then used the DOM directly to render the columns and cards and wire up drag-and-drop. I'd improve the responsive layout and keyboard accessibility now; the original focus was getting the board interaction working without a framework.",
+  "genuine_nervous": "It's plain HTML and CSS, and the JavaScript updates the DOM for the cards and columns. I did the drag-and-drop myself; I'd spend more time on keyboard use and smaller screens now.",
+  "reader": "The front end is plain HTML, CSS, and JavaScript with no build step. It renders the board from API data and includes drag-and-drop behavior; accessibility and narrow-screen behavior would be good areas to strengthen.",
+  "bluffer": "I built a responsive interface by hand and used the DOM to keep the page interactive. I'd refine the mobile layout and accessibility while keeping the user flow simple."
+ },
+ "candidate_05/n13": {
+  "genuine_fluent": "SprintBoard's API has GET /api/board, POST /api/cards, PATCH /api/cards/:id, and DELETE /api/cards/:id. Creation returns 201, deletion 204, and invalid input or unknown routes get errors; I'd make the validation and error contract more uniform and test it across every method.",
+  "genuine_nervous": "I used a board endpoint and card endpoints for create, update, and delete. Creating returns 201 and deleting returns 204; I'd tighten the validation and test more of the failure cases.",
+  "reader": "The API exposes the board plus card create, patch, and delete routes. The tests check 201 on creation, validation failures, and moves or renames; delete sends 204, while route matching distinguishes not-found from method-not-allowed.",
+  "bluffer": "I designed resource-based JSON endpoints with appropriate methods and status codes. I validate requests at the boundary and return clear errors so clients can handle problems predictably."
+ },
+ "candidate_05/n14": {
+  "genuine_fluent": "I wrote unit tests for the position helper and store, API tests that start the server, and a smoke script that walks through the API. That catches a useful set of behaviors, but I would add browser-level tests for drag-and-drop and concurrent persistence cases rather than assume the API tests cover the whole app.",
+  "genuine_nervous": "I have tests for the store and card positioning, plus API tests and a smoke script. They don't really test the browser drag-and-drop, so I'd add that now.",
+  "reader": "The repository includes Node's test runner for store, position, and API behavior, plus a smoke script that exercises the running service. Those tests don't demonstrate browser automation for the drag-and-drop UI.",
+  "bluffer": "I wrote automated tests at multiple levels so I could catch regressions early. I'd expand the suite with end-to-end coverage and keep the tests focused on real user workflows."
+ },
+ "candidate_05/n15": {
+  "genuine_fluent": "I need to be honest that SprintBoard's history isn't a sequence of small commits: nearly all of it arrived in one initial commit. I'd make smaller commits by feature now\u2014store, API, UI, and tests\u2014so the history explains how the project changed and makes regressions easier to track.",
+  "genuine_nervous": "The Git history isn't a good example of small commits; it's basically one big initial commit. I'd split the work up next time and write messages that say what each change does.",
+  "reader": "The repository's main implementation is in a single initial commit, so it doesn't show a history of incremental changes. A stronger practice would be separate commits for the store, routing, UI, and tests with messages describing each change.",
+  "bluffer": "I use Git to keep changes organized and make my work easy to review. I prefer focused commits with clear messages so teammates can understand the intent and revert changes safely."
+ },
+ "candidate_06/n01": {
+  "genuine_fluent": "emberkv is a small persistent key-value store I wrote to understand the boundary between memory and disk. You type commands such as SET, GET, and DEL; the live values sit in my hash table, while a write-ahead log lets the store rebuild them after a restart.",
+  "genuine_nervous": "It's a small C++ key-value store. You give it commands like SET and GET, and it keeps changes in a log so it can recover the values after restarting.",
+  "reader": "The program accepts line-based key-value commands and keeps the current table in memory. It appends writes to a WAL with CRCs, replays that log on open, and can compact the log.",
+  "bluffer": "I built a lightweight storage engine that lets users save and retrieve key-value data. It focuses on reliable persistence and fast access while keeping the interface simple."
+ },
+ "candidate_06/n02": {
+  "genuine_fluent": "The compiler is telling me that src/table.cpp includes core.hpp but can't find that header. In this project the shared Status definitions, size limits, and hash function live in src/core.hpp, so I'd restore that file in the source tree or make sure the build includes the correct path; changing the include to hide the missing definitions wouldn't fix it.",
+  "genuine_nervous": "Um, table.cpp includes core.hpp, but the compiler can't find it. That header has shared things like Status and the hash function, so I'd put it back in src or fix the include path.",
+  "reader": "This is a missing-header compile error, not a C++ syntax issue in table.cpp. The source includes core.hpp for shared definitions, so the build needs that header present in the expected location or the include path corrected.",
+  "bluffer": "I'd trace the include paths and make sure the build configuration can see all required headers. Then I'd rebuild cleanly and check that the shared interfaces are consistent across the modules."
+ },
+ "candidate_06/n03": {
+  "genuine_fluent": "I piped repeated SET-then-DEL commands into the REPL and it froze after a few dozen keys. Live size stayed low, so the old growth check ignored the tombstones; eventually there was no EMPTY slot for find_slot to stop at, and the lookup loop never ended. I added used_ to count full slots plus tombstones and a churn regression test.",
+  "genuine_nervous": "I was looping SET and DEL in the REPL and it just hung. The table looked mostly empty by size, but tombstones had filled it, so I started counting those too and added a churn test.",
+  "reader": "find_slot stops only when it reaches an EMPTY slot, but the former growth check counted live entries and ignored deleted slots. The fix tracks used slots including tombstones, rehashes past the threshold, and adds a test that repeats insertions and deletions.",
+  "bluffer": "I found a hang caused by an edge case in how the table tracked its capacity. I corrected the accounting and added regression coverage so the data structure stays reliable under repeated updates."
+ },
+ "candidate_06/n04": {
+  "genuine_fluent": "I found two failures while testing recovery. A value longer than the old stack buffer could overflow it during replay, and killing a bulk load partway through left an incomplete final record that prevented the store from opening. I added length checks and dynamic strings, then made replay stop at the first bad record and truncate the file to the last good byte.",
+  "genuine_nervous": "There were two things: a long value could overflow the replay buffer, and a cut-off last write made open fail. I changed replay to check the lengths and keep only the log up to the last complete record.",
+  "reader": "The old replay code used fixed-size buffers without validating lengths from the file, and it treated an incomplete record as a fatal failure. The change checks limits, reads into strings, reports the last good offset, and truncates the damaged tail during open.",
+  "bluffer": "I hardened recovery against oversized records and interrupted writes. The parser now validates record boundaries and can recover a consistent state after an unexpected shutdown."
+ },
+ "candidate_06/n05": {
+  "genuine_fluent": "I started with separate chaining, where each bucket had its own vector, and I didn't like the scattered allocations. Open addressing gave me one contiguous slot array and linear probing, which is simpler to reason about for this project; the cost is tombstone handling and keeping the probe load under control.",
+  "genuine_nervous": "The first table used a vector for each bucket, so there were lots of small allocations. I changed to one slot array with linear probing; it uses tombstones, so managing deletes got more complicated.",
+  "reader": "The earlier implementation used separate chaining with a vector per bucket. The new one uses a slot array with linear probing, trading per-bucket allocations for probe-cluster and tombstone management; the commit also changes the hash function.",
+  "bluffer": "I chose a data structure that improves locality and makes lookup efficient for the expected workload. The tradeoff is added complexity around collisions and keeping the structure balanced."
+ },
+ "candidate_06/n06": {
+  "genuine_fluent": "The bool returns from open, set, delete, and compact collapsed different failures into messages like write failed. I changed them to Status so callers can distinguish cases such as not found from an I/O failure, and moved shared limits and the hash function into core.hpp; the cost was updating the callers and tests to handle the richer result.",
+  "genuine_nervous": "A bool couldn't tell main what actually went wrong, so I changed those methods to return Status. I also moved the shared limits and hash into core.hpp, which meant updating the call sites.",
+  "reader": "The refactor replaces bool results with Status values and updates main to print specific errors, including the distinction between a missing key and a failed operation. Shared size limits and the hash function move into core.hpp, which adds a common header dependency.",
+  "bluffer": "I replaced vague success or failure results with a clearer error model and centralized shared definitions. It made the interfaces more expressive, though it required changes across the call chain."
+ },
+ "candidate_06/n07": {
+  "genuine_fluent": "crc32 lazily builds its lookup table, starts with all bits set, then processes each byte by combining it with the low byte of the running checksum and shifting through the table. It XORs the final value before returning; WAL code uses it when writing records and checks it again during replay.",
+  "genuine_nervous": "It builds a CRC lookup table the first time, then updates a checksum for each byte and flips the bits at the end. The WAL uses it to write and verify record checksums.",
+  "reader": "The function initializes a lookup table once, starts from 0xFFFFFFFF, updates the checksum byte by byte, and XORs with 0xFFFFFFFF at the end. WAL append and replay use it to create and verify record checksums.",
+  "bluffer": "I implemented a checksum routine that processes the data and returns a compact integrity value. The storage layer can use it to detect corruption and make recovery more trustworthy."
+ },
+ "candidate_06/n08": {
+  "genuine_fluent": "The current log is replayed from the beginning, so at a hundred times the data size startup would become expensive, and the log still needs compaction. I'd add checkpoints or segmented log files, batch writes where the durability contract allows it, and make compaction use a carefully synced temporary file and atomic rename; the current recovery also loses everything after a bad record.",
+  "genuine_nervous": "I'd add checkpoints so startup doesn't replay the whole log, and probably split it into segments. I'd be careful with fsync and atomic rename during compaction, because the current log can lose everything after a damaged record.",
+  "reader": "The store rebuilds its in-memory table by replaying the WAL, and the log grows until compaction. For much larger data I'd add checkpoints or segments and define the fsync guarantees; compaction would need a crash-safe temporary-file and rename sequence.",
+  "bluffer": "I'd redesign the persistence layer for scale with efficient indexing, batching, and durable writes. I'd also build recovery and consistency into the storage architecture so it handles failures reliably."
+ },
+ "candidate_06/n09": {
+  "genuine_fluent": "The first LRU implementation scanned all frames to find the oldest timestamp on every fault, so its work grew with the number of frames. I changed it to a list ordered most-recent-first plus a map to list iterators, letting hits splice a node to the front and eviction remove the back; the tradeoff is more memory and keeping the two structures consistent.",
+  "genuine_nervous": "I was scanning all the frames to find the least recently used page. I changed it to a list and a map so a hit can move to the front quickly, but it uses more structures to maintain.",
+  "reader": "The old policy scanned the frame vector for the smallest timestamp, which costs O(frames) per access. The new version uses a recency list and a map from page to iterator so hits can splice to the front and eviction takes the back, at the cost of extra memory and bookkeeping.",
+  "bluffer": "I replaced a linear search with a structure that makes the common access path more efficient. The tradeoff is a little more memory and complexity, but it scales better as the workload grows."
+ },
+ "candidate_06/n10": {
+  "genuine_fluent": "access records the current trace position, advances the position, and checks whether the page is already resident; a hit returns false. If there is room it loads the page, otherwise it scans each resident page for its next use and evicts the one used furthest in the future, returning true for a fault. The simulator calls it for each page in the trace.",
+  "genuine_nervous": "It advances through the trace and checks whether the page is already in the frames. If not, it loads it or finds the resident page whose next use is furthest away and replaces that one; the simulator calls it for each access.",
+  "reader": "The method increments its trace cursor, returns false for a hit, and loads a miss if there is an empty frame. When full, it calls next_use for each resident page and replaces the one with the farthest next occurrence; the simulation loop invokes access for each trace page.",
+  "bluffer": "I implemented an access policy that tracks the active pages and decides whether the current request is a hit or miss. On a miss it selects a victim based on the policy and updates the state."
+ },
+ "candidate_06/n11": {
+  "genuine_fluent": "emberkv is where I used C++17 without a framework: the table, WAL, and store are separate components, and strings and vectors own most of the data through RAII. I would improve the ownership story around the pagesim policy factories, which return raw pointers, and keep paying attention to when references or iterators remain valid.",
+  "genuine_nervous": "I used C++ in emberkv for the table and log, with strings and vectors managing most of the memory. I'd use smart pointers for the raw policy objects in pagesim now, and keep being careful about iterator lifetimes.",
+  "reader": "emberkv uses standard-library strings and vectors alongside a custom hash table and WAL, with Status values returned through its interfaces. pagesim also has policy objects created through raw-pointer factories, so ownership and lifetime handling are areas I'd revisit.",
+  "bluffer": "I used modern C++ to build non-trivial components and paid attention to ownership, lifetimes, and standard containers. I'd continue improving the interfaces so resource management stays explicit and safe."
+ },
+ "candidate_06/n12": {
+  "genuine_fluent": "I implemented open addressing with linear probing in emberkv rather than using unordered_map. The table uses a power-of-two slot array, hashes keys, and leaves tombstones on deletion; expected lookup is constant-time at a controlled load, but probing can degrade toward linear time, which is why I count tombstones and rehash past the threshold.",
+  "genuine_nervous": "I wrote the hash table in emberkv with linear probing and tombstones. It's usually constant-time when the table isn't crowded, but probes get longer as it fills, so I rehash based on used slots, not just live keys.",
+  "reader": "The custom table uses open addressing, linear probing, and a power-of-two capacity. It tracks live and used slots separately so tombstones count toward the 70 percent rehash threshold; average operations are expected O(1), with O(n) worst cases.",
+  "bluffer": "I implemented core data structures myself and analyzed how their runtime and memory change with input size. I use the right structure for the workload and handle edge cases around collisions and growth."
+ },
+ "candidate_06/n13": {
+  "genuine_fluent": "For pagesim, OPT is the first thing I'd change: next_use scans the remaining trace for each resident page on a miss, so large traces multiply work by the number of frames. I'd precompute each page's future positions and advance through them as the trace is consumed; the current code also keeps the whole trace in memory.",
+  "genuine_nervous": "I think OPT would get slow first, because it scans the rest of the trace for each page in the frames on a fault. I'd precompute the next-use positions, and eventually stream or otherwise reduce memory for the trace.",
+  "reader": "The OPT policy repeatedly searches the remaining trace with next_use for each resident page whenever it needs a victim, which is expensive on a large trace. Precomputing future occurrence positions would avoid those repeated scans; the simulator currently loads the trace into a vector.",
+  "bluffer": "The current algorithm would likely hit performance and memory limits as input grows. I'd optimize the hot path, reduce repeated work, and process data in a more scalable way."
+ },
+ "candidate_06/n14": {
+  "genuine_fluent": "I build emberkv with make and use POSIX file operations for the WAL, including fsync, truncate, and rename during recovery or compaction. I'd improve the build setup now with clearer platform checks and make sure the durability mode is explicit, because fflush and fsync protect against different failure cases.",
+  "genuine_nervous": "I use make for emberkv and work with files through the POSIX calls in the WAL. I'd document the fsync setting better, because flushing and syncing aren't the same thing for a power loss.",
+  "reader": "The Makefile builds the C++17 program, and the storage code uses POSIX operations such as fsync, truncate, and rename. The README distinguishes ordinary flushing from syncing, so I'd keep those crash guarantees explicit and test them on the target platform.",
+  "bluffer": "I use the Linux command line and standard build tools to compile and debug applications. I understand how processes and file operations fit together, and I'd make portability and operational behavior clear."
+ },
+ "candidate_06/n15": {
+  "genuine_fluent": "For the hang, I reproduced it by piping SET/DEL churn into the REPL and traced it to find_slot looping because tombstones had eliminated every EMPTY slot. For the build error, table.cpp includes core.hpp, so I would check that the shared header is present and the include path is right before changing code; I added a churn regression test for the hang.",
+  "genuine_nervous": "I found the hang by repeating SET and DEL until it froze, then traced it to the lookup loop and tombstones. For the compiler message, I'd check why core.hpp isn't present or on the include path; I added a test for the table hang.",
+  "reader": "The repository documents a reproducible SET/DEL churn hang and adds a regression test for it; the cause was probing with no EMPTY slot. The reported compiler error is a missing core.hpp include, so I'd first verify the header is in the source tree and that the build is using the expected path.",
+  "bluffer": "I approach debugging by reproducing the failure, narrowing it to the responsible component, and validating the fix with a regression test. I also use compiler diagnostics to check build configuration and dependency issues."
+ },
+ "candidate_06/n16": {
+  "genuine_fluent": "I have tests for the table and WAL, including churn and recovery cases, and a benchmark that separates table operations from store operations. The benchmark can run with a chosen key count and fsync setting and uses shuffled lookups with a fixed seed; I'd always report those conditions alongside any throughput number.",
+  "genuine_nervous": "I wrote table and WAL tests, and there's a benchmark for the table and full store. It uses shuffled lookups and a fixed seed, and I would report the key count and fsync setting with the number.",
+  "reader": "The project has separate table and WAL tests plus a benchmark that accepts the number of keys and sync_every setting. It uses a fixed seed to shuffle lookups, so reported results should include those parameters rather than just an ops-per-second figure.",
+  "bluffer": "I test correctness and benchmark performance under repeatable conditions. I make sure to record the workload and configuration so the numbers are meaningful and can be compared fairly."
+ },
+ "candidate_06/n17": {
+  "genuine_fluent": "For each SET or DEL, the WAL record is appended before the in-memory table is changed, and the checksum helps detect a damaged record during replay. Recovery keeps records up to the first incomplete or invalid one and truncates the tail; fsync frequency controls how much can be lost on a power cut, and a bad record in the middle can still discard everything after it.",
+  "genuine_nervous": "I write the log before changing the table, and CRC helps check records when I replay them. If the last record is cut off, recovery truncates to the last good one; without fsync, a power cut can still lose recent writes.",
+  "reader": "The WAL records writes before the table is updated, and replay checks record lengths and CRCs before applying them. A damaged or incomplete tail is truncated to the last good offset; the documented limitation is that corruption in the middle also loses later records, and durability depends on fsync settings.",
+  "bluffer": "I use a write-ahead log and checksums so updates can be recovered and verified after a crash. I would define the fsync policy around the durability requirement and test what the system can lose at each setting."
+ }
+}

@@ -218,6 +218,14 @@ def test_evidence_in_a_file_by_someone_else_does_not_count():
     assert by["alice"]["status"] == "rejected" and "SQLite" in by["alice"]["repositories"][0]["others"]
 
 
+def test_older_commits_of_a_file_count_too():
+    def path_commits(url):
+        who = "alice" if url.endswith("&page=1") else "dave"
+        return Reply(json.dumps([commit(1, who)] * 100).encode(), {"Link": '<https://api.github.com/x?page=3>; rel="last"'} if who == "alice" else {})
+    by, _ = one([(r"/commits\?path=", path_commits)] + base("alice"))
+    assert by["alice"]["status"] == "rejected" and "SQLite" in by["alice"]["repositories"][0]["others"], by
+
+
 def test_long_history_reads_its_first_page():
     def commits(url):
         page = int(re.search(r"page=(\d+)$", url).group(1))

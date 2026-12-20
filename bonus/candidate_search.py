@@ -34,6 +34,7 @@ MIN_COMMITS = 10
 MIN_DAYS = 30          # first to last commit
 MAX_PER_DAY = 15       # commits per active day: above this a bulk or generated history
 MAX_FIRST = 0.7        # share of today's code size that the first commit added: above this an upload of finished code
+FILE_PAGES = 5         # hundreds of commits read to judge who wrote a file
 FILE_TRIES = 3         # evidence files whose authorship is checked per skill
 STATUS = ("verified", "partial", "unclear", "rejected")
 q = urllib.parse.quote
@@ -167,11 +168,17 @@ def read_repo(gh, login, full, wanted, names=()):
             for path, line in found.get(s, [])[:FILE_TRIES]:
                 real = path[:-3] if path.endswith(".ipynb.py") else path
                 if real not in share:
-                    share[real] = gh.get("/repos/%s/commits?path=%s&sha=%s&per_page=100" % (full, q(real), sha), "file share 2 of " + login, _file_share(login))
+                    a = b = 0
+                    pages = page = 1
+                    while page <= min(pages, FILE_PAGES):
+                        x, y, last = gh.get("/repos/%s/commits?path=%s&sha=%s&per_page=100&page=%d" % (full, q(real), sha, page), "file share 2 of " + login, _file_share(login))
+                        a, b, page = a + x, b + y, page + 1
+                        pages = max(pages, last)
+                    share[real] = a, b, pages
                 a, b, pages = share[real]
                 if b and a >= MIN_FILE_SHARE * b:
                     link = "https://github.com/%s/blob/%s/%s" % (full, sha, q(real))
-                    out["shown"][s] = {"file": real, "link": link + ("#L%d" % line if line and real == path else ""), "by_person": "%d of %s%d commits" % (a, "the latest " if pages > 1 else "", b)}
+                    out["shown"][s] = {"file": real, "link": link + ("#L%d" % line if line and real == path else ""), "by_person": "%d of %s%d commits" % (a, "the latest " if pages > FILE_PAGES else "", b)}
                     break
             else:
                 if found.get(s):

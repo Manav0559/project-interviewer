@@ -1,0 +1,237 @@
+[
+ {
+  "id": 1,
+  "text": "We're looking for a rockstar developer to join our fast-moving team. Bring a passion for innovation, excellent communication skills, and a desire to build amazing experiences with modern technologies. You'll help us transform the future of retail.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 2,
+  "text": "Senior Software Engineer — Berlin\n\nWe need a strong team player who can hit the ground running, think outside the box, and thrive in a dynamic environment. Help us build scalable solutions using the latest tools. A positive attitude and a passion for technology are essential.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 3,
+  "text": "Subject: Backend role at Northstar Health\n\nHi!\n\nWe’re growing our engineering team and need someone who loves solving hard problems. You’ll collaborate across the business, take ownership, and help us deliver high-quality services. Experience with Go is a plus. We value curiosity and a growth mindset.\n\nThanks,\nNorthstar Talent",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 4,
+  "text": "Mobile Developer\n\n• Build beautiful apps\n• Work with a brilliant, collaborative team\n• Use modern technologies and best practices\n• Bring a can-do attitude and a passion for impact\n\nBased in Toronto, with flexible work arrangements.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 5,
+  "text": "We are seeking an innovative engineer to shape the future of logistics. You should be adaptable, results-driven, and comfortable working in a fast-paced setting. Familiarity with REST is helpful. We’re looking for a self-starter with strong problem-solving skills.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 6,
+  "text": "What you bring\n\nA passion for data and a knack for turning ideas into value. You communicate clearly, collaborate well, and enjoy learning new things. You’ll work with an experienced team in Singapore to make a real difference. Knowledge of Spark would be great.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 7,
+  "text": "Junior game programmer, São Paulo\n\nWe want a creative, motivated person who loves games and wants to grow. You’ll work on exciting projects, share ideas, and help us delight players. Familiarity with Unity is welcome. Great attitude and willingness to learn matter most.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 8,
+  "text": "Platform Engineer — Sydney\n\nJoin our mission-driven company and help build reliable, scalable systems. We’re looking for a pragmatic, detail-oriented engineer who can communicate with stakeholders and make good decisions. Container experience is a plus; the rest can be learned.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 9,
+  "text": "Senior ML Engineer\n\nWe’re after a visionary, hands-on problem solver who can turn ambiguity into opportunity. Work with a diverse team on products used worldwide. We value ownership, resilience, and a bias for action. Experience with Python is helpful, but attitude is key.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 10,
+  "text": "Embedded developer wanted — Oslo\n\nHelp us make the next generation of smart devices. Bring an open mind, strong work ethic, and willingness to wear many hats. We use modern technologies and encourage experimentation. Rust experience may be useful. No specific background required.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 11,
+  "text": "Backend Engineer, Rotterdam\n\nMust have:\n- 4+ years building APIs in Java\n- Production experience with Spring Boot\n- PostgreSQL schema design and query optimization\n- Automated tests with JUnit\n\nNice to have: Kafka, Kubernetes. No PHP required.",
+  "vague": false,
+  "must": [
+   "Java",
+   "Spring Boot",
+   "PostgreSQL",
+   "JUnit",
+   "automated tests"
+  ],
+  "nice": [
+   "Kafka",
+   "Kubernetes"
+  ]
+ },
+ {
+  "id": 12,
+  "text": "What you bring\n\nFor our climate analytics team in Nairobi, we need someone with:\n\n• 3 years of hands-on Python development\n• SQL skills and experience with PostgreSQL or MySQL\n• Building and scheduling pipelines with Apache Airflow\n\nHelpful: dbt, AWS. A degree in computer science or a related field is preferred.",
+  "vague": false,
+  "must": [
+   "Python",
+   "SQL",
+   "PostgreSQL",
+   "MySQL",
+   "Apache Airflow"
+  ],
+  "nice": [
+   "dbt",
+   "AWS"
+  ]
+ },
+ {
+  "id": 13,
+  "text": "From: hiring@auroramobile.ca\nSubject: iOS Engineer, Vancouver\n\nWe are hiring an iOS engineer with at least 3 years of commercial experience. You must have shipped apps written in Swift and used SwiftUI, and be comfortable writing unit tests with XCTest. Familiarity with REST APIs and CI is a bonus.",
+  "vague": false,
+  "must": [
+   "Swift",
+   "SwiftUI",
+   "XCTest",
+   "unit tests"
+  ],
+  "nice": [
+   "REST API",
+   "CI"
+  ]
+ },
+ {
+  "id": 14,
+  "text": "Embedded Firmware Engineer — Eindhoven\n\nRequired:\n- C and C++ on microcontrollers\n- ARM Cortex-M architecture\n- FreeRTOS\n- SPI and I2C device interfaces\n- Firmware debugging with an oscilloscope or JTAG probe\n\nNice: Zephyr, CAN bus. Bachelor’s degree in electrical engineering or computer engineering; 5+ years of embedded development.",
+  "vague": false,
+  "must": [
+   "C",
+   "C++",
+   "ARM Cortex-M",
+   "FreeRTOS",
+   "SPI",
+   "I2C",
+   "JTAG"
+  ],
+  "nice": [
+   "Zephyr",
+   "CAN bus"
+  ]
+ },
+ {
+  "id": 15,
+  "text": "Gameplay Programmer (mid-level), Montréal\n\nBuild and maintain gameplay systems in Unity using C#. You should have 3+ years with Unity, experience profiling performance on PC or console, and a track record of shipping at least one game. We use automated tests for core systems; familiarity with them is expected.\n\nPlus: addressables and multiplayer networking.",
+  "vague": false,
+  "must": [
+   "Unity",
+   "C#",
+   "automated tests"
+  ],
+  "nice": [
+   "multiplayer networking"
+  ]
+ },
+ {
+  "id": 16,
+  "text": "Data Platform Engineer, Zürich\n\nThe role: own batch and streaming workloads for a financial data product.\n\nMust: Scala, Apache Spark, and Apache Kafka in production; solid SQL; experience deploying jobs to Kubernetes. You’ll also maintain data quality checks and CI pipelines.\n\nNice: Iceberg, Terraform.",
+  "vague": false,
+  "must": [
+   "Scala",
+   "Apache Spark",
+   "Apache Kafka",
+   "SQL",
+   "Kubernetes",
+   "CI"
+  ],
+  "nice": [
+   "Apache Iceberg",
+   "Terraform"
+  ]
+ },
+ {
+  "id": 17,
+  "text": "Senior Frontend Developer — Dublin\n\nWe need someone with 5+ years of professional experience who has built production applications with React and TypeScript. Required: accessible HTML/CSS, browser testing with Playwright, and integration with REST APIs. Experience with Next.js and GraphQL is welcome.",
+  "vague": false,
+  "must": [
+   "React",
+   "TypeScript",
+   "HTML",
+   "CSS",
+   "Playwright",
+   "REST API"
+  ],
+  "nice": [
+   "Next.js",
+   "GraphQL"
+  ]
+ },
+ {
+  "id": 18,
+  "text": "ML Engineer, Seoul\n\nRequired qualifications:\n\n- 3+ years developing machine-learning systems in Python\n- Train and evaluate models with PyTorch\n- Deploy inference services using FastAPI\n- Use Docker and automated tests in a production workflow\n\nPreferred: MLflow, NVIDIA Triton. Master’s degree in computer science, statistics, or a related field preferred.",
+  "vague": false,
+  "must": [
+   "Python",
+   "PyTorch",
+   "FastAPI",
+   "Docker",
+   "automated tests"
+  ],
+  "nice": [
+   "MLflow",
+   "NVIDIA Triton"
+  ]
+ },
+ {
+  "id": 19,
+  "text": "Infrastructure Engineer | Austin, US\n\nYou’ll operate services for a global media company. Required experience: Linux administration, AWS, Terraform, and Kubernetes. You must have written Go tooling and maintained CI workflows (GitHub Actions or GitLab CI). On-call experience is part of the role.\n\nHelpful: Prometheus, Rust.",
+  "vague": false,
+  "must": [
+   "Linux",
+   "AWS",
+   "Terraform",
+   "Kubernetes",
+   "Go",
+   "CI",
+   "GitHub Actions",
+   "GitLab CI"
+  ],
+  "nice": [
+   "Prometheus",
+   "Rust"
+  ]
+ },
+ {
+  "id": 20,
+  "text": "Software Engineer, Mexico City\n\nA small team at a travel company is rebuilding its booking service. We need 2+ years of experience with Ruby and Rails, plus hands-on work designing REST APIs and relational databases. We use PostgreSQL, RSpec for automated tests, and Docker for local development; experience with all three is required.\n\nNice to have: Redis and CI.",
+  "vague": false,
+  "must": [
+   "Ruby",
+   "Ruby on Rails",
+   "REST API",
+   "PostgreSQL",
+   "RSpec",
+   "automated tests",
+   "Docker"
+  ],
+  "nice": [
+   "Redis",
+   "CI"
+  ]
+ }
+]

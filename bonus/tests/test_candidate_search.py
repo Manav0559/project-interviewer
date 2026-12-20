@@ -88,7 +88,7 @@ def repo_routes(login, name, files=GOOD, contributors=None, days=range(0, 80, 2)
 
 def item(full, kind="User", fork=False):
     return {"full_name": full, "owner": {"login": full.split("/")[0], "type": kind}, "fork": fork, "archived": False,
-            "language": "Python", "size": 100, "description": "mail me at x@example.org"}
+            "language": "Python", "size": 100, "created_at": "2026-01-01T00:00:00Z", "pushed_at": "2026-04-01T00:00:00Z", "description": "mail me at x@example.org"}
 
 
 def base(*people):
@@ -164,6 +164,8 @@ def test_only_code_that_uses_a_skill_shows_it():
     assert skills.scan(files)[0] == {}
     found = skills.scan([("s.py", "import os\nfrom flask import Flask\n@app.route('/x')\n"), ("test_s.py", "def test_x():\n"), ("s.js", "const e = require('express')\n"),
                          ("m.go", 'import (\n\t"github.com/jackc/pgx/v5"\n)\n')])[0]
+    assert "automated tests" not in skills.scan([("app/main.py", "def test_conn(req):\n")])[0]
+    assert skills.scan([("a/test_x.py", "import flask\n"), ("z.py", "import flask\n")])[0]["Flask"][0][0] == "z.py"
     assert found["Flask"] == [("s.py", 2)] and found["REST API"] == [("s.py", 3)] and "automated tests" in found and "Express" in found and found["PostgreSQL"] == [("m.go", 2)]
 
 
@@ -254,7 +256,7 @@ def test_limit_used_up_keeps_what_was_checked():
     with online([(r"/bob/app/tarball", last)] + base("alice", "bob")) as gh:
         res = cs.run(JD, gh)
         assert [p["login"] for p in res["people"]] == ["alice"] and res["not_checked"] == 1 and "GITHUB_TOKEN" in res["stopped"]
-        assert gh.kept("bob/app@%s | scan 3 " % SHA)                 # the last answer was kept before stopping
+        assert gh.kept("bob/app@%s | scan 4 " % SHA)                 # the last answer was kept before stopping
 
 
 def test_short_waits_are_waited():

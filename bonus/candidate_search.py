@@ -56,18 +56,25 @@ def queries(plan, since):
     return out[:9]
 
 
+def _days(item):
+    """Days between creation and last push: a repository younger than MIN_DAYS is read last."""
+    a, b = (datetime.date.fromisoformat(item[k][:10]) for k in ("created_at", "pushed_at"))
+    return (b - a).days
+
+
 def _repos(body, last):
     items = body["items"] if isinstance(body, dict) else body
-    return [[i["owner"]["login"], i["full_name"]] for i in items
+    return [[i["owner"]["login"], i["full_name"], _days(i)] for i in items
             if i["owner"]["type"] == "User" and not i["fork"] and not i["archived"]]
 
 
 def search(gh, plan, since, notes, per_query=30):
     """{login: [repository, matched by the most queries first]}, people matched by the most queries first."""
-    found, failed, qs = {}, 0, queries(plan, since)
+    found, age, failed, qs = {}, {}, 0, queries(plan, since)
     for text in qs:
         try:
-            for login, full in gh.get("/search/repositories?" + urllib.parse.urlencode({"q": text, "sort": "updated", "per_page": per_query}), "repos", _repos):
+            for login, full, days in gh.get("/search/repositories?" + urllib.parse.urlencode({"q": text, "sort": "updated", "per_page": per_query}), "repos 2", _repos):
+                age[full] = days
                 r = found.setdefault(login, {})
                 r[full] = r.get(full, 0) + 1
         except Failed as e:
@@ -76,7 +83,7 @@ def search(gh, plan, since, notes, per_query=30):
     if qs and failed == len(qs):
         raise OutOfRequests("every search query failed")
     order = sorted(found, key=lambda l: (-max(found[l].values()), -len(found[l]), l.lower()))
-    return {l: sorted(found[l], key=lambda f: (-found[l][f], f.lower())) for l in order}
+    return {l: sorted(found[l], key=lambda f: (age[f] < MIN_DAYS, -found[l][f], f.lower())) for l in order}
 
 
 # ---------------------------------------------------------------- step 3: verify
@@ -149,7 +156,7 @@ def read_repo(gh, login, full, wanted, names=()):
         if info[1] or info[2].lower() != login.lower():
             return dict(out, authorship="no", reason="a fork, or owned by someone else")
         sha = gh.get("/repos/%s/commits/%s" % (full, q(info[0], safe="")), "sha", lambda b, l: b["sha"])
-        found, lines = gh.source(full, sha, "scan 3 " + ",".join(names), lambda files: _scan(files, names))
+        found, lines = gh.source(full, sha, "scan 4 " + ",".join(names), lambda files: _scan(files, names))
         out["authorship"], out["reason"] = authorship(gh, login, full, sum(lines.values()))
         if out["authorship"] == "no":
             return out
@@ -210,7 +217,7 @@ def decide(plan, repos):
 
 
 def _more(body, last):
-    return [[i["full_name"], i["language"], i["size"]] for i in body or [] if not i["fork"] and not i["archived"]]
+    return [[i["full_name"], i["language"], i["size"], _days(i)] for i in body or [] if not i["fork"] and not i["archived"]]
 
 
 def check_person(gh, login, matched, plan):
@@ -226,10 +233,10 @@ def check_person(gh, login, matched, plan):
         if not queue and not asked:      # their other recent repositories, those in a wanted language first
             asked = True
             try:
-                rows = gh.get("/users/%s/repos?sort=pushed&type=owner&per_page=30" % q(login), "more", _more)
+                rows = gh.get("/users/%s/repos?sort=pushed&type=owner&per_page=30" % q(login), "more 2", _more)
                 langs = set(wanted) & set(skills.LANGS)
                 rows = [r for r in rows if r[0] not in matched and 30 <= r[2] <= 40000]
-                queue = [r[0] for r in sorted(rows, key=lambda r: r[1] not in langs)]
+                queue = [r[0] for r in sorted(rows, key=lambda r: (r[3] < MIN_DAYS, r[1] not in langs))]
             except Failed as e:
                 repos.append({"repository": "https://github.com/" + login, "shown": {}, "others": [], "authorship": "unknown", "reason": "not checked: %s" % e})
                 break

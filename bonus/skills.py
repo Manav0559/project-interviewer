@@ -151,6 +151,8 @@ AMBIGUOUS = {"Go", "C", "R", "Swift", "Rust", "Ruby", "Dart", "Julia", "Express"
              "Node.js", "Gin", "Spark", "Angular", "automated tests", "Docker", "Jest", "Scala", "Azure"}
 # a skill that another one already proves (PostgreSQL code is also SQL work only when a query is there, so it is not listed)
 MIN_LINES = 100
+TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|(^|/)(test_[^/]*|[^/]*_test|conftest)\.\w+$|\.(test|spec)\.\w+$|Tests?\.(java|kt|cs|swift|php)$", re.I)
+SIDE_FILE = re.compile(r"(^|/)(migrations?|alembic|examples?|scripts?|docs?)/", re.I)      # shown last: application code says more
 NOT_OWN = re.compile(r"(^|/)(node_modules|bower_components|vendor|third[_-]?party|external|deps|dist|build|out|target|\.?venv|env|"
                      r"site-packages|Pods|generated|__generated__|\.next|public/lib|static/(?:lib|vendor|admin))/|"
                      r"\.min\.(js|css)$|\.(pb|g|generated|freezed)\.\w+$|_pb2(_grpc)?\.py$|\.d\.ts$", re.I)
@@ -198,10 +200,12 @@ def scan(files):
                 if prx is not None and not prx.search(path) or exts is not None and ext not in exts:
                     continue
                 hit = 0 if lrx is None else next((i for i, r in enumerate(rows, 1) if len(r) < 2000 and lrx.search(r)), None)
+                if hit is not None and skill == "automated tests" and ext == ".py" and not TEST_FILE.search(path):
+                    hit = None          # a helper named test_connection() is not a test
                 if hit is not None:
                     found.setdefault(skill, []).append((path, hit))
                     break
     for lang, n in lines.items():
         if n >= MIN_LINES:
             found[lang] = [(p, 0) for _, p in sorted(per_lang[lang])]
-    return {k: v[:8] for k, v in found.items()}, lines
+    return {k: sorted(v, key=lambda e: (bool(TEST_FILE.search(e[0])), bool(SIDE_FILE.search(e[0]))))[:8] for k, v in found.items()}, lines

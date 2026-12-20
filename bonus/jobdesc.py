@@ -155,7 +155,6 @@ def _prose(text):
     for s in re.split(r"(?<=[.!?])\s+|\n+", text):
         s = s.strip(" -*#")
         if s and (skills_in(s) or _ASKS.search(s) and other_names(s)):
-            body = (m.group(1) if m else text).strip(" .")
         for part in re.split(r";\s+", s):
                 out.append((part, not NICE.search(part)))
     return out

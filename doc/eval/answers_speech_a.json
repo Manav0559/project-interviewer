@@ -1,0 +1,284 @@
+{
+ "candidate_01/n01": {
+  "second_language": "It is small browser game where you steer raft down the Tlawng, dodge rocks and drifting logs, and collect lanterns for points. You use keyboard or touch input, get three lives and a score with best score saved in browser, and can replay river with its seed.",
+  "mixed": "Ye ek small browser game hai jahan raft ko Tlawng mein steer karte ho, rocks aur drifting logs dodge karke points ke liye lanterns collect karte ho. Keyboard ya touch input dete ho; teen lives, score aur browser mein saved best score milta hai, aur seed se river replay kar sakte ho.",
+  "transcribed": "uh its a small browser game where you steer a raft down the tl wong dodge rocks and drifting logs and collect lanterns for points you give it keyboard or touch input and get a run with three lives a score and a best score saved in the browser you can also replay a river with its seed",
+  "terse": "Steer a raft, dodge obstacles, collect lanterns, and replay seeded rivers."
+ },
+ "candidate_01/n02": {
+  "second_language": "On lab PCs, I saw raft and rocks moving more than twice fast as on my machine. I moved world once each animation frame, so 144 Hz monitor advanced it much more often; changing movement to pixels per second and stepping world in 1/60-second chunks fixed it.",
+  "mixed": "Lab PCs par notice kiya raft aur rocks meri machine se twice se zyada fast move kar rahe the. Main world ko har animation frame mein ek baar move karta tha, toh 144 Hz monitor usko zyada advance karta. Movement pixels per second mein karke world ko 1/60-second chunks mein step kiya, toh fix ho gaya.",
+  "transcribed": "i noticed it on the lab pcs the raft and rocks were moving more than twice as fast as they did on my machine id moved the world once per animation frame so a one forty four hertz monitor advanced it far more often changing movement to pixels per second and stepping the world in one sixtieth second chunks fixed that",
+  "terse": "Frame-based movement ran too fast; fixed it with timed pixel steps."
+ },
+ "candidate_01/n03": {
+  "second_language": "While adding world tests, I put two rocks near bottom so one would be removed. This showed bug: splicing first rock shifted next into its place, then loop increment skipped it for one step. I changed to move all first and filter rocks leaving screen.",
+  "mixed": "World tests add karte time maine bottom ke paas do rocks rakhe, taaki ek remove ho. Bug yahan dikha: first rock splice hua toh next uski jagah shift hua, phir loop increment ne usko ek step skip kar diya. Maine sabko pehle move karke screen se bahar wale filter kiye.",
+  "transcribed": "i was adding world tests and put two rocks near the bottom so one would be removed that exposed the bug splicing the first rock out of the array shifted the next one into its place then the loop increment skipped it for a step i changed it to move them all first and filter the ones that had left the screen",
+  "terse": "Removing a rock skipped the next; now I move all, then filter."
+ },
+ "candidate_01/n04": {
+  "second_language": "One hit ending the run felt too punishing, especially when rows get faster, so I changed it to three lives. Extra cost was making collisions stateful: a hit must consume one life and give raft a short safe period, or one rock could take all three immediately.",
+  "mixed": "Ek hit mein run end hona kaafi punishing lagta tha, especially rows faster hote hain, toh maine three lives kiya. Extra cost collision ko stateful banana tha: hit par ek life use ho aur raft ko short safe period mile, warna ek rock teeno turant le sakta tha.",
+  "transcribed": "one hit ending the run felt too punishing especially as the rows get faster so i changed it to three lives the extra cost was making collisions stateful a hit now needs to consume one life and give the raft a short safe period or a single rock could take all three immediately",
+  "terse": "Three lives felt fairer, but collisions needed a brief safe period."
+ },
+ "candidate_01/n05": {
+  "second_language": "The animation loop in main calls stepWorld with fixed time step. Each call moves raft, advances distance and time, creates rows when river reaches next row marker, then moves rocks and lanterns, checks collisions, updates lives or score, and removes objects passed the screen. Keeping it in world.js made testing easier without canvas.",
+  "mixed": "main ka animation loop fixed time step ke saath stepWorld call karta hai. Har call raft move karta hai, distance aur time advance karta hai, next row marker par rows create karta hai, phir rocks aur lanterns move, collisions check, lives ya score update, aur screen se nikle objects remove karta hai. world.js mein rakhne se canvas ke bina test easy hua.",
+  "transcribed": "the animation loop in main calls step world with the fixed time step each call moves the raft advances distance and time creates rows when the river reaches the next row marker then moves rocks and lanterns checks collisions updates lives or score and removes objects that have passed the screen keeping that in world jay ess made it much easier to test without involving the canvas",
+  "terse": "stepWorld handles movement, rows, collisions, scoring, and cleanup without canvas."
+ },
+ "candidate_01/n06": {
+  "second_language": "The game is local in browser, so it doesn’t currently have server handling multiple players; scores and runs live on each person’s device. I’d keep simulation client-side but add small backend for accounts and score submission, with validation so people cannot post arbitrary high scores.",
+  "mixed": "Game browser mein local chalta hai, toh abhi multiple players handle karne wala server nahi hai; scores aur runs har person ke device par rehte hain. Simulation client-side rakhunga, accounts aur score submission ke liye small backend add karunga, aur validation rakhunga taaki koi arbitrary high scores post na kare.",
+  "transcribed": "the game itself is local in the browser so it doesnt currently have a server handling multiple players the first real limit would be that scores and runs live on each persons device id keep the simulation client side but add a small back end for accounts and score submission with validation so people cant just post arbitrary high scores",
+  "terse": "Runs stay local; a backend would need accounts and validated scores."
+ },
+ "candidate_01/n07": {
+  "second_language": "I haven’t used SQL in Tlawng Raft or selfchat: game keeps best score in localStorage, and selfchat stores notes in a JSON-lines file. I’d need to build database experience separately; I wouldn’t claim these projects had joins or relational schema design.",
+  "mixed": "Tlawng Raft ya selfchat mein maine SQL use nahi kiya: game best score localStorage mein rakhta hai, aur selfchat notes JSON-lines file mein store karta hai. Database experience alag se build karna padega; in projects mein joins ya relational schema design tha, aisa claim nahi karunga.",
+  "transcribed": "i havent used sequel in tl wong raft or self chat the game keeps its best score in local storage and self chat stores notes in a jay son lines file id need to build that database experience separately i wouldnt claim these projects involved joins or relational schema design",
+  "terse": "No SQL here: localStorage for the game, JSON-lines for selfchat."
+ },
+ "candidate_01/n08": {
+  "second_language": "I had a save cut off, and next note I wrote got stuck to damaged JSON, so neither line read properly. I changed store to append one JSON object per line and check before writing if file ends in newline; if not, I start new note on fresh line.",
+  "mixed": "Mera ek save cut off ho gaya, aur next note damaged JSON ke saath chipak gaya, toh dono lines properly read nahi hui. Store ko one JSON object per line append karne ke liye change kiya, aur write se pehle check hota hai file newline par end hai ya nahi; nahi toh fresh line se note start karta hai.",
+  "transcribed": "i had a save get cut off and the next note i wrote ended up stuck to that damaged jay son so neither line could be read properly i changed the store to append one jay son object per line and before writing check whether the file ends in a new line if it doesnt i start the new note on a fresh line",
+  "terse": "A damaged save joined notes; I now check newlines before appending."
+ },
+ "candidate_01/n09": {
+  "second_language": "Closest ETL example is selfchat’s import-old command: it reads old JSON list, takes each note’s text and time, and writes through new JSONL store. It’s small one-off migration, not restartable pipeline; I’d add checkpoint or duplicate protection before a large file.",
+  "mixed": "Closest ETL example selfchat ka import-old command hai: old JSON list read karta hai, har note ka text aur time leta hai, aur new JSONL store se write karta hai. Ye small one-off migration hai, restartable pipeline nahi; large file par use karne se pehle checkpoint ya duplicate protection add karta.",
+  "transcribed": "the closest e t l example is self chat import old command it reads the old jay son list takes each notes text and time and writes it through the new jay son el store its a small one off migration rather than a restartable pipeline and id add a checkpoint or duplicate protection before using it on a large file",
+  "terse": "selfchat import-old migrates JSON notes; it needs checkpointing for scale."
+ },
+ "candidate_01/n10": {
+  "second_language": "I was adding commands and found hand-reading sys.argv made CLI awkward to extend. I moved it into package with argparse subcommands, so say, log, pin, export and others define their arguments; cost was more setup and changing how it launches.",
+  "mixed": "Commands add kar raha tha aur sys.argv ko manually read karna CLI extend karne mein awkward ho raha tha. Maine argparse subcommands wala package banaya, jahan say, log, pin, export apne arguments define karte hain; thoda extra setup aur launch ka tareeka change karna cost tha.",
+  "transcribed": "i was adding commands and found hand reading sys arg v was making the c l i awkward to extend i moved it into a package with arg parse sub commands so say log pin export and the others each define their own arguments the cost was a little more setup and changing how its launched",
+  "terse": "argparse subcommands made new CLI commands easier to add."
+ },
+ "candidate_01/n11": {
+  "second_language": "First version rewrote one big JSON list for every new note, and one interrupted save left whole file unreadable. I switched to append-only JSONL log, including pin and delete operations as records; tradeoff is replaying log gets longer, and broken final line needs careful handling.",
+  "mixed": "First version har new note ke liye ek big JSON list rewrite karta tha, aur interrupted save se poori file unreadable ho gayi. Maine append-only JSONL log kiya, pin aur delete operations bhi records hain; tradeoff ye hai log replay bada hota jaata hai, aur broken final line carefully handle karni padti hai.",
+  "transcribed": "the first version rewrote one big jay son list for every new note and one interrupted save left the whole file unreadable i switched to an append only jay son el log including pin and delete operations as records the tradeoff is replaying that log takes longer as it grows and a broken final line still needs careful handling",
+  "terse": "JSONL avoids full rewrites, though replay slows and broken endings need care."
+ },
+ "candidate_01/n12": {
+  "second_language": "For data-quality thinking, raft gave me deterministic seeds and world tests, so I could reproduce bad river and check properties like rocks moving each step and raft staying within banks. It’s not general missing-values or type-validation pipeline; I’d add explicit validation for external data.",
+  "mixed": "Data-quality thinking ke liye raft mein deterministic seeds aur world tests the, toh bad river reproduce karke check kar sakta tha ki rocks har step move karein aur raft banks ke andar rahe. Ye general missing-values ya type-validation pipeline nahi hai; external data aaye toh explicit validation add karunga.",
+  "transcribed": "for data quality thinking the raft gave me deterministic seeds and world tests so i could reproduce a bad river and check properties like rocks moving every step and the raft staying within the banks thats not a general missing values or type validation pipeline though id add explicit validation if the game started loading external data",
+  "terse": "Seeds and world tests check game properties, not general data validation."
+ },
+ "candidate_01/n13": {
+  "second_language": "build_parser creates top-level selfchat parser, adds global file option, then registers subparsers for commands like say, log, and export. Each subparser declares its flags and stores handler function; main parses arguments and calls handler with a Store.",
+  "mixed": "build_parser top-level selfchat parser create karta hai, global file option add karta hai, phir say, log, export jaise commands ke subparsers register karta hai. Har subparser apne flags declare karke handler function store karta hai; main arguments parse karke Store ke saath handler call karta hai.",
+  "transcribed": "build parser creates the top level self chat parser adds the global file option then registers sub parsers for commands like say log and export each sub parser declares its own flags and stores the handler function main parses the arguments and calls that handler with a store",
+  "terse": "build_parser registers command parsers; main calls the selected handler with Store."
+ },
+ "candidate_01/n14": {
+  "second_language": "Selfchat is my best example: import-old reads JSON list and writes notes in newer JSONL format, while export turns notes into Markdown. I added tests around those paths; I’d now make import safer to rerun, since it gives imported notes new IDs each time.",
+  "mixed": "Selfchat mera best example hai: import-old JSON list read karke notes newer JSONL format mein write karta hai, aur export notes ko Markdown banata hai. In paths ke tests add kiye; ab import ko rerun-safe banaunga, kyunki har baar imported notes ko new IDs milte hain.",
+  "transcribed": "self chat is my best example import old reads a jay son list and writes the notes into the newer jay son el format while export turns the notes into markdown i added tests around those paths id now make the import safer to rerun since it currently gives imported notes new ids each time",
+  "terse": "selfchat migrates and exports notes; repeated imports currently create new IDs."
+ },
+ "candidate_01/n15": {
+  "second_language": "At a hundred times size, selfchat JSONL file would be slow because every read replays whole log, and append path can leave partial last line if process dies mid-write. I’d move canonical data to SQLite with transactions and keep import/export for portability.",
+  "mixed": "Hundred times size par selfchat JSONL slow hoga, kyunki har read poora log replay karta hai, aur process mid-write band ho toh append path partial last line chhod sakta hai. Canonical data SQLite transactions mein le jaunga, import/export portability ke liye rakhunga.",
+  "transcribed": "at a hundred times the size self chat jay son el file would be slow because every read replays the whole log and the current append path can still leave a partial last line if the process dies mid write id move the canonical data to sequel lite with transactions and keep the import export commands for portability",
+  "terse": "Large logs replay slowly; SQLite transactions would suit the canonical data."
+ },
+ "candidate_01/n16": {
+  "second_language": "I haven’t designed relational tables in these projects: Tlawng Raft uses localStorage, and selfchat uses JSONL file. I understand kind of model I’d want for notes and tags, but I haven’t implemented it here.",
+  "mixed": "In projects mein relational tables design nahi kiye: Tlawng Raft localStorage use karta hai, aur selfchat JSONL file. Notes aur tags ke liye kaisa model chahiye samajhta hoon, par yahan implement nahi kiya.",
+  "transcribed": "i havent designed relational tables in these projects tl wong raft uses local storage and self chat uses a jay son el file i understand the kind of model id want for notes and tags but id be honest that i havent implemented it here",
+  "terse": "I haven’t implemented relational tables in these projects."
+ },
+ "candidate_01/n17": {
+  "second_language": "I haven’t scheduled jobs with cron in these projects. Closest is raft’s npm check script, which runs checks on demand; I’d put it into CI workflow so tests run automatically on each change instead of describing it as scheduled job.",
+  "mixed": "In projects mein cron se jobs schedule nahi kiye. Closest raft ka npm check script hai, jo demand par checks chalata hai; tests har change par automatically chalane ke liye CI workflow mein daalunga, usko scheduled job nahi bolunga.",
+  "transcribed": "i havent scheduled jobs with cron in these projects the closest thing is the rafts n p m check script which runs the checks on demand id put that into a c i workflow so tests run automatically on each change rather than describing it as a scheduled job",
+  "terse": "No cron; the raft check script runs on demand, not a schedule."
+ },
+ "candidate_02/n01": {
+  "second_language": "Campus Eats is small canteen-ordering backend: student can browse or search menu, place order, and pay from wallet; staff can update its status and student gets inbox message. Client sends form data and gets JSON back, with amounts in paise.",
+  "mixed": "Campus Eats ek small canteen-ordering backend hai: student menu browse ya search karke order place karta hai aur wallet se pay karta hai; staff status update kar sakta hai aur student ko inbox message milta hai. Client form data bhejta hai, JSON paata hai, amounts paise mein hote hain.",
+  "transcribed": "campus eats is a small canteen ordering back end a student can browse or search the menu place an order and pay from a wallet staff can update its status and the student gets an inbox message the client sends form data and gets jay son back with amounts represented in paise",
+  "terse": "Students order and pay; staff update status, and inbox messages notify students."
+ },
+ "candidate_02/n02": {
+  "second_language": "The pieces are under src/campuseats: MenuRepository reads CSV, MenuSearch filters it, OrderService builds orders, and PaymentService debits Wallet. InboxNotifier handles messages, and ApiServer connects services to HTTP endpoints; we kept JDK classes because external jars weren’t allowed in lab.",
+  "mixed": "src/campuseats ke andar pieces hain: MenuRepository CSV read karta hai, MenuSearch filter karta hai, OrderService orders banata hai, PaymentService Wallet debit karta hai. InboxNotifier messages handle karta hai, ApiServer services ko HTTP endpoints se connect karta hai; lab mein external jars allowed nahi the, isliye JDK classes use ki.",
+  "transcribed": "the pieces are under source camp u eats menu repository reads the c s v menu search filters it order service builds orders and payment service debits the wallet inbox notifier handles messages and api server connects those services to the h t t p endpoints we kept it on j d k classes because we couldnt use external jars in the lab",
+  "terse": "Services separate menu, orders, payments, inbox, and HTTP endpoint work."
+ },
+ "candidate_02/n03": {
+  "second_language": "I mainly handled inbox-notification side: InboxNotifier stores messages and tracks unread counts, and I added GET /notifications/{student} to return both. I passed notifier into ApiServer and wired route; I synchronized methods because order updates and inbox reads can happen on different request threads.",
+  "mixed": "Maine mainly inbox-notification side handle ki: InboxNotifier messages store karta aur unread counts track karta hai, aur maine GET /notifications/{student} add kiya jo dono return karta hai. Notifier ApiServer mein pass karke route wire kiya; methods synchronize kiye kyunki order updates aur inbox reads different request threads par ho sakte hain.",
+  "transcribed": "i mainly handled the inbox notification side inbox notifier stores messages and tracks unread counts and i added get notifications student to return both i had to pass the notifier into api server and wire the route i also synchronized its methods because order updates and inbox reads can happen on different request threads",
+  "terse": "I added the inbox endpoint and synchronized unread-message tracking."
+ },
+ "candidate_02/n04": {
+  "second_language": "GET /menu/search calls MenuSearch.search with text and filters. It lowercases and trims query, returns nothing if there’s no query or filter, scans menu, applies vegetarian, max-price, and exact-category filters, then groups results: name prefixes first, other name matches second, category matches last.",
+  "mixed": "GET /menu/search text aur filters ke saath MenuSearch.search call karta hai. Query lowercase aur trim hoti hai; query ya filter nahi ho toh empty result. Menu scan karke vegetarian, max-price, exact-category filters lagte hain, phir name prefix pehle, other name match second, category match last group hota hai.",
+  "transcribed": "get menu search calls menu search dot search with the text and filters it lowercases and trims the query returns nothing if theres no query or filter scans the menu applies vegetarian max price and exact category filters then groups results so name prefixes come first other name matches second and category matches last",
+  "terse": "Search trims and filters, ranking name prefixes before other matches."
+ },
+ "candidate_02/n05": {
+  "second_language": "First concern is orders, wallets, and inboxes are all in memory, so restart loses data, and shared mutable state needs synchronization under concurrent requests. I’d move orders and balances into database and make payment plus order creation transactional; I’d also add authentication because API trusts student ID in request.",
+  "mixed": "Pehli concern hai orders, wallets aur inboxes memory mein hain, toh restart par data lost hota hai, aur concurrent requests mein shared mutable state ko synchronization chahiye. Orders aur balances database mein le jaake payment plus order creation transactional banaunga; authentication bhi add karunga, kyunki API request ka student ID trust karta hai.",
+  "transcribed": "the first concern is that orders wallets and inboxes are all in memory so a restart loses the data and shared mutable state needs careful synchronization under concurrent requests id move orders and balances into a database and make payment plus order creation transactional id also add authentication since the current api trusts the student i d in the request",
+  "terse": "In-memory data, concurrency, and trusted student IDs are the main concerns."
+ },
+ "candidate_02/n06": {
+  "second_language": "I noticed split wasn’t balancing to original amount when, for example, small total shared three ways. Integer division leaves remainder paise, so I sorted names and gave one extra paisa to first few people; result is deterministic and shares add exactly.",
+  "mixed": "Maine notice kiya split original amount se balance nahi ho raha tha, jaise small total ko three ways share karne par. Integer division remainder paise chhodta hai, toh names sort karke pehle kuch logon ko ek extra paisa diya; result deterministic hai aur shares exact add hote hain.",
+  "transcribed": "i noticed the split wasnt balancing to the original amount when for example a small total had to be shared three ways integer division leaves remainder paise so i sorted the names and gave one extra paisa to the first few people that makes the result deterministic and the shares add back up exactly",
+  "terse": "Sorted names receive leftover paise, so split totals stay exact."
+ },
+ "candidate_02/n07": {
+  "second_language": "Campus Eats has focused unit tests for menu loading and search, orders, payments, and notifications, run through our small TestRunner because lab had no JUnit jars. For example payment tests cover insufficient balance; I’d add automated HTTP-level tests, since we tested that layer by hand with curl.",
+  "mixed": "Campus Eats mein menu loading/search, orders, payments aur notifications ke focused unit tests hain. Lab mein JUnit jars nahi the, toh small TestRunner se chalaye. Payment tests insufficient balance cover karte hain; HTTP-level automated tests add karunga, kyunki woh layer humne curl se manually test ki.",
+  "transcribed": "campus eats has focused unit tests for menu loading and search orders payments and notifications run through our small test runner because the lab had no j unit jars for example the payment tests cover insufficient balance id add automated h t t p level tests since we tested that layer by hand with curl",
+  "terse": "Unit tests cover services; HTTP behavior was checked manually with curl."
+ },
+ "candidate_02/n08": {
+  "second_language": "balances first creates zero balance for everyone who paid or is named in shared-by list. For each expense it uses listed sharers, or everyone if list is empty, divides paise evenly and distributes remainder in sorted-name order; then credits payer full amount. settle calls it to make payments bring balances to zero.",
+  "mixed": "balances pehle har payer ya shared-by list mein named person ke liye zero balance banata hai. Har expense mein listed sharers use hote hain, ya list empty ho toh sab; paise evenly divide karke remainder sorted-name order mein distribute hota hai, phir payer ko full amount credit hota hai. settle isse payments banata hai taaki balances zero ho.",
+  "transcribed": "balances first creates a zero balance for everyone who paid or is named in a shared by list for each expense it uses the listed sharers or everyone if the list is empty divides the paise evenly and distributes the remainder in sorted name order then it credits the payer for the full amount settle calls it to generate payments that bring balances back to zero",
+  "terse": "balances divides expenses among sharers; settle creates payments to zero balances."
+ },
+ "candidate_02/n09": {
+  "second_language": "Campus Eats is my clearest Java example: API and services use classes such as MenuItem, OrderService, Wallet, and PaymentService, with collections holding menu and in-memory state. I’d improve persistence and concurrency, but class boundaries kept features manageable for JDK 17 lab project.",
+  "mixed": "Campus Eats mera clearest Java example hai: API aur services MenuItem, OrderService, Wallet, PaymentService jaise classes use karte hain, collections menu aur in-memory state hold karte hain. Persistence aur concurrency improve karunga, par JDK 17 lab project mein class boundaries se features manageable rahe.",
+  "transcribed": "campus eats is my clearest java example the api and services use classes such as menu item order service wallet and payment service with collections holding the menu and in memory state id improve the persistence and concurrency story but for the j d k seventeen lab project the class boundaries kept the features manageable",
+  "terse": "Campus Eats uses clear Java classes; persistence and concurrency need improvement."
+ },
+ "candidate_02/n10": {
+  "second_language": "I separated menu, order, payment, and notification responsibilities instead of putting whole canteen flow into one handler. ApiServer connects services, while OrderService and PaymentService own their rules; I’d now make dependencies and persistence boundaries clearer.",
+  "mixed": "Menu, order, payment aur notification responsibilities alag rakhe, poora canteen flow ek handler mein nahi dala. ApiServer services connect karta hai; OrderService aur PaymentService apne rules own karte hain. Ab dependencies aur persistence boundaries aur clear karunga.",
+  "transcribed": "i separated the menu order payment and notification responsibilities rather than putting the whole canteen flow into one handler api server connects those services while order service and payment service own their respective rules id now make the dependencies and persistence boundaries even clearer",
+  "terse": "ApiServer connects separate menu, order, payment, and notification services."
+ },
+ "candidate_02/n11": {
+  "second_language": "The ledger currently keeps all expenses in a list and walks them to calculate balances, so hundred times input means more memory and repeated full scans. I’d store expenses in database, aggregate by participant where possible, and stream CSV input instead of loading all at once.",
+  "mixed": "Ledger abhi saare expenses list mein rakhta hai aur balances calculate karne ke liye walk karta hai, toh hundred times input par more memory aur repeated full scans lagenge. Expenses database mein store karke participant-wise aggregate karunga jahan possible ho, aur CSV ko ek saath load karne ke badle stream karunga.",
+  "transcribed": "the ledger currently keeps all expenses in a list and walks them to calculate balances so a hundred times the input means more memory and repeated full scans id store expenses in a database aggregate by participant where possible and stream c s v input instead of loading everything at once",
+  "terse": "A larger ledger needs database aggregation and streamed CSV input."
+ },
+ "candidate_02/n12": {
+  "second_language": "Campus Eats uses JDK’s HttpServer, with GET routes for menu and POST routes for creating orders or paying. Requests are form-encoded and replies JSON; API distinguishes bad input and payment failure, but I’d add automated HTTP tests and tighten status behavior as I extend it.",
+  "mixed": "Campus Eats JDK ka HttpServer use karta hai, menu ke liye GET routes aur orders create ya payment ke liye POST routes. Requests form-encoded, replies JSON hain; API bad input aur payment failure distinguish karta hai, par extend karte hue automated HTTP tests aur status behavior tighten karunga.",
+  "transcribed": "campus eats uses the j d k s h t t p server with get routes for things like the menu and post routes for creating orders or paying requests are form encoded and replies are jay son the api distinguishes bad input and payment failure but id add automated h t t p tests and tighten the status behavior as i extend it",
+  "terse": "JDK HttpServer serves form requests and JSON replies; HTTP tests are needed."
+ },
+ "candidate_02/n13": {
+  "second_language": "I haven’t used SQL in Campus Eats; menu comes from CSV and orders, wallets, and inboxes stay in memory. I’d need to add relational store before claiming joins, even though database persistence is obvious next step for project.",
+  "mixed": "Campus Eats mein SQL use nahi kiya; menu CSV se aata hai aur orders, wallets, inboxes memory mein hain. Joins ka experience claim karne se pehle relational store add karna padega, though database persistence obvious next step hai.",
+  "transcribed": "i havent used sequel in campus eats the menu comes from a c s v and orders wallets and inboxes stay in memory id need to add a relational store before claiming joins even though database persistence is an obvious next step for this project",
+  "terse": "No SQL yet; menu is CSV, and other data stays in memory."
+ },
+ "candidate_02/n14": {
+  "second_language": "Campus Eats was four-person group project, and I worked on inbox endpoint and unread count. We connected it by passing InboxNotifier into ApiServer; if doing team work again, I’d agree service interfaces and review points earlier so integration wasn’t left to end.",
+  "mixed": "Campus Eats four-person group project tha, aur maine inbox endpoint aur unread count par kaam kiya. InboxNotifier ko ApiServer mein pass karke connect kiya; team work phir karun toh service interfaces aur review points pehle agree karunga, taaki integration end tak na chhodein.",
+  "transcribed": "campus eats was a four person group project and i worked on the inbox endpoint and unread count we connected it by passing inbox notifier into api server if i did the team work again id agree on the service interfaces and review points earlier so integration wasnt left to the end",
+  "terse": "I built the inbox endpoint; earlier interface agreements would help integration."
+ },
+ "candidate_03/n01": {
+  "second_language": "Parcel Tracker is small REST API for creating parcels and following their history. You send sender, recipient, route, and weight details, then get tracking code for adding events or looking up current status; you can also list parcels with filters and pagination.",
+  "mixed": "Parcel Tracker ek small REST API hai parcels create karne aur unki history follow karne ke liye. Sender, recipient, route aur weight details bhejte ho, phir tracking code milta hai events add ya current status dekhne ke liye; filters aur pagination ke saath parcels list bhi kar sakte ho.",
+  "transcribed": "parcel tracker is a small rest a p i for creating parcels and following their history you send sender recipient route and weight details then get a tracking code to use when adding events or looking up the current status you can also list parcels with filters and pagination",
+  "terse": "Create parcels, track their events and status, or list them with filters."
+ },
+ "candidate_03/n02": {
+  "second_language": "I caught it when I passed tracking code into a test that should give add_event a real parcel row ID, and SQLite still accepted event. Connection helper wasn’t enabling foreign-key enforcement; SQLite needs PRAGMA foreign_keys = ON on every connection, so I added that and a nonexistent-parcel test.",
+  "mixed": "Test mein tracking code pass kiya tha jahan add_event ko real parcel row ID milna chahiye tha, aur SQLite ne event phir bhi accept kar liya. Connection helper foreign-key enforcement enable nahi kar raha tha; har connection par SQLite ko PRAGMA foreign_keys = ON chahiye, toh maine woh aur nonexistent-parcel test add kiya.",
+  "transcribed": "i caught it when i passed a tracking code into a test that was supposed to give add event a real parcel row i d and sqlite still accepted the event the connection helper wasnt enabling foreign key enforcement sqlite needs pragma foreign keys equals on on every connection so i added that and a test for a nonexistent parcel",
+  "terse": "SQLite foreign keys were off; I enabled them per connection and tested."
+ },
+ "candidate_03/n03": {
+  "second_language": "API returned generic 400 for a status transition invalid only because parcel’s current state. I separated request errors from state conflicts: malformed input is 400, while valid request that cannot follow current status is 409; I centralized JSON error response so shape stays consistent.",
+  "mixed": "Current state ki wajah se invalid status transition par API generic 400 de raha tha. Maine request errors aur state conflicts separate kiye: malformed input ko 400, aur current status ke hisaab se valid na ho sakne wali request ko 409; JSON error response centralize kiya taaki shape consistent rahe.",
+  "transcribed": "the api was returning a generic four hundred for a status transition that was invalid only because of the parcels current state i separated request errors from state conflicts malformed input is a four hundred while a valid request that cant follow the current status is a four oh nine i also centralized the jay son error response so the shape stays consistent",
+  "terse": "Malformed requests get 400; state conflicts get 409 with consistent JSON."
+ },
+ "candidate_03/n04": {
+  "second_language": "I didn’t want `/parcels/1`, `/parcels/2`, and so on making every record trivially enumerable, so I switched public URLs to checked tracking codes. Cost was extra code to generate and validate them, translate public code to internal row ID, and update endpoints and tests.",
+  "mixed": "`/parcels/1`, `/parcels/2` se records easily enumerate ho jaate, toh public URLs ko checked tracking codes par switch kiya. Cost extra code tha codes generate aur validate karne, public code ko internal row ID se translate karne, aur endpoints plus tests update karne ka.",
+  "transcribed": "i didnt want slash parcels one slash parcels two and so on to make every record trivially enumerable so i switched public urls to checked tracking codes the cost was extra code to generate and validate them and translate between the public code and the internal row i d plus updating the endpoints and tests",
+  "terse": "Checked tracking codes make parcel URLs harder to enumerate."
+ },
+ "candidate_03/n05": {
+  "second_language": "Path splitting and if/elif blocks became awkward whenever I added endpoint, and wrong-method behavior wasn’t consistent. I pulled patterns into router.py, which made returning 405 with Allow header possible; cost is another layer and regex routes that need tests.",
+  "mixed": "Har endpoint add karte waqt path splitting aur if/elif blocks awkward ho rahe the, aur wrong-method behavior consistent nahi tha. Patterns router.py mein le gaya, jisse Allow header ke saath 405 return karna possible hua; cost ek extra layer aur test chahiye regex routes hain.",
+  "transcribed": "the path splitting and if else blocks were getting awkward every time i added an endpoint and the wrong method behavior wasnt consistent i pulled the patterns into router dot py which made it possible to return four oh five with an allow header the cost is another layer to understand and regex routes that need tests",
+  "terse": "router.py centralized routes and made 405 responses consistent."
+ },
+ "candidate_03/n06": {
+  "second_language": "get_parcel looks up parcel by tracking code and returns None if there isn’t one. For match, it converts row to dictionary, removes internal row ID from public result, loads that parcel’s events in time order, and sets status from last event; server calls it for lookups and after changes.",
+  "mixed": "get_parcel tracking code se parcel lookup karta hai, nahi mila toh None return karta hai. Match par row ko dictionary banata, public result se internal row ID hataata, parcel ke events time order mein load karta, aur last event se status set karta hai; server lookups aur changes ke baad ise call karta hai.",
+  "transcribed": "get parcel looks up a parcel by its tracking code and returns none if there isnt one for a match it converts the row to a dictionary removes the internal row i d from the public result loads that parcels events in time order and sets the status from the last event the server calls it for lookups and after parcel or event changes",
+  "terse": "get_parcel returns public parcel details with ordered events and latest status."
+ },
+ "candidate_03/n07": {
+  "second_language": "I already moved from HTTPServer to ThreadingHTTPServer because one slow client otherwise could block every request, but SQLite still serializes writes and can bottleneck under heavy updates. I’d measure contention first, add sensible busy handling, and move to PostgreSQL if workload outgrew SQLite.",
+  "mixed": "Ek slow client sab requests block kar sakta tha, isliye HTTPServer se ThreadingHTTPServer par move kiya. Lekin SQLite writes abhi bhi serialize karta hai aur heavy updates mein bottleneck ho sakta hai. Pehle contention measure karunga, sensible busy handling add karunga, workload badhe toh PostgreSQL par jaunga.",
+  "transcribed": "i already had to move from h t t p server to threading h t t p server because one slow client could otherwise block every request but sqlite still serializes writes and can become the bottleneck under heavy updates id measure the write contention first add sensible busy handling and move to post gre sequel if the workload outgrew sqlite",
+  "terse": "Threading helps requests; SQLite write contention may eventually require PostgreSQL."
+ },
+ "candidate_03/n08": {
+  "second_language": "I changed Roomsplit to keep money as integer paise because float rupees made exact splits and totals awkward. I parse rupees through Decimal at boundary, store whole paise, and format back for display; cost was converting old amount field and deciding deterministic remainder distribution.",
+  "mixed": "Float rupees se exact splits aur totals awkward hote the, isliye Roomsplit mein money integer paise rakha. Boundary par rupees Decimal se parse karta hoon, whole paise store karke display ke liye format karta hoon; old amount field convert karna aur remainder deterministic baantna cost tha.",
+  "transcribed": "i changed room split to keep money as integer paise because float rupees made exact splits and totals awkward i now parse rupees through decimal at the boundary store whole paise and format them back for display the cost was converting the old amount field and deciding how to distribute leftover paise deterministically",
+  "terse": "Roomsplit stores integer paise for exact splits and totals."
+ },
+ "candidate_03/n09": {
+  "second_language": "load returns empty ledger if file doesn’t exist; otherwise it reads JSON, ensures there’s members list, and converts legacy rupee amounts into paise. CLI calls it before working with ledger, and I kept conversion there so rest of app uses one money representation.",
+  "mixed": "File nahi ho toh load empty ledger return karta hai; warna JSON read karke members list ensure karta hai, aur legacy rupee amounts ko paise mein convert karta hai. CLI ledger par kaam se pehle ise call karta hai; conversion yahin rakhi taaki app mein money representation ek hi ho.",
+  "transcribed": "load returns an empty ledger if the file doesnt exist otherwise it reads the jay son ensures theres a members list and converts legacy rupee amounts into paise the c l i calls it before working with the ledger and i kept that conversion there so the rest of the app can use one money representation",
+  "terse": "load initializes members and converts legacy rupees to paise."
+ },
+ "candidate_03/n10": {
+  "second_language": "Parcel Tracker is clearest example: I split small Python service into modules for routing, validation, database access, storage rules, and HTTP handling. Standard-library setup kept it easy to run, but I’d add more explicit configuration and typing for a larger team.",
+  "mixed": "Parcel Tracker mera clearest example hai: small Python service ko routing, validation, database access, storage rules, aur HTTP handling modules mein split kiya. Standard-library setup se run karna easy raha, par larger team ke liye explicit configuration aur typing add karunga.",
+  "transcribed": "parcel tracker is the clearest example i split a small python service into modules for routing validation database access storage rules and h t t p handling the standard library setup kept it easy to run but id add more explicit configuration and typing if it were going to be maintained by a larger team",
+  "terse": "Parcel Tracker separates routing, validation, storage, database, and HTTP handling."
+ },
+ "candidate_03/n11": {
+  "second_language": "Parcel Tracker uses GET for listing or retrieving parcels and POST for creating parcel or adding event. Requests and replies are JSON, and I tried to distinguish malformed input with 400, missing parcels with 404, and status transition conflict with 409; I’d automate more HTTP contract tests.",
+  "mixed": "Parcel Tracker parcels list ya retrieve karne ke liye GET use karta hai, aur parcel create ya event add karne ke liye POST. Requests aur replies JSON hain; malformed input 400, missing parcel 404, status conflict 409 rakhne ki koshish ki. Ab aur HTTP contract tests automate karunga.",
+  "transcribed": "parcel tracker uses get for listing or retrieving parcels and post for creating a parcel or adding an event requests and replies are jay son and i tried to distinguish malformed input with four hundred missing parcels with four oh four and a status transition conflict with four oh nine id now automate more of the h t t p contract tests",
+  "terse": "JSON GET and POST routes distinguish malformed, missing, and conflicting requests."
+ },
+ "candidate_03/n12": {
+  "second_language": "Roomsplit stores everything in one JSON file, and ledger operations load whole document, so hundred times data would make each operation slower. I already write to temporary file and replace original so mid-write crash doesn’t truncate ledger; for larger data I’d use SQLite transactions and keep export path.",
+  "mixed": "Roomsplit sab kuch ek JSON file mein store karta hai, aur ledger operations poora document load karte hain, toh hundred times data par har operation slow hoga. Mid-write crash se ledger truncate na ho, isliye temporary file mein write karke original replace karta hoon; larger data ke liye SQLite transactions aur export path rakhunga.",
+  "transcribed": "room split stores everything in one jay son file and ledger operations load the whole document so a hundred times the data would make each operation slower i already write to a temporary file and replace the original so a mid write crash doesnt truncate the ledger for larger data id move to sqlite transactions and keep an export path",
+  "terse": "Large ledgers need SQLite; temporary-file replacement protects current writes."
+ },
+ "candidate_03/n13": {
+  "second_language": "Parcel Tracker has parcels table and events table linked by parcel_id, plus index on parcel_id, occurred_at, and id for ordered history lookups. Store uses subquery to derive each parcel’s current status from latest event; I’d add indexes after checking actual list and event queries.",
+  "mixed": "Parcel Tracker mein parcels aur events tables parcel_id se linked hain, aur ordered history lookup ke liye parcel_id, occurred_at, id par index hai. Store subquery se latest event ke basis par current status nikalta hai; actual list aur event queries check karne ke baad hi aur indexes add karunga.",
+  "transcribed": "parcel tracker has a parcels table and an events table linked by parcel i d plus an index on parcel i d occurred at and i d for ordered history lookups the store uses a subquery to derive each parcels current status from its latest event id add indexes only after checking the actual list and event queries",
+  "terse": "Two linked tables track parcels and events; an index supports ordered history."
+ },
+ "candidate_03/n14": {
+  "second_language": "I used unittest for store, validation, tracking-code, router, and API behavior. API tests start real server on free port, while store tests use in-memory database; I’d add explicit concurrent-request tests, since suite doesn’t prove threaded behavior is safe under load.",
+  "mixed": "Store, validation, tracking-code, router aur API behavior ke liye unittest use kiya. API tests free port par real server start karte hain, store tests in-memory database use karte hain; concurrent-request tests add karunga, kyunki suite load mein threaded behavior safe prove nahi karti.",
+  "transcribed": "i used unit test for store validation tracking code router and api behavior the api tests start a real server on a free port while store tests use an in memory database id add explicit concurrent request tests since the suite doesnt prove the threaded behavior is safe under load",
+  "terse": "unittest covers API and storage; concurrent load behavior still needs tests."
+ },
+ "candidate_03/n15": {
+  "second_language": "One consistency issue I fixed was stale cached parcel data: GET lookups were cached, but posting new event changed status and history. I evict that tracking code after event is saved and clear cache when server is created; separately, each threaded request gets its own SQLite connection.",
+  "mixed": "Ek consistency issue stale cached parcel data tha: GET lookups cache hote the, par new event post karne se status aur history change hoti thi. Event save ke baad tracking code evict karta hoon aur server create par cache clear; separately har threaded request ko apna SQLite connection milta hai.",
+  "transcribed": "one consistency issue i fixed was stale cached parcel data get lookups were cached but posting a new event changed the status and history i evict that tracking code after the event is saved and clear the cache when a server is created separately each threaded request gets its own sqlite connection",
+  "terse": "Saved events evict stale cache entries; each request has its own SQLite connection."
+ },
+ "candidate_03/n16": {
+  "second_language": "I tried to make README useful from first run: it shows creating parcel, reusing tracking code, listing by status, running demo and tests, and finding API reference. I also made commits describe behavior change, not just files; I’d document concurrency and operational limits more explicitly now.",
+  "mixed": "First run se README useful ho, isliye parcel create karna, tracking code reuse, status se list, demo aur tests run, aur API reference dhoondhna dikhaya. Commits mein sirf files nahi, behavior change describe kiya; ab concurrency aur operational limits aur clearly document karunga.",
+  "transcribed": "i tried to make the read me useful from the first run it shows how to create a parcel reuse its tracking code list by status run the demo and tests and find the api reference i also made commits describe the behavior change not just the files id now document concurrency and operational limits more explicitly",
+  "terse": "README covers first run and API; commits describe behavior changes."
+ }
+}

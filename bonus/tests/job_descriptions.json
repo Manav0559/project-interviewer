@@ -1,0 +1,221 @@
+[
+ {
+  "id": 1,
+  "text": "Senior Software Engineer\n\nWe're looking for a passionate team player who thrives in a fast-paced environment. You’ll help us build innovative, scalable solutions using modern technologies. Strong communication and a growth mindset are essential. If you love solving problems and making an impact, we'd like to hear from you.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 2,
+  "text": "What you bring\n- A can-do attitude\n- Excellent communication skills\n- Comfort with ambiguity\n- A desire to learn and grow\n\nYou'll work with modern technologies to create impactful products. Experience with Python is a plus.",
+  "vague": true,
+  "must": [],
+  "nice": [
+   "Python"
+  ]
+ },
+ {
+  "id": 3,
+  "text": "Seeking a developer who can go above and beyond, collaborate across teams, and bring a spark of creativity. You'll help us build and improve our platform with the latest tools. We value ownership, curiosity, and a willingness to learn.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 4,
+  "text": "Hi there,\n\nWe're expanding our product team and need a versatile engineer. You should be comfortable working in a container-oriented world and able to react quickly to shifting priorities. We use a modern stack and are looking for someone with strong problem-solving skills.\n\nThanks,\nHiring Team",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 5,
+  "text": "Software Developer — Remote\n\nBuild great things with great people. We want someone who communicates clearly, takes initiative, and enjoys working in a supportive, agile environment. Our team is exploring modern technologies, from cloud to AI, and values people who can adapt.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 6,
+  "text": "Role: Backend Engineer\n\nYou will help design robust services and express ideas clearly in a collaborative team. We need a practical problem solver who can work independently, learn quickly, and contribute to a high-quality product. Familiarity with REST is helpful.",
+  "vague": true,
+  "must": [],
+  "nice": [
+   "REST API"
+  ]
+ },
+ {
+  "id": 7,
+  "text": "We're seeking a curious engineer with a passion for technology and a bias for action. You'll help us spring into our next phase of growth, working with a talented team to deliver meaningful outcomes. Bring a positive attitude and a desire to make a difference.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 8,
+  "text": "Full-stack opportunity\n\nJoin us to build intuitive, delightful experiences. You should be a thoughtful collaborator, enjoy testing ideas, and be comfortable with change. Experience with JavaScript would be useful, but above all we value initiative and a commitment to excellence.",
+  "vague": true,
+  "must": [],
+  "nice": [
+   "JavaScript"
+  ]
+ },
+ {
+  "id": 9,
+  "text": "Position: Platform Developer\n\nHelp us create reliable, scalable systems using the best tools for the job. We're looking for someone who can spark improvements, react well to feedback, and work with a container mindset. Strong communication and an eagerness to grow matter most.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 10,
+  "text": "We need a software engineer who loves solving hard problems and wants to make a difference. You'll collaborate with people across the company, contribute to a culture of excellence, and use modern technologies to ship outstanding products. Swift learners welcome.",
+  "vague": true,
+  "must": [],
+  "nice": []
+ },
+ {
+  "id": 11,
+  "text": "Backend Engineer\n\nMust have:\n- 3+ years building services with Python\n- PostgreSQL schema design and query optimization\n- Experience designing and consuming REST APIs\n\nNice to have:\n- Docker\n- automated tests with pytest",
+  "vague": false,
+  "must": [
+   "Python",
+   "PostgreSQL",
+   "REST API"
+  ],
+  "nice": [
+   "Docker",
+   "automated tests"
+  ]
+ },
+ {
+  "id": 12,
+  "text": "What you bring\n\n- 5+ years of professional software development experience\n- Proficiency in java and Spring Boot\n- Experience building services with Kafka\n- Familiarity with Kubernetes is a plus\n- Degree in computer science or equivalent experience\n\nNo PHP required.",
+  "vague": false,
+  "must": [
+   "Java",
+   "Spring Boot",
+   "Kafka"
+  ],
+  "nice": [
+   "Kubernetes"
+  ]
+ },
+ {
+  "id": 13,
+  "text": "Frontend Developer\n\nWe need someone with hands-on experience in React and TypeScript. You should be able to build accessible interfaces with HTML and CSS, and write automated tests with Playwright. Experience with Vite is a bonus.",
+  "vague": false,
+  "must": [
+   "React",
+   "TypeScript",
+   "HTML",
+   "CSS",
+   "automated tests"
+  ],
+  "nice": [
+   "Vite"
+  ]
+ },
+ {
+  "id": 14,
+  "text": "Hello,\n\nWe’re hiring a data engineer to maintain production pipelines. The role requires SQL and Apache Spark, plus practical experience with AWS S3. Airflow is used by part of the team, so experience with it would be helpful but is not required.\n\nRegards,\nData Hiring",
+  "vague": false,
+  "must": [
+   "SQL",
+   "Apache Spark",
+   "Amazon S3"
+  ],
+  "nice": [
+   "Apache Airflow"
+  ]
+ },
+ {
+  "id": 15,
+  "text": "Mobile Engineer — iOS\n\nRequired: 3+ years developing iOS apps in Swift and experience with SwiftUI. You’ll work with REST APIs and use XCTest for automated tests. Familiarity with Combine is preferred.",
+  "vague": false,
+  "must": [
+   "Swift",
+   "SwiftUI",
+   "REST API",
+   "automated tests"
+  ],
+  "nice": [
+   "Combine"
+  ]
+ },
+ {
+  "id": 16,
+  "text": "Site Reliability Engineer\n\nMust have experience administering Linux systems and writing automation in Go. We use Terraform to manage infrastructure and Prometheus for monitoring. Experience with Grafana is good to have. A degree is not required.",
+  "vague": false,
+  "must": [
+   "Linux",
+   "Go",
+   "Terraform",
+   "Prometheus"
+  ],
+  "nice": [
+   "Grafana"
+  ]
+ },
+ {
+  "id": 17,
+  "text": "Full-stack Developer\n\nWe build our app with Node.js and Express. Candidates should have shipped production features with JavaScript or TypeScript and be comfortable with MySQL or Postgres. Docker experience is useful. No Ruby required.",
+  "vague": false,
+  "must": [
+   "Node.js",
+   "Express",
+   "JavaScript",
+   "TypeScript",
+   "MySQL",
+   "PostgreSQL"
+  ],
+  "nice": [
+   "Docker"
+  ]
+ },
+ {
+  "id": 18,
+  "text": "Rust Systems Engineer\n\nRequired:\n- 4+ years of systems programming experience\n- Rust and C++\n- Linux development and debugging with gdb\n- Familiarity with container runtimes\n\nNice to have:\n- eBPF\n- automated tests using cargo test",
+  "vague": false,
+  "must": [
+   "Rust",
+   "C++",
+   "Linux",
+   "gdb"
+  ],
+  "nice": [
+   "eBPF",
+   "automated tests"
+  ]
+ },
+ {
+  "id": 19,
+  "text": "Role | Requirement | Bonus\nBackend developer | PHP and Laravel; MySQL | Redis\n\nCandidates should have at least 2 years of production experience with PHP and Laravel, and be able to design and maintain MySQL-backed applications. Redis experience is a plus. No degree requirement.",
+  "vague": false,
+  "must": [
+   "PHP",
+   "Laravel",
+   "MySQL"
+  ],
+  "nice": [
+   "Redis"
+  ]
+ },
+ {
+  "id": 20,
+  "text": "Machine Learning Engineer\n\nRequired: Python, PyTorch, and experience training models with scikit-learn. You should be able to package inference services with Docker and deploy them to Kubernetes. Nice to have: MLflow and CI pipelines. Experience: 2+ years; a master's degree is preferred.",
+  "vague": false,
+  "must": [
+   "Python",
+   "PyTorch",
+   "scikit-learn",
+   "Docker",
+   "Kubernetes"
+  ],
+  "nice": [
+   "MLflow",
+   "CI"
+  ]
+ }
+]

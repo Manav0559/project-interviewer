@@ -43,6 +43,11 @@ read search with the fixes cut the wrong REST and PostgreSQL links of verified a
 `/{$}`, a route in a WebSocket folder, an address shown as a form placeholder); those three were then fixed too. This is a check
 on a set already read, not a measurement.
 
+**One more measurement, written before it is run (21 Dec):** the code after an AI review of those fixes (a WebSocket word or a placeholder
+elsewhere on the line, and folders such as `latest/` or `contest/` taken for test folders, were fixed first). One search on a stack not searched
+before (Rust, PostgreSQL, Redis, REST), 30 people, every link of every verified and partial person opened and judged by the same strict rule,
+the judgment kept link by link. The result is recorded whatever it is, and nothing found in it is measured again.
+
 ### Known limits
 
 - "Verified" is about code published under an account. It cannot tell who typed it, or whether a tool wrote it.

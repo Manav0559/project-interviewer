@@ -278,7 +278,7 @@ def test_limit_used_up_keeps_what_was_checked():
     with online([(r"/bob/app/tarball", last)] + base("alice", "bob")) as gh:
         res = cs.run(JD, gh)
         assert [p["login"] for p in res["people"]] == ["alice"] and res["not_checked"] == 1 and "GITHUB_TOKEN" in res["stopped"]
-        assert gh.kept("bob/app@%s | scan 11 " % SHA)                 # the last answer was kept before stopping
+        assert gh.kept("bob/app@%s | scan 12 " % SHA)                 # the last answer was kept before stopping
 
 
 def test_short_waits_are_waited():
@@ -351,6 +351,9 @@ def test_probe_routes_and_addresses_for_tests_are_not_evidence():
     assert "PostgreSQL" in skills.scan([("config/app.yml", "db: postgres://u:p@db:5432/app\n")])[0]
     assert {} == skills.scan([("internal/allocator/server.go", 'api.HandleFunc("GET /{$}", a.page)\n'), ("server/transport/websocket/router.go", 'router.Handle("/api/v1/screen/{id}", h)\n'),
                               ("src/SetupPage.tsx", '  placeholder="postgres://app:secret@localhost/app"\n')])[0]
+    assert "REST API" in skills.scan([("latest/api.go", 'mux.HandleFunc("POST /api/orders", h) // websocket clients use this too\n')])[0]
+    assert "PostgreSQL" in skills.scan([("contest/db.go", 'url := "postgres://u:p@db:5432/app" // placeholder = none\n')])[0]
+    assert "REST API" not in skills.scan([("api/routes.go", 'mux.HandleFunc("/api/ws/stream", h)\n'), ("integration_test/s.go", 'mux.HandleFunc("/api/x", h)\n')])[0]
 
 
 if __name__ == "__main__":

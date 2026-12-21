@@ -33,10 +33,15 @@ partial person was opened and its line read (strictly: a true skill with a poor 
 | Java | 25 | 8 / 9 / 3 / 5 | 63 of 76 | test stubs written by a project generator; a commented-out setting |
 | ML service, Rails | 30 | 7 / 9 / 6 / 8 | 79 of 94 | other generated files; a verb taken for a technology |
 | data, infrastructure | 30 | 1 / 14 / 5 / 10 | 43 of 49 | release-only workflows taken for CI; sample data |
-| **Scala, React (last)** | 30 | 1 / 10 / 2 / 17 | **44 of 49 (90%)** | calls from a browser taken for a server; a wrong line in a CI file |
+| Scala, React | 30 | 1 / 10 / 2 / 17 | 44 of 49 (90%) | calls from a browser taken for a server; a wrong line in a CI file |
+| **Go, PostgreSQL, Vue (last, 21 Dec)** | 30 | 4 / 8 / 3 / 15 | **68 of 81 (84%)** | health, metrics, root and WebSocket routes, and routes in test servers, taken for REST work (7 of 12 REST links); database addresses in CI files and tests taken for PostgreSQL work (3 people) |
 
-**The target of 95% is not met.** In the last run the one verified person rests on correct links only; in the Java and Rails runs,
-before the fixes, nine did not. The last two faults were fixed after the last run and not measured again.
+**The target of 95% is not met.** The last run was made to measure the two fixes before it; their faults did not come back, but new ones
+showed up, and three of the four verified people rest on a wrong REST or PostgreSQL link (by the strict rule; their code
+likely shows the skill elsewhere). Its faults were fixed after the run and are not measured again. Rerunning the same, already
+read search with the fixes cut the wrong REST and PostgreSQL links of verified and partial people from 10 to 3 (a root page written
+`/{$}`, a route in a WebSocket folder, an address shown as a form placeholder); those three were then fixed too. This is a check
+on a set already read, not a measurement.
 
 ### Known limits
 

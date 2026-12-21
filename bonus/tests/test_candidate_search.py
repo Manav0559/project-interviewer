@@ -278,7 +278,7 @@ def test_limit_used_up_keeps_what_was_checked():
     with online([(r"/bob/app/tarball", last)] + base("alice", "bob")) as gh:
         res = cs.run(JD, gh)
         assert [p["login"] for p in res["people"]] == ["alice"] and res["not_checked"] == 1 and "GITHUB_TOKEN" in res["stopped"]
-        assert gh.kept("bob/app@%s | scan 9 " % SHA)                 # the last answer was kept before stopping
+        assert gh.kept("bob/app@%s | scan 11 " % SHA)                 # the last answer was kept before stopping
 
 
 def test_short_waits_are_waited():
@@ -339,6 +339,18 @@ def test_report_names_only_people_worth_a_look():
 def test_every_accepted_language_is_searched():
     qs = cs.queries(jobdesc.assess("## Requirements\n- TypeScript or Go\n- Redis\n## Nice to have\n- Java\n"), "2026-01-01")
     assert any('"Go"' in x for x in qs) and any('"TypeScript"' in x for x in qs) and not any("Java" in x for x in qs)
+
+
+def test_probe_routes_and_addresses_for_tests_are_not_evidence():
+    go = 'package x\nfunc r() {\n mux.HandleFunc("/healthz", h)\n mux.HandleFunc("GET /metrics", m)\n r.Get("/", root)\n mux.HandleFunc("/ws", w)\n}\n'
+    assert "REST API" not in skills.scan([("server/routes.go", go), ("internal/e2etestserver/main.go", 'mux.HandleFunc("/api/items", h)\n'),
+                                          ("api/x_test.go", 'mux.HandleFunc("POST /orders", h)\n')])[0]
+    assert skills.scan([("api/orders.go", go + 'mux.HandleFunc("POST /api/orders", create)\n')])[0]["REST API"] == [("api/orders.go", 8)]
+    assert "PostgreSQL" not in skills.scan([(".github/workflows/ci.yml", "env:\n  DSN: postgres://u:p@localhost:5432/db\n"),
+                                            ("envx/key_test.go", 'var s = "postgres://u:p@db:5432/app"\n')])[0]
+    assert "PostgreSQL" in skills.scan([("config/app.yml", "db: postgres://u:p@db:5432/app\n")])[0]
+    assert {} == skills.scan([("internal/allocator/server.go", 'api.HandleFunc("GET /{$}", a.page)\n'), ("server/transport/websocket/router.go", 'router.Handle("/api/v1/screen/{id}", h)\n'),
+                              ("src/SetupPage.tsx", '  placeholder="postgres://app:secret@localhost/app"\n')])[0]
 
 
 if __name__ == "__main__":

@@ -52,7 +52,9 @@ the judgment kept link by link. The result is recorded whatever it is, and nothi
 Result: **75%, worse than the run before**, and all three verified people rest on at least one wrong link. The earlier fixes held (no
 probe route, CI address or placeholder among the wrong links), but a language that keeps its tests inside source files defeats the test-file
 rules. The faults are fixed afterwards and **not measured**. The rate depends strongly on the stack searched (75% to 98% over
-seven runs), so a single figure for the feature would mislead; the strict per-link judgments are kept outside the repository because they name accounts.
+seven runs), so a single figure for the feature would mislead; the strict per-link judgments are kept outside the repository because they name accounts. A rerun of the same (read) search with these fixes
+showed no test-module, benchmark or "Remote" link left; still wrong there: a Rust file named `tests.rs` (fixed too), library calls written
+inside a string that shows example code, and a project's own module named `postgres` taken for the library (both kept as limits).
 
 ### Known limits
 

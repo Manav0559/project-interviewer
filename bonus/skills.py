@@ -162,7 +162,7 @@ AMBIGUOUS = {"Go", "C", "R", "Swift", "Rust", "Ruby", "Dart", "Julia", "Express"
              "Node.js", "Gin", "Spark", "Angular", "automated tests", "Docker", "Jest", "Scala", "Azure"}
 # a skill that another one already proves (PostgreSQL code is also SQL work only when a query is there, so it is not listed)
 MIN_LINES = 100
-TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|(^|/)(test_[^/]*|conftest)\.py$|(^|/)[^/]*_(test|spec)\.\w+$|\.(test|spec)\.\w+$|Tests?\.(java|kt|cs|swift|php)$", re.I)
+TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|(^|/)(test_[^/]*|conftest)\.py$|(^|/)[^/]*_(test|spec)\.\w+$|\.(test|spec)\.\w+$|Tests?\.(java|kt|cs|swift|php)$|(^|/)tests?\.rs$", re.I)
 SIDE_FILE = re.compile(r"(^|/)(migrations?|alembic|examples?|scripts?|docs?)/|(?-i:[a-z]Application\.(java|kt)$)|(^|/)application_\w+\.rb$", re.I)      # shown last: application code says more
 NOT_OWN = re.compile(r"(^|/)\.(?!github/|gitlab-ci|circleci/)[^/]+/|(^|/)(testdata|fixtures?|node_modules|bower_components|vendor|third[_-]?party|external|deps|dist|build|out|target|\.?venv|env|"
                      r"site-packages|Pods|generated|__generated__|\.next|public/lib|static/(?:lib|vendor|admin))/|"

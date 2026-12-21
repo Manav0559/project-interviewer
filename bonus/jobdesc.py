@@ -31,7 +31,7 @@ GENERIC = {"HTML", "CSS", "Shell", "automated tests", "CI"}     # too common to 
 # names that are written like a technology but say nothing about one
 _NOT_NAMES = set("""AI ML IT HR UI UX QA PM CV US UK EU USA UAE CET EST PST GMT IST BS BA MS MSC BSC BTECH MTECH PHD MBA CS CSE CEO CTO CTC LPA FAQ ID PR PRS
 SAAS B2B B2C KPI KPIS OKR OKRS API APIS CRUD OOP SQL NOSQL ETL CI CD TDD SDLC PDF CSV JSON XML HTTP HTTPS MVP SLA SLAS R&D USD INR EUR GBP AM PM OK TBD ASAP
-GITHUB LINKEDIN DEVOPS FINTECH EDTECH MLOPS IOS WIFI COVID SWE SDE SRE NGO II III IV N/A REQUIRED MUST HAVE NICE BONUS PLUS AND OR NOT YOU WE""".split())
+REMOTE HYBRID ONSITE ON-SITE WFH RELOCATION VISA GITHUB LINKEDIN DEVOPS FINTECH EDTECH MLOPS IOS WIFI COVID SWE SDE SRE NGO II III IV N/A REQUIRED MUST HAVE NICE BONUS PLUS AND OR NOT YOU WE""".split())
 _NAME = re.compile(r"(?<![\w@./-])(?:[A-Z][a-z]+(?:[A-Z][A-Za-z]*)+|[a-z]+[A-Z][A-Za-z]+|[A-Z]{3,}[a-z]*|[A-Z][A-Za-z]*\d+\w*|[A-Z]{2,}\d*)(?![\w@-]|\.\w)")
 _LISTED = re.compile(r"(?<![\w@./-])[A-Za-z][\w+#.-]*\w(?: [A-Z][\w+#.-]*\w)?$")
 _ASKS = re.compile(r"\b(requir|experience|years?|knowledge|familiar|proficien|need|skills?|must|fluent|expert|comfortable|know)", re.I)

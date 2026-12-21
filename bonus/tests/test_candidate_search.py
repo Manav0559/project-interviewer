@@ -278,7 +278,7 @@ def test_limit_used_up_keeps_what_was_checked():
     with online([(r"/bob/app/tarball", last)] + base("alice", "bob")) as gh:
         res = cs.run(JD, gh)
         assert [p["login"] for p in res["people"]] == ["alice"] and res["not_checked"] == 1 and "GITHUB_TOKEN" in res["stopped"]
-        assert gh.kept("bob/app@%s | scan 12 " % SHA)                 # the last answer was kept before stopping
+        assert gh.kept("bob/app@%s | scan 13 " % SHA)                 # the last answer was kept before stopping
 
 
 def test_short_waits_are_waited():
@@ -354,6 +354,11 @@ def test_probe_routes_and_addresses_for_tests_are_not_evidence():
     assert "REST API" in skills.scan([("latest/api.go", 'mux.HandleFunc("POST /api/orders", h) // websocket clients use this too\n')])[0]
     assert "PostgreSQL" in skills.scan([("contest/db.go", 'url := "postgres://u:p@db:5432/app" // placeholder = none\n')])[0]
     assert "REST API" not in skills.scan([("api/routes.go", 'mux.HandleFunc("/api/ws/stream", h)\n'), ("integration_test/s.go", 'mux.HandleFunc("/api/x", h)\n')])[0]
+    rs = 'fn app() -> Router {\n    Router::new().route("/orders", post(create))\n}\n#[cfg(test)]\nmod tests {\n    const U: &str = "postgres://u:p@h/d";\n}\n'
+    found = skills.scan([("src/api.rs", rs)])[0]
+    assert found.get("REST API") == [("src/api.rs", 2)] and "PostgreSQL" not in found
+    assert {} == skills.scan([("benches/overhead.rs", 'Router::new().route("/orders", get(h))\n'), ("src/hi.rs", 'Router::new().route("/hello", get(h))\n')])[0]
+    assert "Remote" not in jobdesc.assess("Backend Engineer (Rust), Remote\n\nYou will write Rust services with PostgreSQL and Redis.\n")["also_named"]
 
 
 if __name__ == "__main__":

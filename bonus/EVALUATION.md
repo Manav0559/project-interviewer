@@ -34,7 +34,8 @@ partial person was opened and its line read (strictly: a true skill with a poor 
 | ML service, Rails | 30 | 7 / 9 / 6 / 8 | 79 of 94 | other generated files; a verb taken for a technology |
 | data, infrastructure | 30 | 1 / 14 / 5 / 10 | 43 of 49 | release-only workflows taken for CI; sample data |
 | Scala, React | 30 | 1 / 10 / 2 / 17 | 44 of 49 (90%) | calls from a browser taken for a server; a wrong line in a CI file |
-| **Go, PostgreSQL, Vue (last, 21 Dec)** | 30 | 4 / 8 / 3 / 15 | **68 of 81 (84%)** | health, metrics, root and WebSocket routes, and routes in test servers, taken for REST work (7 of 12 REST links); database addresses in CI files and tests taken for PostgreSQL work (3 people) |
+| Go, PostgreSQL, Vue (21 Dec) | 30 | 4 / 8 / 3 / 15 | 68 of 81 (84%) | health, metrics, root and WebSocket routes, and routes in test servers, taken for REST work (7 of 12 REST links); database addresses in CI files and tests taken for PostgreSQL work (3 people) |
+| **Rust, PostgreSQL, Redis (last, 21 Dec, after review)** | 30 | 3 / 11 / 1 / 15 | **95 of 126 (75%)** | Rust keeps tests inside source files (`#[cfg(test)]`), so addresses and routes in them were taken for work (about 20 links); the heading word "Remote" read as a technology (4); hello, benchmark and JSON-RPC routes taken for REST (4) |
 
 **The target of 95% is not met.** The last run was made to measure the two fixes before it; their faults did not come back, but new ones
 showed up, and three of the four verified people rest on a wrong REST or PostgreSQL link (by the strict rule; their code
@@ -47,6 +48,11 @@ on a set already read, not a measurement.
 elsewhere on the line, and folders such as `latest/` or `contest/` taken for test folders, were fixed first). One search on a stack not searched
 before (Rust, PostgreSQL, Redis, REST), 30 people, every link of every verified and partial person opened and judged by the same strict rule,
 the judgment kept link by link. The result is recorded whatever it is, and nothing found in it is measured again.
+
+Result: **75%, worse than the run before**, and all three verified people rest on at least one wrong link. The earlier fixes held (no
+probe route, CI address or placeholder among the wrong links), but a language that keeps its tests inside source files defeats the test-file
+rules. The faults are fixed afterwards and **not measured**. The rate depends strongly on the stack searched (75% to 98% over
+seven runs), so a single figure for the feature would mislead; the strict per-link judgments are kept outside the repository because they name accounts.
 
 ### Known limits
 

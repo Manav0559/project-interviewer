@@ -1,32 +1,66 @@
 """Match a job requirement to a repository: what code or history shows it."""
 
+import os
 import re
 
-from .analysis import COMMENT_LINE, STOP, TECH, _hit_rank
+from .analysis import COMMENT_LINE, TECH, _hit_rank
+from .repo import LANG
 
-# requirement word -> how the repository can show it
+# (words of a requirement, how a repository shows it): "tests", "history" and "fixes" are handled in match(),
+# "file:", "path:" and "ext:" look at file names, anything else is a pattern searched in the source code
 SIGNALS = [
     (r"\btest", "tests"),
     (r"\b(git(?!hub|lab)|version control|commit)", "history"),
-    (r"\b(github actions|gitlab ci|ci\b|ci/cd|continuous integration|release automation|goreleaser|jenkins)",
-     r"path:(^|/)(\.github/workflows/|\.gitlab-ci|\.goreleaser|jenkinsfile|\.circleci/)"),
-    (r"\b(rest|http|api|endpoint|web service)", r"\b(GET|POST|PUT|DELETE|route|endpoint|http|status_code|HTTPServer|express|app\.(get|post))\b"),
-    (r"\b(sql|database|postgres|mysql|sqlite|relational)", r"(?i)\b(select\s|insert into|create table|sqlite3?|psycopg|jdbc|sequelize|knex)"),
+    (
+        r"\b(github actions|gitlab ci|ci\b|ci/cd|continuous integration|release automation|goreleaser|jenkins)",
+        r"path:(^|/)(\.github/workflows/|\.gitlab-ci|\.goreleaser|jenkinsfile|\.circleci/)",
+    ),
+    (
+        r"\b(rest|http|api|endpoint|web service)",
+        r"\b(GET|POST|PUT|DELETE|route|endpoint|http|status_code|HTTPServer|express|app\.(get|post))\b",
+    ),
+    (
+        r"\b(sql|database|postgres|mysql|sqlite|relational)",
+        r"(?i)\b(select\s|insert into|create table|sqlite3?|psycopg|jdbc|sequelize|knex)",
+    ),
     (r"\b(docker|container)", "file:Dockerfile"),
     (r"\b(redis|cache|caching)", r"(?i)\b(redis|cache|lru)"),
     (r"\b(debug)", "fixes"),
     (r"\b(data structure|algorithm)", r"(?i)\b(hash|heap|tree|queue|stack|linked|graph|sort)"),
-    (r"\b(storage|storing data|file format|persist)", r"(?i)\b(open\(|fopen|ofstream|write|json\.dump|fsync|sqlite|wal|serialize)"),
-    (r"\b(linux|unix|shell|command[- ]line|cli)\b", r"(?i)(argparse|argv|#!/|getopt|process\.argv|Makefile|spf13/cobra|"
-                                                     r"urfave/cli|\bclap::|use clap|\bclick\b|commander|yargs|picocli|flag\.(String|Int|Bool|Parse))"),
+    (
+        r"\b(storage|storing data|file format|persist)",
+        r"(?i)\b(open\(|fopen|ofstream|write|json\.dump|fsync|sqlite|wal|serialize)",
+    ),
+    (
+        r"\b(linux|unix|shell|command[- ]line|cli)\b",
+        r"(?i)(argparse|argv|#!/|getopt|process\.argv|Makefile|spf13/cobra|"
+        r"urfave/cli|\bclap::|use clap|\bclick\b|commander|yargs|picocli|flag\.(String|Int|Bool|Parse))",
+    ),
     (r"\b(concurren|thread|parallel|async)", r"(?i)\b(thread|lock|mutex|synchronized|async|await|concurrent)"),
     (r"\b(front ?end|html|css|dom|browser|ui)", "ext:.html,.css,.jsx,.tsx,.vue"),
     (r"\b(etl|pipeline|data quality|schedul|cron)", r"(?i)\b(etl|pipeline|cron|schedule|validate|clean)"),
     (r"\b(object[- ]oriented|oop|class)", r"\bclass\s+[A-Z]\w*"),
 ]
-LANGS = {"python": "Python", "java": "Java", "javascript": "JavaScript", "node": "JavaScript", "typescript": "TypeScript",
-         "c++": "C++", "c\\+\\+": "C++", "golang": "Go", "go": "Go", "rust": "Rust", "kotlin": "Kotlin", "ruby": "Ruby",
-         "php": "PHP", "c#": "C#", "html": "HTML", "css": "CSS", "sql": "SQL"}
+# word in a requirement (as a pattern) -> language name used in repo.LANG
+LANGS = {
+    "python": "Python",
+    "java": "Java",
+    "javascript": "JavaScript",
+    "node": "JavaScript",
+    "typescript": "TypeScript",
+    "c++": "C++",
+    "c\\+\\+": "C++",
+    "golang": "Go",
+    "go": "Go",
+    "rust": "Rust",
+    "kotlin": "Kotlin",
+    "ruby": "Ruby",
+    "php": "PHP",
+    "c#": "C#",
+    "html": "HTML",
+    "css": "CSS",
+    "sql": "SQL",
+}
 
 
 def languages(label):
@@ -39,22 +73,25 @@ def languages(label):
 
 
 def _names(low, term):
+    """True when the lower-case text names the term as a word of its own."""
     return re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", low) is not None
 
 
 def match(req, pa, src):
     """List of evidence objects from one project that relate to the requirement (may be empty).
 
-    Only the requirement's label decides what counts, unless it is just a category (incidental words of its text, such as 'tested' in
-    'Python: clear, tested scripts', do not), and a requirement that names a language accepts only code in that
-    language (SQL also inside code of another language: an embedded query is SQL)."""
+    The requirement's label decides what counts: incidental words of its text, such as "tested" in
+    "Python: clear, tested scripts", do not. Only when the label is just a category is the text used.
+    A requirement that names a language accepts only code in that language, except that SQL may also be
+    embedded in code of another language.
+    """
     f = pa.facts
     if f is None:
         return []
     repo = f.name
     low = req.label.lower()
     if not (languages(low) or any(_names(low, t) for t in TECH) or any(re.search(t, low) for t, _h in SIGNALS)):
-        low = req.text.lower()      # "Backend: REST APIs": the label is only a category, the text says what is needed
+        low = req.text.lower()  # "Backend: REST APIs": the label is only a category, the text says what is needed
     langs = languages(req.label)
     ev = []
     for lang in langs:
@@ -64,7 +101,7 @@ def match(req, pa, src):
     # technologies named in the requirement: a declared dependency or the code itself
     for term, rx in sorted(TECH.items()):
         if not _names(low, term) or any(re.search(t, term) for t, _h in SIGNALS):
-            continue          # Docker, SQL databases, Redis ... have their own, stricter signal below
+            continue  # Docker, SQL databases, Redis ... have their own, stricter signal below
         dep = sorted(d for d in f.deps if re.search(rx, d, re.I))
         if dep:
             path = f.deps[dep[0]]
@@ -113,7 +150,8 @@ def match(req, pa, src):
                     break
         else:
             hits = f.grep(how, paths=f.source_files(), flags=0, limit=20)
-            if hits:       # code in the project's own folders first: not comments, scripts under dot-folders, demos
+            if hits:
+                # code in the project's own folders first: not comments, scripts under dot-folders, demos
                 h = min(hits, key=lambda h: (h[0].startswith(".") or "/." in h[0],) + _hit_rank(h))
                 ev.append(src.code(repo, h[0], h[1]))
     ev = [e for e in ev if e and src.ok(e)]
@@ -123,12 +161,11 @@ def match(req, pa, src):
 
 
 def _lang_of(path):
-    from .repo import LANG
-    import os
     return LANG.get(os.path.splitext(path)[1].lower(), "")
 
 
 def _is_lang(path, lang):
+    """True when the file is in that language ("C/C++" headers count for both)."""
     return lang in _lang_of(path).split("/")
 
 
@@ -142,7 +179,8 @@ def main_language_matches(pa, requirements):
 
 
 def relevance(pa, requirements, src):
-    """Score a project against the job: must-have matches count double. Returns (score, per-requirement evidence)."""
+    """(score, evidence per requirement index) of a project for the job: a must-have match counts double, a
+    successful build adds half a point."""
     score, per = 0.0, {}
     for i, req in enumerate(requirements):
         ev = match(req, pa, src)

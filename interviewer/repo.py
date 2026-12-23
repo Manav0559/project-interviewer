@@ -6,63 +6,125 @@ import re
 
 from .util import git
 
+# file extension -> language
 LANG = {
-    ".py": "Python", ".js": "JavaScript", ".mjs": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript",
-    ".jsx": "JavaScript", ".java": "Java", ".kt": "Kotlin", ".c": "C", ".h": "C/C++", ".cpp": "C++",
-    ".cc": "C++", ".hpp": "C++", ".go": "Go", ".rs": "Rust", ".rb": "Ruby", ".php": "PHP", ".cs": "C#",
-    ".swift": "Swift", ".scala": "Scala", ".sql": "SQL", ".html": "HTML", ".css": "CSS", ".sh": "Shell",
-    ".dart": "Dart", ".r": "R", ".m": "Objective-C", ".lua": "Lua",
-    ".ipynb": "Python", ".vue": "JavaScript", ".svelte": "JavaScript", ".cxx": "C++", ".hh": "C++", ".kts": "Kotlin",
-    ".ex": "Elixir", ".exs": "Elixir", ".hs": "Haskell", ".jl": "Julia",
+    ".py": "Python",
+    ".js": "JavaScript",
+    ".mjs": "JavaScript",
+    ".ts": "TypeScript",
+    ".tsx": "TypeScript",
+    ".jsx": "JavaScript",
+    ".java": "Java",
+    ".kt": "Kotlin",
+    ".c": "C",
+    ".h": "C/C++",
+    ".cpp": "C++",
+    ".cc": "C++",
+    ".hpp": "C++",
+    ".go": "Go",
+    ".rs": "Rust",
+    ".rb": "Ruby",
+    ".php": "PHP",
+    ".cs": "C#",
+    ".swift": "Swift",
+    ".scala": "Scala",
+    ".sql": "SQL",
+    ".html": "HTML",
+    ".css": "CSS",
+    ".sh": "Shell",
+    ".dart": "Dart",
+    ".r": "R",
+    ".m": "Objective-C",
+    ".lua": "Lua",
+    ".ipynb": "Python",
+    ".vue": "JavaScript",
+    ".svelte": "JavaScript",
+    ".cxx": "C++",
+    ".hh": "C++",
+    ".kts": "Kotlin",
+    ".ex": "Elixir",
+    ".exs": "Elixir",
+    ".hs": "Haskell",
+    ".jl": "Julia",
 }
-# third-party or generated code committed into a repository is not the candidate's work
 # "build", "vendor" and the like are also feature names: below src/ or a folder of pages or components they are the
 # candidate's own code ("src/build/planner.py", "src/pages/vendor/Dashboard.jsx")
-_FEATURE = "".join(r"(?<!%s/)" % d for d in ("src", "pages", "components", "views", "routes", "screens", "features",
-                                             "modules", "controllers", "services"))
-VENDORED = re.compile(r"(^|/)(node_modules|vendored|third_party|thirdparty|\.venv|venv|site-packages|__pycache__|\.next|\.nuxt|"
-                      r"Pods|\.gradle)/|(^|/)" + _FEATURE + r"(vendor|dist|build|target|obj|coverage)/|\.min\.(js|css)$|"
-                      r"(^|/)(package-lock\.json|yarn\.lock)$", re.I)
-TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec|specs)/|(^|/)test_[^/]*$|_test\.[a-z]+$|\.(test|spec)\.[a-z]+$", re.I)
+_FEATURE = "".join(
+    r"(?<!%s/)" % d
+    for d in (
+        "src",
+        "pages",
+        "components",
+        "views",
+        "routes",
+        "screens",
+        "features",
+        "modules",
+        "controllers",
+        "services",
+    )
+)
+# third-party or generated code committed into a repository is not the candidate's work
+VENDORED = re.compile(
+    r"(^|/)(node_modules|vendored|third_party|thirdparty|\.venv|venv|site-packages|__pycache__|\.next|\.nuxt|"
+    r"Pods|\.gradle)/|(^|/)" + _FEATURE + r"(vendor|dist|build|target|obj|coverage)/|\.min\.(js|css)$|"
+    r"(^|/)(package-lock\.json|yarn\.lock)$",
+    re.I,
+)
+TEST_PATH = re.compile(
+    r"(^|/)(tests?|__tests__|spec|specs)/|(^|/)test_[^/]*$|_test\.[a-z]+$|\.(test|spec)\.[a-z]+$", re.I
+)
 # JVM/.NET/Swift test classes are named FooTest / FooTests / FooSpec (case-sensitive: Contest.java is not a test)
 TEST_CLASS = re.compile(r"(^|/)[A-Za-z0-9_]*(Test|Tests|Spec)\.(java|kt|cs|swift|scala)$")
 CODE_EXT = set(LANG) - {".html", ".css", ".sql", ".sh"}
 DOC_NAMES = ("readme", "license", "changelog", "contributing")
 RUST_TEST = re.compile(r"^\s*#\[(tokio::)?test\]")
+# a line that starts a test
 TEST_PATTERNS = (
-    re.compile(r"^\s*def (test\w*)\s*\("),                       # python unittest/pytest
-    re.compile(r"^\s*(?:it|test)\s*\(\s*['\"`]"),                # js
-    re.compile(r"^\s*@Test\b"),                                  # junit
-    re.compile(r"^\s*(?:TEST|TEST_F|TEST_CASE)\s*\("),           # gtest/catch
-    re.compile(r"^\s*func (Test\w+)\s*\("),                      # go
-    re.compile(r"^\s*#\[(tokio::)?test\]"),                      # rust
-    re.compile(r"^\s*\[(Test|Fact|Theory|TestMethod)\b"),            # c# nunit/xunit/mstest
+    re.compile(r"^\s*def (test\w*)\s*\("),  # python unittest/pytest
+    re.compile(r"^\s*(?:it|test)\s*\(\s*['\"`]"),  # js
+    re.compile(r"^\s*@Test\b"),  # junit
+    re.compile(r"^\s*(?:TEST|TEST_F|TEST_CASE)\s*\("),  # gtest/catch
+    re.compile(r"^\s*func (Test\w+)\s*\("),  # go
+    RUST_TEST,
+    re.compile(r"^\s*\[(Test|Fact|Theory|TestMethod)\b"),  # c# nunit/xunit/mstest
 )
 
 
 class Commit(object):
-    __slots__ = ("sha", "name", "email", "adate", "cdate", "subject", "ins", "dels", "files", "parents", "coauthors")
+    """One commit: author, dates (author and committer), added and removed lines, files as (path, added, removed)."""
 
-    def short(self):
-        return self.sha[:12]
+    __slots__ = ("sha", "name", "email", "adate", "cdate", "subject", "ins", "dels", "files", "parents", "coauthors")
 
 
 class RepoFacts(object):
+    """Everything read once from one repository's main branch, plus the queries the other modules run on it."""
+
     def __init__(self, repo):
         self.repo = repo
         self.name = repo.name
-        self.commits = self._commits()          # oldest first
-        self.files = self._files()              # sorted list of paths on main
+        self.commits = self._commits()  # oldest first
+        self.files = self._files()  # sorted list of paths on main
         repo.preload()
         self.lang = self._languages()
-        self.tests = self._tests()              # list of (path, line, name)
+        self.tests = self._tests()  # list of (path, line, text)
         self.deps = self._deps()
 
     # ----- git ----------------------------------------------------------
     def _commits(self):
+        """All commits on main, oldest first, from one git log call (fields split by \\x1f, commits by \\x1e)."""
         sep = "\x1e"
-        out = git(self.repo.path, "log", "main", "--reverse", "--no-renames", "--numstat",
-                  "--format=" + sep + "%H%x1f%an%x1f%ae%x1f%at%x1f%ct%x1f%P%x1f%(trailers:key=Co-authored-by,valueonly,separator=%x1d)%x1f%s")
+        out = git(
+            self.repo.path,
+            "log",
+            "main",
+            "--reverse",
+            "--no-renames",
+            "--numstat",
+            "--format="
+            + sep
+            + "%H%x1f%an%x1f%ae%x1f%at%x1f%ct%x1f%P%x1f%(trailers:key=Co-authored-by,valueonly,separator=%x1d)%x1f%s",
+        )
         commits = []
         for block in out.split(sep):
             if not block.strip():
@@ -100,6 +162,7 @@ class RepoFacts(object):
         return sorted(p for p in out.split("\0") if p)
 
     def _languages(self):
+        """(language, lines) of the repository's own files, largest first."""
         counts = {}
         for path in self.files:
             ext = os.path.splitext(path)[1].lower()
@@ -109,6 +172,7 @@ class RepoFacts(object):
         return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
 
     def _tests(self):
+        """(path, line, text) of every test found in files that look like test files."""
         found = []
         for path in self.files:
             low = path.lower()
@@ -131,10 +195,10 @@ class RepoFacts(object):
         return found
 
     def _deps(self):
+        """Declared dependencies: lower-case name -> manifest that declares it."""
         deps = {}
         for path in self.files:
             base = os.path.basename(path).lower()
-            lines = None
             if base == "package.json":
                 lines = self.repo.file_lines(path) or []
                 try:
@@ -184,21 +248,28 @@ class RepoFacts(object):
 
     # ----- queries ------------------------------------------------------
     def code_files(self):
-        return [p for p in self.files if os.path.splitext(p)[1].lower() in LANG
-                and not os.path.basename(p).lower().startswith(DOC_NAMES) and not VENDORED.search(p)]
+        """The repository's own code files: no documentation, no vendored or generated files."""
+        return [
+            p
+            for p in self.files
+            if os.path.splitext(p)[1].lower() in LANG
+            and not os.path.basename(p).lower().startswith(DOC_NAMES)
+            and not VENDORED.search(p)
+        ]
 
     def source_files(self):
         """Code files that are not tests (by test-file conventions, not any path containing 'test')."""
         return [p for p in self.code_files() if not TEST_PATH.search(p) and not TEST_CLASS.search(p)]
 
     def readme(self):
+        """Path of the README in the top folder, or None."""
         for path in self.files:
             if "/" not in path and os.path.basename(path).lower().startswith("readme"):
                 return path
         return None
 
     def grep(self, pattern, paths=None, flags=re.I, limit=20):
-        """(path, line_no, text) of matches on main, files in sorted order."""
+        """(path, line_no, text) of the first matching lines on main, in the order of paths (default: all files)."""
         rx = re.compile(pattern, flags)
         out = []
         for path in (paths if paths is not None else self.files):
@@ -212,13 +283,6 @@ class RepoFacts(object):
                         return out
         return out
 
-    def first_code_line(self, path, skip_comments=True):
-        lines = self.repo.file_lines(path) or []
-        for i, line in enumerate(lines, 1):
-            s = line.strip()
-            if s and not (skip_comments and s.startswith(("#", "//", "/*", "*", '"""', "'''"))):
-                return i
-        return 1 if lines else None
-
     def total_ins(self):
+        """Lines added over the whole history."""
         return sum(c.ins for c in self.commits)

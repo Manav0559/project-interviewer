@@ -9,25 +9,86 @@ import re
 _URL = re.compile(r"(?:https?://)?[A-Za-z0-9.-]+\.[A-Za-z]{2,}/[^\s|)\]>,]+")
 _BULLET = re.compile(r"^\s*(?:[-*•●–]|\d+[.)])\s+(\S.*)$")
 _TITLE_END = re.compile(r"\s+(?:[-|–—:]+)(?:\s+|$)")
-_MONTHS = {m: i + 1 for i, m in enumerate(
-    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
+_MONTHS = {
+    m: i + 1 for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])
+}
 _DATE = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{4})\b", re.I)
 _YEAR_ONLY = re.compile(r"\b(20\d\d)\b")
 
-
-_SECTION_WORDS = {"project", "projects", "experience", "experiences", "education", "skills", "work", "employment",
-                  "internship", "internships", "publications", "achievements", "awards", "certifications", "summary",
-                  "objective", "contact", "interests", "activities", "languages", "coursework", "leadership",
-                  "volunteering", "honors", "honours", "references", "profile"}
-_STANDARD = {"projects", "personal projects", "academic projects", "selected projects", "key projects", "side projects",
-             "experience", "work experience", "professional experience", "education", "skills", "technical skills",
-             "achievements", "awards", "certifications", "publications", "summary", "objective", "contact",
-             "interests", "activities", "languages", "coursework", "leadership", "internships", "employment",
-             "volunteering", "honors", "references", "profile", "work history", "employment history", "technologies",
-             "tools", "tech stack", "frameworks", "technical skills and tools", "skills and tools"}
+# last word of a short line with a colon that makes it a section name; and complete section names
+_SECTION_WORDS = {
+    "project",
+    "projects",
+    "experience",
+    "experiences",
+    "education",
+    "skills",
+    "work",
+    "employment",
+    "internship",
+    "internships",
+    "publications",
+    "achievements",
+    "awards",
+    "certifications",
+    "summary",
+    "objective",
+    "contact",
+    "interests",
+    "activities",
+    "languages",
+    "coursework",
+    "leadership",
+    "volunteering",
+    "honors",
+    "honours",
+    "references",
+    "profile",
+}
+_STANDARD = {
+    "projects",
+    "personal projects",
+    "academic projects",
+    "selected projects",
+    "key projects",
+    "side projects",
+    "experience",
+    "work experience",
+    "professional experience",
+    "education",
+    "skills",
+    "technical skills",
+    "achievements",
+    "awards",
+    "certifications",
+    "publications",
+    "summary",
+    "objective",
+    "contact",
+    "interests",
+    "activities",
+    "languages",
+    "coursework",
+    "leadership",
+    "internships",
+    "employment",
+    "volunteering",
+    "honors",
+    "references",
+    "profile",
+    "work history",
+    "employment history",
+    "technologies",
+    "tools",
+    "tech stack",
+    "frameworks",
+    "technical skills and tools",
+    "skills and tools",
+}
 
 
 def _is_header(line):
+    """True for a section heading: Markdown, all capitals, or a known section name."""
     s = line.strip().strip("#").strip()
     if not s or len(s) > 40:
         return False
@@ -36,8 +97,6 @@ def _is_header(line):
     letters = [c for c in s if c.isalpha()]
     if bool(letters) and all(c.isupper() for c in letters):
         return True
-    # Title-case section names: "Projects", "Work Experience" exactly; with a colon or bold ("Projects:",
-    # "**Open-source projects**") any short line ending in a section word. A project title is not cut off.
     if line.startswith((" ", "\t")) or _BULLET.match(line):
         return False
     t = re.sub(r"[^a-z ]+", " ", s.lower()).split()
@@ -68,6 +127,7 @@ _TECH_LABELS = {"technologies", "tools", "tech stack", "frameworks", "languages"
 
 
 def _is_tech_line(line):
+    """True for an inline list of technologies under a project."""
     m = _INLINE_LABEL.match(line)
     return bool(m) and not _BULLET.match(line) and " ".join(m.group(1).lower().split()) in _TECH_LABELS
 
@@ -104,6 +164,8 @@ def url_key(url):
 
 
 class Project(object):
+    """One project of the resume: name, links, bullets, dates and the repository matched to it."""
+
     def __init__(self, title_line):
         self.title_line = title_line.strip()
         self.name = clean_name(self.title_line)
@@ -114,6 +176,7 @@ class Project(object):
         self.repo = None
 
     def add_line(self, line):
+        """Take in one line written under the title: links, a bullet or its wrapped rest, and the dates."""
         self.lines.append(line.strip())
         for u in _URL.findall(line):
             self.urls.append(u.rstrip(".,;"))
@@ -121,7 +184,6 @@ class Project(object):
         if m:
             self.bullets.append(m.group(1).strip())
         elif self.bullets and line.startswith((" ", "\t")) and line.strip():
-            # wrapped bullet continuation
             self.bullets[-1] = self.bullets[-1] + " " + line.strip()
         if self.start is None:
             self.start, self.end = _month_index(line) if not _URL.search(line) else (None, None)
@@ -137,9 +199,13 @@ def _title_like(text):
     return len(t.split()) <= 8 and not t.rstrip(")").endswith((".", "!", "?", ";")) and not re.search(r"\d+\s*%", t)
 
 
-_REQ_WORDS = re.compile(r"\b(experience|knowledge|familiar|proficien|ability|able to|understanding|years?|skills?|"
-                        r"must|should|comfortable|strong|solid|expertise|fluency|fluent|hands-on|background in|"
-                        r"degree|required|preferred|plus|bonus)", re.I)
+# words that make a plain sentence of the job description a requirement
+_REQ_WORDS = re.compile(
+    r"\b(experience|knowledge|familiar|proficien|ability|able to|understanding|years?|skills?|"
+    r"must|should|comfortable|strong|solid|expertise|fluency|fluent|hands-on|background in|"
+    r"degree|required|preferred|plus|bonus)",
+    re.I,
+)
 
 
 def parse_projects(resume_text, repos):
@@ -158,7 +224,7 @@ def parse_projects(resume_text, repos):
             after_blank, blank = blank, not line.strip()
             # right under a project's lines; after a blank line it starts a section of its own
             if projects and not after_blank and _is_tech_line(line):
-                continue            # neither a project nor the end of the section: the next project may follow
+                continue  # neither a project nor the end of the section: the next project may follow
             if _is_header(line) or _is_inline_label(line):
                 break
             if not line.strip():
@@ -183,12 +249,18 @@ def parse_projects(resume_text, repos):
             continue
         key = url_key(repo.url)
         for i, line in enumerate(lines):
-            if key and key in url_key(line).replace(" ", "") or (key and key in line.lower()):
+            if key and (key in url_key(line).replace(" ", "") or key in line.lower()):
                 before = _URL.split(line)[0].strip(" :-|(")
                 if before and len(before.split()) <= 6 and not _BULLET.match(line):
                     title = before
-                elif _URL.fullmatch(line.strip()) and i > 0 and lines[i - 1].strip() and not _URL.search(lines[i - 1]) \
-                        and not _BULLET.match(lines[i - 1]) and len(lines[i - 1].split()) <= 12:
+                elif (
+                    _URL.fullmatch(line.strip())
+                    and i > 0
+                    and lines[i - 1].strip()
+                    and not _URL.search(lines[i - 1])
+                    and not _BULLET.match(lines[i - 1])
+                    and len(lines[i - 1].split()) <= 12
+                ):
                     title = lines[i - 1]
                 else:
                     title = repo.name
@@ -208,7 +280,7 @@ def parse_projects(resume_text, repos):
             p.repo = repo.name
             projects.append(p)
             used.add(repo.name)
-    # Unique names.
+    # Two projects with one title get different names, since the report refers to projects by name.
     taken = set()
     for p in projects:
         base = p.name or "Project"
@@ -222,6 +294,7 @@ def parse_projects(resume_text, repos):
 
 
 def _match_repos(projects, repos, lines):
+    """Set the repository of each project: first by its links, then by its name or the end of a link."""
     by_key = {url_key(r.url): r.name for r in repos if r.url}
     used = set()
     for p in projects:
@@ -231,7 +304,7 @@ def _match_repos(projects, repos, lines):
                 p.repo = name
                 used.add(name)
                 break
-    # Fallback: repository name equals a slug of the project name, or the last URL segment.
+    # the repository name equals a slug of the project name, or a link ends like the repository's address
     for p in projects:
         if p.repo:
             continue
@@ -240,7 +313,9 @@ def _match_repos(projects, repos, lines):
             if r.name in used:
                 continue
             tail = url_key(r.url).rsplit("/", 1)[-1] if r.url else ""
-            if r.name.lower() in (slug, slug.replace("-", "")) or (tail and any(url_key(u).endswith("/" + tail) for u in p.urls)):
+            if r.name.lower() in (slug, slug.replace("-", "")) or (
+                tail and any(url_key(u).endswith("/" + tail) for u in p.urls)
+            ):
                 p.repo = r.name
                 used.add(r.name)
                 break
@@ -257,16 +332,9 @@ def handles(projects, repos):
     return out
 
 
-def profile_handles(resume_text):
-    out = []
-    for u in _URL.findall(resume_text):
-        parts = url_key(u).split("/")
-        if len(parts) == 2 and "@" not in parts[0] and parts[1] not in out:
-            out.append(parts[1])
-    return out
-
-
 class Requirement(object):
+    """One requirement of the job; its label is the part before a colon ("Python: clear scripts" -> "Python")."""
+
     def __init__(self, text, must):
         self.text = text
         self.must = must
@@ -278,7 +346,8 @@ class Requirement(object):
 
 
 def parse_requirements(jd_text):
-    """Concrete requirements: bullets under requirement-like headings, else every bullet."""
+    """Up to 20 requirements: bullets and table rows under requirement-like headings, else sentences there that
+    read like a requirement, else every bullet of the text."""
     reqs, sentences = [], []
     section = None
     must = True
@@ -287,8 +356,21 @@ def parse_requirements(jd_text):
         s = line.strip()
         low = s.lower().strip("#*: ")
         if s.startswith("#") or (s.endswith(":") and not _BULLET.match(s)) or (s.startswith("**") and s.endswith("**")):
-            if any(k in low for k in ("requirement", "must", "nice", "good to have", "qualification",
-                                      "skills", "you have", "what we look", "bonus", "preferred")):
+            if any(
+                k in low
+                for k in (
+                    "requirement",
+                    "must",
+                    "nice",
+                    "good to have",
+                    "qualification",
+                    "skills",
+                    "you have",
+                    "what we look",
+                    "bonus",
+                    "preferred",
+                )
+            ):
                 section = "req"
                 must = not any(k in low for k in ("nice", "good to have", "bonus", "preferred", "plus"))
             elif s.startswith("#"):
@@ -300,7 +382,7 @@ def parse_requirements(jd_text):
             last_bullet = True
             continue
         if section == "req" and last_bullet and s and line.startswith((" ", "\t")) and not s.startswith("|"):
-            r = reqs[-1]        # a bullet wrapped onto an indented line: the rest of the same requirement
+            r = reqs[-1]  # a bullet wrapped onto an indented line: the rest of the same requirement
             reqs[-1] = Requirement(r.text + " " + s, r.must)
             continue
         last_bullet = False
@@ -308,10 +390,16 @@ def parse_requirements(jd_text):
             cells = [c.strip() for c in s.strip("|").split("|") if c.strip()]
             if cells and cells[0].lower() not in ("skill", "requirement", "requirements", "technology", "area"):
                 reqs.append(Requirement(" ".join(cells[:2]) if len(cells) > 1 else cells[0], must))
-        elif section == "req" and s and not line.startswith((" ", "\t")) and not s.startswith("|") and len(s) > 15 \
-                and _REQ_WORDS.search(s):   # a requirement written as a sentence
+        elif (
+            section == "req"
+            and s
+            and not line.startswith((" ", "\t"))
+            and not s.startswith("|")
+            and len(s) > 15
+            and _REQ_WORDS.search(s)
+        ):  # a requirement written as a sentence
             sentences.append(Requirement(s, must))
-    if not reqs:            # only when no requirement is a bullet or table row: a wrapped bullet is never a sentence
+    if not reqs:  # only when no requirement is a bullet or table row: a wrapped bullet is never a sentence
         reqs = sentences
     if not reqs:
         for line in jd_text.split("\n"):

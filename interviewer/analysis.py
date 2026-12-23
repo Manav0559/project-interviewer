@@ -129,6 +129,9 @@ SCRATCH = re.compile(r"\bfrom scratch\b|\b(?:designed|built|wrote|created|implem
 MANIFESTS = ("package.json", "pyproject.toml", "cargo.toml", "setup.py", "setup.cfg", "composer.json")
 SOLO = re.compile(r"\b(complete|entire|whole|all of the|single-handedly|on my own|by myself|alone)\b", re.I)
 COUNT_TESTS = re.compile(r"\b(\d{1,4})\s+(?:\w+\s+){0,3}?tests?\b", re.I)
+# the number of tests in the output of a test runner
+TEST_TOTALS = (r"Ran (\d+) tests?", r"(\d+) passed", r"# pass (\d+)", r"tests? (\d+)\b", r"(\d+) tests? passed", r"(\d+) of \d+ tests? passed")
+CARGO_RESULT = re.compile(r"test result: \w+\. (\d+) passed; (\d+) failed")
 COVERAGE = re.compile(r"(\d{1,3})\s*%\s*(?:\w+\s+){0,3}?coverage|coverage of (\d{1,3})\s*%", re.I)
 PERF = re.compile(r"(\d[\d,.]*\s*(?:million|thousand|k|m)?\s*(?:reads|writes|requests|ops|queries|rps|qps)\s*(?:/|per)\s*s(?:ec(?:ond)?)?|"
                   r"(?:cut|reduced|improved|faster|lower)\w*[^.]{0,40}?\d+\s*%|\d+\s*%[^.]{0,30}?(?:faster|latency|less|reduction))", re.I)
@@ -474,7 +477,10 @@ class ProjectAnalysis(object):
             found, ev = self._test_count()
             tol = max(2, int(round(claimed * H["test_count_tolerance"][0])))
             if found is not None:
-                ok = abs(found - claimed) <= tol
+                # several runners can write into one output: the claim may mean the last one or all of them
+                near = [x for x in [(found, ev)] + self._test_count_sums() if abs(x[0] - claimed) <= tol]
+                found, ev = near[0] if near else (found, ev)
+                ok = bool(near)
                 self.heuristics.append(Heuristic("%s: tests claimed (%d) vs found (%d)" % (repo, claimed, found), found, "test_count_tolerance",
                                                  "matches the claim" if ok else "does not match the claim", threshold="%d +/- %d" % (claimed, tol)))
                 results.append(("verified" if ok else "contradicted", ev,
@@ -642,8 +648,11 @@ class ProjectAnalysis(object):
         repo = f.name
         texts = src.build_texts.get(repo, {})
         run = texts.get("run_output_path", "")
-        pats = [r"Ran (\d+) tests?", r"(\d+) passed", r"# pass (\d+)", r"tests? (\d+)\b", r"(\d+) tests? passed", r"(\d+) of \d+ tests? passed"]
-        for pat in pats:
+        cargo = list(CARGO_RESULT.finditer(run))        # one line per target, the last one for documentation tests
+        if cargo:
+            total = sum(int(m.group(1)) + int(m.group(2)) for m in cargo)
+            return total, [src.build(repo, m.group(0)) for m in cargo if int(m.group(1)) + int(m.group(2))][:4] or [src.build(repo, cargo[0].group(0))]
+        for pat in TEST_TOTALS:
             ms = list(re.finditer(pat, run))
             if ms:
                 m = ms[-1]
@@ -653,6 +662,26 @@ class ProjectAnalysis(object):
             first = f.tests[0]
             return len(f.tests), [src.code(repo, first[0], first[1])]
         return None, []
+
+    def _test_count_sums(self):
+        """Other readings of the output, as (count, evidence): failed and skipped tests of the last runner added, and the
+        total over several runners ("20 passed", then "8 passed")."""
+        repo = self.facts.name
+        run = self.src.build_texts.get(repo, {}).get("run_output_path", "")
+        if CARGO_RESULT.search(run):
+            return []
+        rows = []
+        for line in run.split("\n"):
+            if re.match(r"\s*test (suites|files)\b", line, re.I):
+                continue
+            m = re.search(r"(\d+) passed", line) or re.search(r"Ran (\d+) tests?", line)
+            if m:
+                other = sum(int(x) for x in re.findall(r"(\d+) (?:failed|skipped|errors?)\b", line)) if "passed" in m.group(0) else 0
+                rows.append((int(m.group(1)), int(m.group(1)) + other, self.src.build(repo, line.strip())))
+        out = [(rows[-1][1], [rows[-1][2]])] if rows and rows[-1][1] != rows[-1][0] else []
+        if len(rows) > 1:
+            out += [(sum(x[k] for x in rows), [x[2] for x in rows][:4]) for k in (0, 1)]
+        return out
 
     def _feature_by_others(self, text):
         """(commits, terms) when at least two commits by other people each name two or more of the claim's specific

@@ -27,12 +27,14 @@ def status(case, d):
     resume = w("r.txt", "Asha Rao\nasha.rao@example.com\n\nPROJECTS\nproj | Jan 2025 - Jun 2025\nhttps://github.com/asharao/proj\n- %s\n\nEDUCATION\nB.Tech\n" % claim)
     cp = Copilot()
     cp.start(resume={"pdf_path": resume, "text_path": resume}, repos=[{"name": "proj", "url": "https://github.com/asharao/proj", "path": repo}],
-             job_description={"path": w("jd.md", "# Intern\n\n## Must have\n- Python\n")}, build_results=[], mode="copilot")
+             job_description={"path": w("jd.md", "# Intern\n\n## Must have\n- Python\n")}, mode="copilot", build_results=[] if not case.get("run_output") else [
+                 {"repo": "proj", "status": "success", "environment": "Docker", "build_command": "make", "build_exit_code": 0, "build_log_path": w("b.log", "ok\n"),
+                  "run_command": "make test", "run_exit_code": 0, "run_output_path": w("run.txt", case["run_output"])}])
     claims = [c for pa in cp.analyses for c in pa.claims]
     return claims[0]["status"] if claims else "not read as a claim"
 
 
-cases = json.load(open(os.path.join(ROOT, "doc/eval/claim_cases.json")))
+cases = json.load(open(os.path.join(ROOT, "doc/eval", os.environ.get("CASES", "claim_cases.json"))))
 out = []
 for c in cases:
     with tempfile.TemporaryDirectory() as d:

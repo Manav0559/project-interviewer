@@ -219,6 +219,44 @@ def test_technology_claims_by_file_name_and_equivalent():
         assert status(claim, files) == want, (claim, files, status(claim, files))
 
 
+def test_number_of_tests_in_runner_output():
+    """Counts are read per runner; several targets or runners in one output add up; unknown formats give no count."""
+    import types
+    from interviewer.analysis import ProjectAnalysis
+    def counts(out):
+        pa = ProjectAnalysis.__new__(ProjectAnalysis)
+        pa.facts = types.SimpleNamespace(name="r", tests=[])
+        pa.src = types.SimpleNamespace(build_texts={"r": {"run_output_path": out}}, build=lambda r, line: line)
+        return [n for n in [pa._test_count()[0]] + [x[0] for x in pa._test_count_sums()] if n is not None]
+    cargo = ("running 20 tests\ntest result: ok. 20 passed; 0 failed; 0 ignored\n\n     Running tests/api.rs\nrunning 12 tests\n"
+             "test result: ok. 12 passed; 0 failed; 0 ignored\n\n   Doc-tests kv\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed\n")
+    for out, want in ((cargo, [32]), ("Test Suites: 3 passed, 3 total\nTests:       12 passed, 12 total\n", [12]),
+                      (" Test Files  3 passed (3)\n      Tests  12 passed (12)\n", [12]), ("==== 30 passed in 1.2s ====\n", [30]),
+                      ("Ran 14 tests in 0.1s\n\nOK\n", [14]), ("# tests 7\n# pass 7\n# fail 0\n", [7]),
+                      ("==== 20 passed in 1s ====\n  8 passed (12s)\n", [8, 28, 28]), ("Tests:       5 failed, 10 passed, 15 total\n", [10, 15]), ("  16 passing (45ms)\n", []),
+                      ("15 examples, 0 failures\n", [])):
+        assert counts(out) == want, (out, counts(out))
+
+
+def test_number_of_tests_claims():
+    import types
+    from interviewer.analysis import ProjectAnalysis
+    def status(claim, n, line, out=""):
+        pa = ProjectAnalysis.__new__(ProjectAnalysis)
+        grep = lambda rx, paths=None, limit=20, flags=re.I: [("tests/test_a.py", 1, line)] if re.search(rx, line, flags) else []
+        pa.facts = types.SimpleNamespace(name="r", files=["tests/test_a.py"], deps={}, commits=[], tests=[("tests/test_a.py", 1, "t")] * n, grep=grep,
+                                         repo=types.SimpleNamespace(file_lines=lambda p: [line]))
+        pa.src = types.SimpleNamespace(code=lambda *a: {"type": "code"}, build=lambda *a: {"type": "build"}, build_texts={"r": {"run_output_path": out}})
+        pa.project, pa.heuristics, pa.provenance = types.SimpleNamespace(name="r", bullets=[]), [], []
+        pa._what_is_used, pa._feature_match, pa._feature_by_others = lambda: [], lambda t: ([], ""), lambda t: None
+        return pa._check_bullet(claim)[0]
+    many = "@pytest.mark.parametrize('a', range(6))"
+    assert status("Wrote 30 unit tests with pytest.", 5, many, "==== 30 passed in 1s ====") == "verified"
+    assert status("Wrote 90 unit tests with pytest.", 5, many, "==== 30 passed in 1s ====") == "contradicted"
+    assert status("Wrote 60 unit tests.", 1, "def test_a():") == "contradicted"
+    assert status("Wrote 28 tests.", 3, "def test_a():", "== 20 passed in 1s ==\n  8 passed (12s)") == "verified"
+
+
 def test_record_always_has_a_follow_up():
     from load import start_args
     from interviewer.copilot import Copilot

@@ -1,0 +1,452 @@
+[
+{
+"claim": "Wrote 4 unit tests for the parser.",
+"supported": true,
+"files": {
+"src/parser.test.js": "const { parse } = require('./parser');\ntest('parses an integer', () => expect(parse('12')).toBe(12));\ntest('parses zero', () => expect(parse('0')).toBe(0));\ntest('rejects empty input', () => expect(() => parse('')).toThrow());\ntest('rejects letters', () => expect(() => parse('abc')).toThrow());"
+},
+"run_output": "PASS src/parser.test.js\n  ✓ parses an integer (2 ms)\n  ✓ parses zero\n  ✓ rejects empty input (5 ms)\n  ✓ rejects letters (1 ms)\n\nTest Suites: 1 passed, 1 total\nTests:       4 passed, 4 total\nSnapshots:   0 total\nTime:        0.42 s"
+},
+{
+"claim": "Added 6 tests for the date formatter.",
+"supported": true,
+"files": {
+"tests/test_dates.py": "import pytest\nfrom dates import format_date\n\n@pytest.mark.parametrize(('value', 'expected'), [('2024-01-02', 'Jan 2, 2024'), ('2023-12-31', 'Dec 31, 2023'), ('2020-02-29', 'Feb 29, 2020'), ('2022-03-01', 'Mar 1, 2022'), ('2021-11-09', 'Nov 9, 2021'), ('2024-07-04', 'Jul 4, 2024')])\ndef test_format_date(value, expected):\n    assert format_date(value) == expected"
+},
+"run_output": "......                                                                   [100%]\n6 passed in 0.03s"
+},
+{
+"claim": "Created 3 unit tests for the cache.",
+"supported": true,
+"files": {
+"src/cache.rs": "#[cfg(test)]\nmod tests {\n    use super::Cache;\n    #[test] fn starts_empty() { assert!(Cache::new().get(\"a\").is_none()); }\n    #[test] fn stores_value() { let mut c = Cache::new(); c.insert(\"a\", 1); assert_eq!(c.get(\"a\"), Some(&1)); }\n    #[test] fn overwrites_value() { let mut c = Cache::new(); c.insert(\"a\", 1); c.insert(\"a\", 2); assert_eq!(c.get(\"a\"), Some(&2)); }\n}"
+},
+"run_output": "   Compiling cache-lib v0.1.0\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s\n     Running unittests src/lib.rs (target/debug/deps/cache_lib-abc123)\n\nrunning 3 tests\ntest tests::starts_empty ... ok\ntest tests::stores_value ... ok\ntest tests::overwrites_value ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests cache_lib\n\nrunning 0 tests\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+},
+{
+"claim": "Wrote 5 tests for the HTTP client.",
+"supported": true,
+"files": {
+"client_test.go": "package client\n\nimport \"testing\"\n\nfunc TestBuildURL(t *testing.T) {\n cases := []struct{name, path, want string}{{\"root\", \"/\", \"https://api.test/\"}, {\"users\", \"/users\", \"https://api.test/users\"}, {\"query\", \"/items?q=a\", \"https://api.test/items?q=a\"}}\n for _, tc := range cases { t.Run(tc.name, func(t *testing.T) { if got := BuildURL(\"https://api.test\", tc.path); got != tc.want { t.Fatalf(\"got %q, want %q\", got, tc.want) } }) }\n}\nfunc TestDefaultTimeout(t *testing.T) { if New().Timeout == 0 { t.Fatal(\"expected timeout\") } }\nfunc TestRejectsBadURL(t *testing.T) { if _, err := NewRequest(\"not a url\"); err == nil { t.Fatal(\"expected error\") } }"
+},
+"run_output": "ok  \texample.com/client\t0.004s"
+},
+{
+"claim": "Added 3 tests for the slug helper.",
+"supported": true,
+"files": {
+"src/slug.spec.ts": "import { describe, expect, it } from 'vitest';\nimport { slug } from './slug';\n\ndescribe('slug', () => {\n  it('lowercases words', () => expect(slug('Hello World')).toBe('hello-world'));\n  it('removes punctuation', () => expect(slug('A & B!')).toBe('a-b'));\n  it('trims separators', () => expect(slug('  one  ')).toBe('one'));\n});"
+},
+"run_output": " RUN  v2.1.8 /workspace/site\n\n ✓ src/slug.spec.ts (3 tests) 4ms\n\n Test Files  1 passed (1)\n      Tests  3 passed (3)\n   Start at  10:14:02\n   Duration  612ms (transform 88ms, setup 0ms, collect 102ms, tests 4ms, environment 0ms, prepare 119ms)"
+},
+{
+"claim": "Wrote 4 tests for the inventory model.",
+"supported": true,
+"files": {
+"src/test/java/com/acme/InventoryTest.java": "package com.acme;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\nclass InventoryTest {\n @Test void newInventoryIsEmpty() { assertEquals(0, new Inventory().size()); }\n @Test void addIncreasesSize() { Inventory i = new Inventory(); i.add(\"pen\"); assertEquals(1, i.size()); }\n @Test void removeDecreasesSize() { Inventory i = new Inventory(); i.add(\"pen\"); i.remove(\"pen\"); assertEquals(0, i.size()); }\n @Test void missingItemIsNotRemoved() { assertFalse(new Inventory().remove(\"pen\")); }\n}"
+},
+"run_output": "Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.041 s -- in com.acme.InventoryTest"
+},
+{
+"claim": "Added 4 tests for the discount calculator.",
+"supported": true,
+"files": {
+"src/test/kotlin/com/acme/DiscountTest.kt": "import kotlin.test.Test\nimport kotlin.test.assertEquals\nclass DiscountTest {\n @Test fun noDiscountBelowThreshold() { assertEquals(100, total(100, false)) }\n @Test fun appliesMemberDiscount() { assertEquals(90, total(100, true)) }\n @Test fun capsDiscountAtZero() { assertEquals(0, total(5, true, 20)) }\n @Test fun roundsToCents() { assertEquals(9.99, total(11.10, true), 0.01) }\n}"
+},
+"run_output": "DiscountTest > noDiscountBelowThreshold() PASSED\nDiscountTest > appliesMemberDiscount() PASSED\nDiscountTest > capsDiscountAtZero() PASSED\nDiscountTest > roundsToCents() PASSED\n\nBUILD SUCCESSFUL in 1s\n3 actionable tasks: 3 executed"
+},
+{
+"claim": "Created 5 tests for the temperature conversion function.",
+"supported": true,
+"files": {
+"tests/test_temperature.py": "import unittest\nfrom temperature import c_to_f\n\nclass TemperatureTests(unittest.TestCase):\n    def test_freezing(self): self.assertEqual(c_to_f(0), 32)\n    def test_boiling(self): self.assertEqual(c_to_f(100), 212)\n    def test_negative(self): self.assertEqual(c_to_f(-40), -40)\n    def test_fraction(self): self.assertAlmostEqual(c_to_f(10), 50)\n    def test_invalid_type(self):\n        with self.assertRaises(TypeError): c_to_f('warm')\n\nif __name__ == '__main__': unittest.main()"
+},
+"run_output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nOK"
+},
+{
+"claim": "Wrote 4 unit tests for the payment validator.",
+"supported": true,
+"files": {
+"test/payment_validator_test.rb": "require 'minitest/autorun'\nrequire_relative '../lib/payment_validator'\n\nclass PaymentValidatorTest < Minitest::Test\n  def test_accepts_valid_card; assert PaymentValidator.valid?('4111111111111111'); end\n  def test_rejects_short_card; refute PaymentValidator.valid?('123'); end\n  def test_rejects_letters; refute PaymentValidator.valid?('abcd'); end\n  def test_ignores_spaces; assert PaymentValidator.valid?('4111 1111 1111 1111'); end\nend"
+},
+"run_output": "Run options: --seed 18420\n\n# Running:\n\n....\n\nFinished in 0.002314s, 1728.3129 runs/s, 1728.3129 assertions/s.\n\n4 runs, 4 assertions, 0 failures, 0 errors, 0 skips"
+},
+{
+"claim": "Added 4 tests for the invoice total.",
+"supported": true,
+"files": {
+"tests/Unit/InvoiceTotalTest.php": "<?php\nuse PHPUnit\\Framework\\TestCase;\nuse App\\Invoice;\nfinal class InvoiceTotalTest extends TestCase {\n    public function testEmptyInvoiceTotalsZero(): void { self::assertSame(0, (new Invoice())->total()); }\n    public function testAddsLineItems(): void { $i = new Invoice(); $i->add(10); $i->add(5); self::assertSame(15, $i->total()); }\n    public function testAppliesTax(): void { self::assertEquals(11, (new Invoice(10, 0.1))->total()); }\n    public function testRejectsNegativeItem(): void { $this->expectException(InvalidArgumentException::class); (new Invoice())->add(-1); }\n}"
+},
+"run_output": "PHPUnit 10.5.12 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.2\n\n....                                                                4 / 4 (100%)\n\nTime: 00:00.021, Memory: 8.00 MB\n\nOK (4 tests, 4 assertions)"
+},
+{
+"claim": "Wrote 3 widget tests for the search field.",
+"supported": true,
+"files": {
+"test/search_field_test.dart": "import 'package:flutter_test/flutter_test.dart';\nimport 'package:app/search_field.dart';\n\nvoid main() {\n  testWidgets('shows hint', (tester) async { await tester.pumpWidget(const SearchField()); expect(find.text('Search'), findsOneWidget); });\n  testWidgets('submits entered query', (tester) async { await tester.pumpWidget(SearchField(onSubmit: (_) {})); await tester.enterText(find.byType(TextField), 'books'); await tester.testTextInput.receiveAction(TextInputAction.search); await tester.pump(); expect(find.text('books'), findsOneWidget); });\n  testWidgets('clear button empties input', (tester) async { await tester.pumpWidget(const SearchField()); await tester.enterText(find.byType(TextField), 'books'); await tester.tap(find.byIcon(Icons.clear)); await tester.pump(); expect(find.text(''), findsOneWidget); });\n}"
+},
+"run_output": "00:00 +0: loading /workspace/app/test/search_field_test.dart\n00:00 +1: /workspace/app/test/search_field_test.dart: shows hint\n00:00 +2: /workspace/app/test/search_field_test.dart: submits entered query\n00:00 +3: /workspace/app/test/search_field_test.dart: clear button empties input\n00:00 +3: All tests passed!"
+},
+{
+"claim": "Added 6 tests for the email normalization helper.",
+"supported": true,
+"files": {
+"tests/email_test.cpp": "#include <gtest/gtest.h>\n#include \"email.h\"\nTEST(EmailTest, TrimsWhitespace) { EXPECT_EQ(normalize(\" a@b.com \"), \"a@b.com\"); }\nTEST(EmailTest, LowercasesDomain) { EXPECT_EQ(normalize(\"a@B.COM\"), \"a@b.com\"); }\nTEST(EmailTest, KeepsLocalCase) { EXPECT_EQ(normalize(\"A@b.com\"), \"A@b.com\"); }\nTEST(EmailTest, EmptyStaysEmpty) { EXPECT_EQ(normalize(\"\"), \"\"); }\nTEST(EmailTest, RemovesTrailingDot) { EXPECT_EQ(normalize(\"a@b.com.\"), \"a@b.com\"); }\nTEST(EmailTest, HandlesPlusAddress) { EXPECT_EQ(normalize(\"a+tag@b.com\"), \"a+tag@b.com\"); }\nint main(int argc, char** argv) { ::testing::InitGoogleTest(&argc, argv); return RUN_ALL_TESTS(); }"
+},
+"run_output": "[==========] Running 6 tests from 1 test suite.\n[----------] Global test environment set-up.\n[----------] 6 tests from EmailTest\n[ RUN      ] EmailTest.TrimsWhitespace\n[       OK ] EmailTest.TrimsWhitespace (0 ms)\n[ RUN      ] EmailTest.LowercasesDomain\n[       OK ] EmailTest.LowercasesDomain (0 ms)\n[ RUN      ] EmailTest.KeepsLocalCase\n[       OK ] EmailTest.KeepsLocalCase (0 ms)\n[ RUN      ] EmailTest.EmptyStaysEmpty\n[       OK ] EmailTest.EmptyStaysEmpty (0 ms)\n[ RUN      ] EmailTest.RemovesTrailingDot\n[       OK ] EmailTest.RemovesTrailingDot (0 ms)\n[ RUN      ] EmailTest.HandlesPlusAddress\n[       OK ] EmailTest.HandlesPlusAddress (0 ms)\n[----------] 6 tests from EmailTest (0 ms total)\n[----------] Global test environment tear-down\n[==========] 6 tests from 1 test suite ran. (0 ms total)\n[  PASSED  ] 6 tests."
+},
+{
+"claim": "Wrote 5 tests for the token refresh service.",
+"supported": true,
+"files": {
+"src/auth.test.ts": "import { describe, it, expect } from 'mocha';\nimport { refresh } from './auth';\ndescribe('refresh', () => {\n  it('returns a new token', async () => expect((await refresh('ok')).length).toBeGreaterThan(0));\n  it('rejects expired credentials', async () => expect(refresh('expired')).rejects.toThrow());\n  it('rejects empty credentials', async () => expect(refresh('')).rejects.toThrow());\n  it('preserves user id', async () => expect((await refresh('ok')).userId).toBe('u1'));\n  it('sets expiration', async () => expect((await refresh('ok')).expiresAt).toBeGreaterThan(Date.now()));\n});"
+},
+"run_output": "  refresh\n    ✔ returns a new token\n    ✔ rejects expired credentials\n    ✔ rejects empty credentials\n    ✔ preserves user id\n    ✔ sets expiration\n\n  5 passing (12ms)"
+},
+{
+"claim": "Added 4 tests for the configuration loader.",
+"supported": true,
+"files": {
+"tests/config_test.go": "package config\nimport \"testing\"\nfunc TestLoadDefaults(t *testing.T) { c := Load(nil); if c.Port != 8080 { t.Fatalf(\"port = %d\", c.Port) } }\nfunc TestLoadPort(t *testing.T) { c := Load(map[string]string{\"PORT\":\"9000\"}); if c.Port != 9000 { t.Fatalf(\"port = %d\", c.Port) } }\nfunc TestInvalidPortFallsBack(t *testing.T) { c := Load(map[string]string{\"PORT\":\"bad\"}); if c.Port != 8080 { t.Fatalf(\"port = %d\", c.Port) } }\nfunc TestLoadMode(t *testing.T) { c := Load(map[string]string{\"MODE\":\"test\"}); if c.Mode != \"test\" { t.Fatalf(\"mode = %q\", c.Mode) } }"
+},
+"run_output": "?   \texample.com/app/config\t[no test files]\nok  \texample.com/app/config\t0.003s"
+},
+{
+"claim": "Created 4 unit tests and 2 integration tests for account signup.",
+"supported": true,
+"files": {
+"backend/tests/unit/signup.test.ts": "import { describe, it, expect } from 'vitest';\nimport { validateSignup } from '../../src/signup';\ndescribe('validateSignup', () => {\n  it('accepts valid input', () => expect(validateSignup({email:'a@b.co', password:'secret1'})).toEqual([]));\n  it('requires email', () => expect(validateSignup({email:'', password:'secret1'})).toContain('email'));\n  it('requires a longer password', () => expect(validateSignup({email:'a@b.co', password:'x'})).toContain('password'));\n  it('rejects malformed email', () => expect(validateSignup({email:'bad', password:'secret1'})).toContain('email'));\n});",
+"backend/tests/integration/signup.test.ts": "import { it, expect } from 'vitest';\nit('creates an account through the API', async () => expect((await signup('new@site.test')).status).toBe(201));\nit('rejects duplicate email through the API', async () => expect((await signup('taken@site.test')).status).toBe(409));"
+},
+"run_output": " RUN  v2.1.8 /workspace/app\n\n ✓ backend/tests/unit/signup.test.ts (4 tests) 5ms\n ✓ backend/tests/integration/signup.test.ts (2 tests) 31ms\n\n Test Files  2 passed (2)\n      Tests  6 passed (6)\n   Start at  09:02:11\n   Duration  874ms (transform 121ms, setup 0ms, collect 173ms, tests 36ms, environment 0ms, prepare 172ms)"
+},
+{
+"claim": "Wrote 3 tests for the retry policy.",
+"supported": true,
+"files": {
+"test/retry_policy_test.rb": "require 'minitest/autorun'\nrequire_relative '../lib/retry_policy'\nclass RetryPolicyTest < Minitest::Test\n  def test_first_delay_is_base; assert_equal 1, RetryPolicy.delay(0); end\n  def test_delay_doubles; assert_equal 4, RetryPolicy.delay(2); end\n  def test_delay_is_capped; assert_equal 30, RetryPolicy.delay(10); end\nend"
+},
+"run_output": "Run options: --seed 9381\n\n# Running:\n\n...\n\nFinished in 0.001892s, 1585.6237 runs/s, 1585.6237 assertions/s.\n\n3 runs, 3 assertions, 0 failures, 0 errors, 0 skips"
+},
+{
+"claim": "Added 5 tests for the CSV exporter.",
+"supported": true,
+"files": {
+"src/test/java/com/acme/CsvExporterTest.java": "package com.acme;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\nclass CsvExporterTest {\n @Test void writesHeader() { assertEquals(\"id,name\", CsvExporter.header()); }\n @Test void quotesComma() { assertEquals(\"1,\\\"A,B\\\"\", CsvExporter.row(1,\"A,B\")); }\n @Test void escapesQuote() { assertEquals(\"1,\\\"A\\\"\\\"B\\\"\", CsvExporter.row(1,\"A\\\"B\")); }\n @Test void endsRowsWithNewline() { assertTrue(CsvExporter.row(1,\"A\").endsWith(\"\\n\")); }\n @Test void writesUtf8() { assertEquals(\"café\", CsvExporter.decode(CsvExporter.encode(\"café\"))); }\n}"
+},
+"run_output": "Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.032 s -- in com.acme.CsvExporterTest"
+},
+{
+"claim": "Created 4 tests for the cart screen.",
+"supported": true,
+"files": {
+"test/cart_screen_test.dart": "import 'package:flutter_test/flutter_test.dart';\nimport 'package:shop/cart_screen.dart';\nvoid main() {\n testWidgets('shows empty state', (tester) async { await tester.pumpWidget(const CartScreen(items: [])); expect(find.text('Your cart is empty'), findsOneWidget); });\n testWidgets('shows item title', (tester) async { await tester.pumpWidget(const CartScreen(items: [CartItem('Book', 2)])); expect(find.text('Book'), findsOneWidget); });\n testWidgets('shows quantity', (tester) async { await tester.pumpWidget(const CartScreen(items: [CartItem('Book', 2)])); expect(find.text('2'), findsOneWidget); });\n testWidgets('shows checkout button', (tester) async { await tester.pumpWidget(const CartScreen(items: [])); expect(find.text('Checkout'), findsOneWidget); });\n}"
+},
+"run_output": "00:00 +0: loading /workspace/shop/test/cart_screen_test.dart\n00:00 +1: /workspace/shop/test/cart_screen_test.dart: shows empty state\n00:00 +2: /workspace/shop/test/cart_screen_test.dart: shows item title\n00:00 +3: /workspace/shop/test/cart_screen_test.dart: shows quantity\n00:00 +4: /workspace/shop/test/cart_screen_test.dart: shows checkout button\n00:00 +4: All tests passed!"
+},
+{
+"claim": "Added 3 tests for the user repository.",
+"supported": true,
+"files": {
+"tests/UserRepositoryTest.cs": "using Xunit;\nusing App.Data;\npublic class UserRepositoryTest {\n [Fact] public void FindReturnsSavedUser() { var repo = new UserRepository(); repo.Save(new User(\"u1\", \"Ada\")); Assert.Equal(\"Ada\", repo.Find(\"u1\")?.Name); }\n [Fact] public void FindMissingReturnsNull() { Assert.Null(new UserRepository().Find(\"missing\")); }\n [Fact] public void SaveReplacesExistingUser() { var repo = new UserRepository(); repo.Save(new User(\"u1\", \"Ada\")); repo.Save(new User(\"u1\", \"Grace\")); Assert.Equal(\"Grace\", repo.Find(\"u1\")?.Name); }\n}"
+},
+"run_output": "Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 18 ms - App.Tests.dll (net8.0)"
+},
+{
+"claim": "Wrote 4 tests for the JSON encoder.",
+"supported": true,
+"files": {
+"test/json_encoder_test.exs": "defmodule JsonEncoderTest do\n  use ExUnit.Case\n  test \"encodes a map\" do assert JsonEncoder.encode(%{a: 1}) == ~s({\"a\":1}) end\n  test \"encodes strings\" do assert JsonEncoder.encode(\"hi\") == ~s(\"hi\") end\n  test \"encodes booleans\" do assert JsonEncoder.encode(true) == \"true\" end\n  test \"escapes newline\" do assert JsonEncoder.encode(\"a\\nb\") == ~s(\"a\\\\nb\") end\nend"
+},
+"run_output": "....\n\nFinished in 0.03 seconds (0.02s async, 0.01s sync)\n4 tests, 0 failures\n"
+},
+{
+"claim": "Added 4 tests for the search endpoint.",
+"supported": true,
+"files": {
+"tests/api/search.test.js": "const request = require('supertest');\nconst app = require('../../src/app');\ndescribe('GET /search', () => {\n  it('returns matching results', async () => expect((await request(app).get('/search?q=pen')).status).toBe(200));\n  it('returns an empty list for no matches', async () => expect((await request(app).get('/search?q=xyz')).body.items).toEqual([]));\n  it('requires a query', async () => expect((await request(app).get('/search')).status).toBe(400));\n  it('limits result count', async () => expect((await request(app).get('/search?q=a&limit=1')).body.items.length).toBeLessThanOrEqual(1));\n});"
+},
+"run_output": "PASS tests/api/search.test.js\n  GET /search\n    ✓ returns matching results (18 ms)\n    ✓ returns an empty list for no matches (5 ms)\n    ✓ requires a query (2 ms)\n    ✓ limits result count (4 ms)\n\nTest Suites: 1 passed, 1 total\nTests:       4 passed, 4 total\nSnapshots:   0 total\nTime:        0.91 s"
+},
+{
+"claim": "Created 5 tests for the permission checker.",
+"supported": true,
+"files": {
+"tests/permission_test.go": "package auth\nimport \"testing\"\nfunc TestPermission(t *testing.T) {\n cases := []struct{name string; role Role; action string; want bool}{{\"admin read\", Admin,\"read\",true},{\"admin write\",Admin,\"write\",true},{\"viewer read\",Viewer,\"read\",true},{\"viewer write\",Viewer,\"write\",false},{\"guest read\",Guest,\"read\",false}}\n for _, tc := range cases { t.Run(tc.name, func(t *testing.T) { if got := Allowed(tc.role,tc.action); got != tc.want { t.Errorf(\"Allowed() = %v, want %v\",got,tc.want) } }) }\n}"
+},
+"run_output": "ok  \texample.com/auth\t0.005s"
+},
+{
+"claim": "Wrote 6 unit tests for the markdown renderer.",
+"supported": true,
+"files": {
+"src/markdown.test.ts": "import { describe, it, expect } from 'vitest';\nimport { render } from './markdown';\ndescribe('render', () => {\n it.each([['plain', 'plain'], ['**bold**', '<strong>bold</strong>'], ['_em_', '<em>em</em>'], ['# Title', '<h1>Title</h1>'], ['a\\nb', '<p>a<br>b</p>'], ['`code`', '<code>code</code>']])('renders %s', (input, expected) => { expect(render(input)).toBe(expected); });\n});"
+},
+"run_output": " RUN  v2.1.8 /workspace/docs\n\n ✓ src/markdown.test.ts (6 tests) 7ms\n\n Test Files  1 passed (1)\n      Tests  6 passed (6)\n   Start at  11:20:01\n   Duration  702ms (transform 95ms, setup 0ms, collect 110ms, tests 7ms, environment 0ms, prepare 133ms)"
+},
+{
+"claim": "Added 3 tests for the URL builder.",
+"supported": true,
+"files": {
+"tests/url_builder_test.rb": "require 'minitest/autorun'\nrequire_relative '../lib/url_builder'\nclass UrlBuilderTest < Minitest::Test\n def test_joins_path; assert_equal 'https://api.test/users', UrlBuilder.new('https://api.test').build('/users'); end\n def test_removes_duplicate_slash; assert_equal 'https://api.test/users', UrlBuilder.new('https://api.test/').build('users'); end\n def test_encodes_query; assert_equal 'https://api.test/search?q=red+fox', UrlBuilder.new('https://api.test').build('/search', q: 'red fox'); end\nend"
+},
+"run_output": "Run options: --seed 4420\n\n# Running:\n\n...\n\nFinished in 0.001781s, 1684.4469 runs/s, 1684.4469 assertions/s.\n\n3 runs, 3 assertions, 0 failures, 0 errors, 0 skips"
+},
+{
+"claim": "Wrote 4 tests for the audit event model.",
+"supported": true,
+"files": {
+"src/test/java/com/acme/AuditEventTest.java": "package com.acme;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\nclass AuditEventTest {\n @Test void recordsActor() { assertEquals(\"u1\", AuditEvent.create(\"u1\",\"login\").actorId()); }\n @Test void recordsAction() { assertEquals(\"login\", AuditEvent.create(\"u1\",\"login\").action()); }\n @Test void timestampsEvent() { assertNotNull(AuditEvent.create(\"u1\",\"login\").createdAt()); }\n @Test void rejectsBlankActor() { assertThrows(IllegalArgumentException.class, () -> AuditEvent.create(\"\",\"login\")); }\n}"
+},
+"run_output": "Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in com.acme.AuditEventTest"
+},
+{
+"claim": "Added 4 tests for the invoice summary component.",
+"supported": true,
+"files": {
+"frontend/src/InvoiceSummary.test.tsx": "import { render, screen } from '@testing-library/react';\nimport { InvoiceSummary } from './InvoiceSummary';\nit('shows subtotal', () => { render(<InvoiceSummary subtotal={20} total={22} />); expect(screen.getByText('20')).toBeInTheDocument(); });\nit('shows total', () => { render(<InvoiceSummary subtotal={20} total={22} />); expect(screen.getByText('22')).toBeInTheDocument(); });\nit('shows tax label', () => { render(<InvoiceSummary subtotal={20} total={22} />); expect(screen.getByText('Tax')).toBeInTheDocument(); });\nit('formats currency', () => { render(<InvoiceSummary subtotal={20} total={22} />); expect(screen.getByText('$22.00')).toBeInTheDocument(); });",
+"backend/tests/invoice.integration.test.ts": "import { it, expect } from 'vitest';\nit('persists invoice total', async () => expect((await createInvoice({subtotal:20})).total).toBe(22));"
+},
+"run_output": " RUN  v2.1.8 /workspace/billing\n\n ✓ frontend/src/InvoiceSummary.test.tsx (4 tests) 39ms\n ✓ backend/tests/invoice.integration.test.ts (1 test) 24ms\n\n Test Files  2 passed (2)\n      Tests  5 passed (5)\n   Start at  14:08:11\n   Duration  1.02s (transform 190ms, setup 0ms, collect 284ms, tests 63ms, environment 278ms, prepare 205ms)"
+},
+{
+"claim": "Created 3 tests for the phone number parser.",
+"supported": true,
+"files": {
+"test/phone_parser_test.rb": "require 'minitest/autorun'\nrequire_relative '../lib/phone_parser'\nclass PhoneParserTest < Minitest::Test\n def test_parses_country_code; assert_equal ['+1','5551234'], PhoneParser.parse('+1 5551234'); end\n def test_returns_nil_for_invalid; assert_nil PhoneParser.parse('abc'); end\n def test_accepts_parentheses; assert_equal '5551234', PhoneParser.parse('(555) 1234').last; end\nend"
+},
+"run_output": "Run options: --seed 33120\n\n# Running:\n\n..S\n\nFinished in 0.0012s, 2500.0000 runs/s, 1666.6667 assertions/s.\n\n3 runs, 2 assertions, 0 failures, 0 errors, 1 skips"
+},
+{
+"claim": "Wrote 3 tests for the health check endpoint.",
+"supported": true,
+"files": {
+"test/health_controller_test.rb": "require 'test_helper'\nclass HealthControllerTest < ActionDispatch::IntegrationTest\n test 'returns ok status' do get '/health'; assert_response :ok end\n test 'returns json body' do get '/health'; assert_equal 'ok', JSON.parse(response.body)['status'] end\n test 'includes service name' do get '/health'; assert_equal 'catalog', JSON.parse(response.body)['service'] end\nend"
+},
+"run_output": "Run options: --seed 21904\n\n# Running:\n\n...\n\nFinished in 0.043012s, 69.7480 runs/s, 69.7480 assertions/s.\n\n3 runs, 3 assertions, 0 failures, 0 errors, 0 skips"
+},
+{
+"claim": "Added 5 tests for the password reset flow.",
+"supported": true,
+"files": {
+"tests/Feature/PasswordResetTest.php": "<?php\nuse PHPUnit\\Framework\\TestCase;\nfinal class PasswordResetTest extends TestCase {\n public function testRequestSendsResetLink(): void { self::assertSame(201, requestReset('a@example.test')->status); }\n public function testUnknownEmailDoesNotRevealAccount(): void { self::assertSame(201, requestReset('none@example.test')->status); }\n public function testExpiredTokenIsRejected(): void { self::assertSame(400, resetPassword('expired', 'new-password')->status); }\n public function testValidTokenChangesPassword(): void { self::assertSame(200, resetPassword('valid', 'new-password')->status); }\n public function testWeakPasswordIsRejected(): void { self::assertSame(422, resetPassword('valid', 'x')->status); }\n}"
+},
+"run_output": "PHPUnit 10.5.12 by Sebastian Bergmann and contributors.\n\nRuntime:       PHP 8.3.2\n\n.....                                                               5 / 5 (100%)\n\nTime: 00:00.034, Memory: 8.00 MB\n\nOK (5 tests, 5 assertions)"
+},
+{
+"claim": "Wrote 5 tests for the filename sanitizer.",
+"supported": true,
+"files": {
+"tests/sanitizer_test.cpp": "#include <gtest/gtest.h>\n#include \"sanitizer.h\"\nTEST(SanitizerTest, KeepsLetters) { EXPECT_EQ(sanitize(\"notes\"), \"notes\"); }\nTEST(SanitizerTest, ReplacesSpaces) { EXPECT_EQ(sanitize(\"my file\"), \"my-file\"); }\nTEST(SanitizerTest, RemovesTraversal) { EXPECT_EQ(sanitize(\"../secret\"), \"secret\"); }\nTEST(SanitizerTest, HandlesEmpty) { EXPECT_EQ(sanitize(\"\"), \"untitled\"); }\nTEST(SanitizerTest, LimitsLength) { EXPECT_LE(sanitize(std::string(300, 'a')).size(), 128); }\nint main(int argc, char** argv) { ::testing::InitGoogleTest(&argc, argv); return RUN_ALL_TESTS(); }"
+},
+"run_output": "[==========] Running 5 tests from 1 test suite.\n[----------] Global test environment set-up.\n[----------] 5 tests from SanitizerTest\n[ RUN      ] SanitizerTest.KeepsLetters\n[       OK ] SanitizerTest.KeepsLetters (0 ms)\n[ RUN      ] SanitizerTest.ReplacesSpaces\n[       OK ] SanitizerTest.ReplacesSpaces (0 ms)\n[ RUN      ] SanitizerTest.RemovesTraversal\n[       OK ] SanitizerTest.RemovesTraversal (0 ms)\n[ RUN      ] SanitizerTest.HandlesEmpty\n[       OK ] SanitizerTest.HandlesEmpty (0 ms)\n[ RUN      ] SanitizerTest.LimitsLength\n[       OK ] SanitizerTest.LimitsLength (0 ms)\n[----------] 5 tests from SanitizerTest (0 ms total)\n[----------] Global test environment tear-down\n[==========] 5 tests from 1 test suite ran. (0 ms total)\n[  PASSED  ] 5 tests."
+},
+{
+"claim": "Added 4 tests for the retry scheduler.",
+"supported": true,
+"files": {
+"test/retry_scheduler_test.rb": "require 'minitest/autorun'\nrequire_relative '../lib/retry_scheduler'\nclass RetrySchedulerTest < Minitest::Test\n def test_runs_once_without_error; assert_equal 1, RetryScheduler.run { :ok }; end\n def test_retries_after_error; assert_equal 2, RetryScheduler.run(max: 2) { @n = (@n || 0) + 1; raise 'retry' if @n == 1; :ok }; end\n def test_stops_at_limit; assert_raises(RuntimeError) { RetryScheduler.run(max: 2) { raise 'no' } }; end\n def test_waits_between_attempts; assert_operator RetryScheduler.delay(2), :>, 0; end\nend"
+},
+"run_output": "Run options: --seed 7801\n\n# Running:\n\n.F..\n\nFinished in 0.0021s, 1904.7619 runs/s, 1428.5714 assertions/s.\n\n  1) Failure:\nRetrySchedulerTest#test_retries_after_error [test/retry_scheduler_test.rb:7]:\nExpected: 2\n  Actual: 1\n\n4 runs, 3 assertions, 1 failures, 0 errors, 0 skips"
+},
+{
+"claim": "Created 5 tests for the query planner.",
+"supported": true,
+"files": {
+"src/test/java/com/acme/QueryPlannerTest.java": "package com.acme;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\nclass QueryPlannerTest {\n @Test void selectsIndexForEquality() { assertEquals(\"INDEX\", plan(\"id = 1\")); }\n @Test void scansForWildcard() { assertEquals(\"SCAN\", plan(\"name LIKE '%'\")); }\n @Test void handlesAndPredicate() { assertEquals(\"INDEX\", plan(\"id = 1 AND active = true\")); }\n @Test void rejectsEmptyQuery() { assertThrows(IllegalArgumentException.class, () -> plan(\"\")); }\n @Test void explainsChosenPlan() { assertNotNull(explain(\"id = 1\")); }\n}"
+},
+"run_output": "Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s -- in com.acme.QueryPlannerTest"
+},
+{
+"claim": "Wrote 6 tests for the address formatter.",
+"supported": true,
+"files": {
+"src/test/kotlin/com/acme/AddressFormatterTest.kt": "import kotlin.test.Test\nimport kotlin.test.assertEquals\nclass AddressFormatterTest {\n @Test fun joinsStreetAndCity() { assertEquals(\"1 Main St, Boston\", format(Address(\"1 Main St\", \"Boston\"))) }\n @Test fun trimsStreet() { assertEquals(\"Main St, Boston\", format(Address(\" Main St \", \"Boston\"))) }\n @Test fun omitsBlankUnit() { assertEquals(\"1 Main St, Boston\", format(Address(\"1 Main St\", \"Boston\", \" \"))) }\n @Test fun includesUnit() { assertEquals(\"1 Main St, Apt 2, Boston\", format(Address(\"1 Main St\", \"Boston\", \"Apt 2\"))) }\n @Test fun handlesMissingCity() { assertEquals(\"1 Main St\", format(Address(\"1 Main St\", \"\"))) }\n @Test fun handlesEmptyAddress() { assertEquals(\"\", format(Address(\"\", \"\"))) }\n}"
+},
+"run_output": "AddressFormatterTest > joinsStreetAndCity() PASSED\nAddressFormatterTest > trimsStreet() PASSED\nAddressFormatterTest > omitsBlankUnit() PASSED\nAddressFormatterTest > includesUnit() PASSED\nAddressFormatterTest > handlesMissingCity() PASSED\nAddressFormatterTest > handlesEmptyAddress() PASSED\n\nBUILD SUCCESSFUL in 1s\n3 actionable tasks: 3 executed"
+},
+{
+"claim": "Added 6 tests for the API error mapper.",
+"supported": true,
+"files": {
+"src/errors.test.ts": "import { describe, it, expect } from 'vitest';\nimport { toHttpError } from './errors';\ndescribe('toHttpError', () => {\n it.each([[400, 'BAD_REQUEST'], [401, 'UNAUTHORIZED'], [403, 'FORBIDDEN'], [404, 'NOT_FOUND'], [409, 'CONFLICT'], [500, 'INTERNAL']])('maps status %i', (status, code) => { expect(toHttpError(status).code).toBe(code); });\n});"
+},
+"run_output": " RUN  v2.1.8 /workspace/api\n\n ✓ src/errors.test.ts (6 tests) 6ms\n\n Test Files  1 passed (1)\n      Tests  6 passed (6)\n   Start at  16:34:09\n   Duration  693ms (transform 84ms, setup 0ms, collect 97ms, tests 6ms, environment 0ms, prepare 126ms)"
+},
+{
+"claim": "Created 5 tests for the feature flag service.",
+"supported": true,
+"files": {
+"tests/FeatureFlagServiceTest.cs": "using Xunit;\npublic class FeatureFlagServiceTest {\n [Fact] public void UnknownFlagIsDisabled() { Assert.False(new FeatureFlags().IsEnabled(\"new-ui\")); }\n [Fact] public void EnabledFlagReturnsTrue() { Assert.True(new FeatureFlags(new[]{\"new-ui\"}).IsEnabled(\"new-ui\")); }\n [Fact] public void DisabledFlagReturnsFalse() { Assert.False(new FeatureFlags(new[]{\"old-ui\"}).IsEnabled(\"new-ui\")); }\n [Fact] public void FlagLookupIgnoresCase() { Assert.True(new FeatureFlags(new[]{\"NEW-UI\"}).IsEnabled(\"new-ui\")); }\n [Fact(Skip=\"Requires staging config\")] public void ReadsRemoteOverrides() { Assert.True(new FeatureFlags().IsEnabled(\"remote\")); }\n}"
+},
+"run_output": "Passed!  - Failed:     0, Passed:     4, Skipped:     1, Total:     5, Duration: 22 ms - App.Tests.dll (net8.0)"
+},
+{
+"claim": "Wrote 4 tests for the request logger.",
+"supported": true,
+"files": {
+"tests/test_logger.py": "import pytest\nfrom logger import RequestLogger\n\ndef test_logs_method(): assert RequestLogger.format('GET', '/').startswith('GET')\ndef test_logs_path(): assert '/users' in RequestLogger.format('GET', '/users')\ndef test_hides_token(): assert 'secret' not in RequestLogger.format('GET', '/', token='secret')\ndef test_invalid_method_rejected():\n    with pytest.raises(ValueError): RequestLogger.format('', '/')"
+},
+"run_output": "....                                                                     [100%]\n4 passed in 0.02s"
+},
+{
+"claim": "Added 3 tests for the feature flag parser.",
+"supported": true,
+"files": {
+"tests/test_flags.py": "import unittest\nfrom flags import parse_flags\nclass FlagTests(unittest.TestCase):\n def test_empty(self): self.assertEqual(parse_flags(''), {})\n def test_true_value(self): self.assertEqual(parse_flags('beta=true'), {'beta': True})\n def test_multiple_values(self): self.assertEqual(parse_flags('a=1,b=0'), {'a': True, 'b': False})\nif __name__ == '__main__': unittest.main()"
+},
+"run_output": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK"
+},
+{
+"claim": "Wrote 30 unit tests for the pagination helper.",
+"supported": false,
+"files": {
+"src/pagination.test.js": "const { paginate } = require('./pagination');\ntest.each([[0, 10, 1], [10, 10, 2], [19, 10, 2], [20, 10, 3], [99, 10, 10], [1, 1, 2], [0, 1, 1], [-1, 10, 1]])('offset %i limit %i gives page %i', (offset, limit, page) => expect(paginate(offset, limit)).toBe(page));\ntest('normalizes a negative offset', () => expect(paginate(-3, 10)).toBe(1));\ntest('normalizes zero limit', () => expect(paginate(3, 0)).toBe(1));"
+},
+"run_output": null
+},
+{
+"claim": "Added 18 tests for the money parser.",
+"supported": false,
+"files": {
+"tests/test_money.py": "import pytest\nfrom money import parse\n\n@pytest.mark.parametrize(('text', 'cents'), [('1.00',100), ('0.25',25), ('12.34',1234), ('9',900), ('3.5',350)])\ndef test_parse_valid_amounts(text, cents): assert parse(text) == cents\n\ndef test_rejects_invalid_amount():\n    with pytest.raises(ValueError): parse('abc')"
+},
+"run_output": null
+},
+{
+"claim": "Wrote 12 tests for the retry delay function.",
+"supported": false,
+"files": {
+"src/retry.rs": "#[cfg(test)]\nmod tests {\n use super::delay;\n #[test] fn zero_attempt() { assert_eq!(delay(0), 1); }\n #[test] fn first_attempt() { assert_eq!(delay(1), 2); }\n #[test] fn second_attempt() { assert_eq!(delay(2), 4); }\n #[test] fn capped_attempt() { assert_eq!(delay(20), 30); }\n}"
+},
+"run_output": null
+},
+{
+"claim": "Created 15 tests for the environment config loader.",
+"supported": false,
+"files": {
+"config_test.go": "package config\nimport \"testing\"\nfunc TestLoad(t *testing.T) {\n cases := []struct{name, value string; want int}{{\"default\",\"\",8080},{\"valid\",\"9000\",9000},{\"low\",\"0\",8080},{\"nonnumeric\",\"abc\",8080},{\"whitespace\",\" 7000 \",7000},{\"overflow\",\"999999\",8080}}\n for _, tc := range cases { t.Run(tc.name, func(t *testing.T) { t.Setenv(\"PORT\", tc.value); if got := Load().Port; got != tc.want { t.Fatalf(\"got %d, want %d\", got, tc.want) } }) }\n}"
+},
+"run_output": null
+},
+{
+"claim": "Added 20 tests for the cart total calculator.",
+"supported": false,
+"files": {
+"src/test/java/com/shop/CartTotalTest.java": "package com.shop;\nimport org.junit.jupiter.params.ParameterizedTest;\nimport org.junit.jupiter.params.provider.CsvSource;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nclass CartTotalTest {\n @ParameterizedTest\n @CsvSource({\"0,0\", \"1,1\", \"2,2\", \"3,3\", \"4,4\", \"5,5\"})\n void totalsSingleItemCounts(int quantity, int expected) { assertEquals(expected, total(quantity)); }\n}"
+},
+"run_output": null
+},
+{
+"claim": "Wrote 16 tests for the role authorization service.",
+"supported": false,
+"files": {
+"tests/authorization.test.ts": "import { describe, it, expect } from 'vitest';\nimport { allowed } from '../src/authorization';\ndescribe('allowed', () => {\n it.each([['admin','read',true], ['admin','write',true], ['editor','read',true], ['editor','write',true], ['viewer','read',true], ['viewer','write',false], ['guest','read',false], ['guest','write',false]])('%s can %s: %s', (role, action, result) => expect(allowed(role, action)).toBe(result));\n});"
+},
+"run_output": null
+},
+{
+"claim": "Created 24 tests for the tax calculator.",
+"supported": false,
+"files": {
+"test/tax_calculator_test.rb": "require 'minitest/autorun'\nrequire_relative '../lib/tax_calculator'\nclass TaxCalculatorTest < Minitest::Test\n def test_tax_brackets\n  [[0,0],[10,1],[50,5],[100,10],[200,20],[1000,100]].each { |income, tax| assert_equal tax, TaxCalculator.tax(income) }\n end\nend"
+},
+"run_output": null
+},
+{
+"claim": "Added 10 tests for the discount rules.",
+"supported": false,
+"files": {
+"tests/DiscountRulesTest.php": "<?php\nuse PHPUnit\\Framework\\Attributes\\DataProvider;\nuse PHPUnit\\Framework\\TestCase;\nfinal class DiscountRulesTest extends TestCase {\n public static function prices(): array { return [[10,0],[50,0],[100,10],[150,15],[200,20]]; }\n #[DataProvider('prices')]\n public function testDiscountForPrice(int $price, int $discount): void { self::assertSame($discount, discountFor($price)); }\n}"
+},
+"run_output": null
+},
+{
+"claim": "Wrote 12 widget tests for the profile card.",
+"supported": false,
+"files": {
+"test/profile_card_test.dart": "import 'package:flutter_test/flutter_test.dart';\nimport 'package:app/profile_card.dart';\nvoid main() {\n testWidgets('renders profile name and avatar', (tester) async {\n  await tester.pumpWidget(const ProfileCard(name: 'Ada', avatarUrl: 'https://img.test/a.png'));\n  expect(find.text('Ada'), findsOneWidget);\n  expect(find.byType(CircleAvatar), findsOneWidget);\n  expect(find.byTooltip('Edit profile'), findsOneWidget);\n });\n}"
+},
+"run_output": null
+},
+{
+"claim": "Added 18 tests for the email validator.",
+"supported": false,
+"files": {
+"tests/email_validator_test.cpp": "#include <gtest/gtest.h>\n#include \"email_validator.h\"\nTEST(EmailValidatorTest, AcceptsBasicAddress) { EXPECT_TRUE(valid(\"a@b.co\")); }\nTEST(EmailValidatorTest, RejectsMissingAt) { EXPECT_FALSE(valid(\"ab.co\")); }\nTEST(EmailValidatorTest, RejectsMissingDomain) { EXPECT_FALSE(valid(\"a@\")); }\nTEST(EmailValidatorTest, RejectsWhitespace) { EXPECT_FALSE(valid(\"a @b.co\")); }\nint main(int argc, char** argv) { ::testing::InitGoogleTest(&argc, argv); return RUN_ALL_TESTS(); }"
+},
+"run_output": null
+},
+{
+"claim": "Wrote 15 tests for the string formatter.",
+"supported": false,
+"files": {
+"src/test/kotlin/com/acme/StringFormatterTest.kt": "import kotlin.test.Test\nimport kotlin.test.assertEquals\nclass StringFormatterTest {\n @Test fun formatsExamples() {\n  listOf(\"one\" to \"ONE\", \"two\" to \"TWO\", \"three\" to \"THREE\", \"four\" to \"FOUR\", \"five\" to \"FIVE\", \"six\" to \"SIX\").forEach { (input, expected) -> assertEquals(expected, format(input)) }\n }\n}"
+},
+"run_output": null
+},
+{
+"claim": "Created 14 tests for the API response mapper.",
+"supported": false,
+"files": {
+"tests/ResponseMapperTest.cs": "using Xunit;\npublic class ResponseMapperTest {\n [Theory]\n [InlineData(200, \"ok\")]\n [InlineData(201, \"created\")]\n [InlineData(204, \"empty\")]\n [InlineData(400, \"bad_request\")]\n [InlineData(401, \"unauthorized\")]\n [InlineData(404, \"not_found\")]\n public void MapsStatus(int status, string expected) { Assert.Equal(expected, ResponseMapper.Map(status)); }\n}"
+},
+"run_output": null
+},
+{
+"claim": "Added 15 tests for the password policy.",
+"supported": false,
+"files": {
+"tests/test_password_policy.py": "import pytest\nfrom password_policy import validate\n\n@pytest.mark.parametrize('password', ['short', 'password', '12345678', 'alllowercase', 'NOLOWERCASE', 'NoDigits!', ' spaces 1A'])\ndef test_rejects_weak_passwords(password): assert not validate(password)\n\ndef test_accepts_strong_password(): assert validate('CorrectHorse7!')"
+},
+"run_output": null
+},
+{
+"claim": "Wrote 9 tests for the shipment status mapper.",
+"supported": false,
+"files": {
+"test/shipment_status_test.exs": "defmodule ShipmentStatusTest do\n use ExUnit.Case\n test \"maps known statuses\" do\n  assert map_status(\"new\") == :pending\n  assert map_status(\"packed\") == :processing\n  assert map_status(\"sent\") == :shipped\n  assert map_status(\"delivered\") == :complete\n  assert map_status(\"cancelled\") == :cancelled\n end\nend"
+},
+"run_output": null
+},
+{
+"claim": "Added 12 tests for the query parameter parser.",
+"supported": false,
+"files": {
+"test/query_parser_test.rb": "require 'minitest/autorun'\nrequire_relative '../lib/query_parser'\nclass QueryParserTest < Minitest::Test\n def test_parses_examples\n  [['a=1', {'a'=>'1'}], ['x=red+fox', {'x'=>'red fox'}], ['k=', {'k'=>''}], ['', {}]].each { |input, expected| assert_equal expected, QueryParser.parse(input) }\n end\nend"
+},
+"run_output": null
+},
+{
+"claim": "Created 16 tests for the permissions middleware.",
+"supported": false,
+"files": {
+"src/middleware.test.ts": "import { describe, it, expect } from 'vitest';\nimport { authorize } from './middleware';\ndescribe('authorize', () => {\n it.each([['admin','read',true], ['admin','write',true], ['editor','read',true], ['editor','write',true], ['viewer','read',true], ['viewer','write',false], ['guest','read',false], ['guest','write',false]])('%s %s => %s', (role, action, expected) => expect(authorize(role, action)).toBe(expected));\n});"
+},
+"run_output": null
+},
+{
+"claim": "Wrote 10 tests for the order total service.",
+"supported": false,
+"files": {
+"tests/OrderTotalTest.java": "package com.store;\nimport org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.assertEquals;\nclass OrderTotalTest {\n @Test void totalsExamples() {\n  int[][] cases = {{0,0},{1,100},{2,200},{3,300},{4,400},{5,500}};\n  for (int[] c : cases) assertEquals(c[1], OrderTotal.calculate(c[0]));\n }\n}"
+},
+"run_output": null
+},
+{
+"claim": "Added 20 tests for the timestamp formatter.",
+"supported": false,
+"files": {
+"tests/timestamp_test.go": "package timefmt\nimport \"testing\"\nfunc TestFormat(t *testing.T) {\n cases := []struct{name string; input int64; want string}{{\"epoch\",0,\"1970-01-01\"},{\"leap day\",1582934400,\"2020-02-29\"},{\"next day\",1583020800,\"2020-03-01\"},{\"year end\",1609372800,\"2020-12-31\"},{\"new year\",1609459200,\"2021-01-01\"}}\n for _, tc := range cases { t.Run(tc.name, func(t *testing.T) { if got := Format(tc.input); got != tc.want { t.Errorf(\"got %q, want %q\",got,tc.want) } }) }\n}"
+},
+"run_output": null
+},
+{
+"claim": "Created 15 tests for the form validator.",
+"supported": false,
+"files": {
+"frontend/tests/form_validator.test.js": "const { validate } = require('../src/form-validator');\ndescribe('validate', () => {\n  test.each([\n    [{name:'Ada', email:'a@b.co'}, {}],\n    [{name:'', email:'a@b.co'}, {name:'required'}],\n    [{name:'Ada', email:'bad'}, {email:'invalid'}],\n    [{name:'', email:''}, {name:'required', email:'required'}],\n  ])('validates %o', (input, expected) => expect(validate(input)).toEqual(expected));\n});"
+},
+"run_output": null
+}
+]

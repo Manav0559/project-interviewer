@@ -10,7 +10,7 @@ from .repo import RepoFacts
 from .requirements_match import main_language_matches, relevance
 from .resume import handles, parse_projects, parse_requirements
 from .sources import Sources
-from .util import normalize, one_line, plural
+from .util import normalize, one_line, plural, quote_cut
 
 MAX_TURNS = 10
 AI_ONLY_MIN = 6
@@ -281,7 +281,15 @@ class Copilot(object):
                     if q.kind in ("fix", "why") and m:
                         topics.append("%s: '%s'" % (q.project, m.group(1)))
                     elif q.kind == "claim":
-                        topics.append("%s: a resume claim the code does not back" % q.project)
+                        m3 = re.search(r'Your resume says: "(.+?)"\. Where', q.text)
+                        topics.append("%s: a resume claim the code does not back%s" % (
+                            q.project, " (%s)" % quote_cut(m3.group(1), 60) if m3 else ""))
+                    elif q.kind == "provenance":
+                        topics.append("%s: what came from course material and what is the candidate's own" % q.project)
+                    elif q.kind == "early":
+                        topics.append("%s: the work before the first commit" % q.project)
+                    elif q.kind == "norepo":
+                        topics.append("%s: what was built, since no repository is linked" % q.project)
                     elif q.kind in ("bulk", "team", "span", "no_commits"):
                         topics.append("%s: who wrote it and how it grew (%s)" % (q.project, q.kind.replace("_", " ")))
                     elif q.kind == "how":

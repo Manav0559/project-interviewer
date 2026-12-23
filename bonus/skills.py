@@ -160,8 +160,7 @@ WORDS = dict(_LANG_WORDS, **{k: v[0] for k, v in _S.items()})
 # also English words (or single letters): they count only when written as the name, see jobdesc.py
 AMBIGUOUS = {"Go", "C", "R", "Swift", "Rust", "Ruby", "Dart", "Julia", "Express", "Spring", "React", "REST API", "Rails", "Flask",
              "Node.js", "Gin", "Spark", "Angular", "automated tests", "Docker", "Jest", "Scala", "Azure"}
-# a skill that another one already proves (PostgreSQL code is also SQL work only when a query is there, so it is not listed)
-MIN_LINES = 100
+MIN_LINES = 100     # lines of code before a language counts as shown
 TEST_FILE = re.compile(r"(^|/)(tests?|__tests__|spec|e2e)/|(^|/)(test_[^/]*|conftest)\.py$|(^|/)[^/]*_(test|spec)\.\w+$|\.(test|spec)\.\w+$|Tests?\.(java|kt|cs|swift|php)$|(^|/)tests?\.rs$", re.I)
 SIDE_FILE = re.compile(r"(^|/)(migrations?|alembic|examples?|scripts?|docs?)/|(?-i:[a-z]Application\.(java|kt)$)|(^|/)application_\w+\.rb$", re.I)      # shown last: application code says more
 NOT_OWN = re.compile(r"(^|/)\.(?!github/|gitlab-ci|circleci/)[^/]+/|(^|/)(testdata|fixtures?|node_modules|bower_components|vendor|third[_-]?party|external|deps|dist|build|out|target|\.?venv|env|"

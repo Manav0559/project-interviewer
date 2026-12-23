@@ -1,4 +1,10 @@
-"""Decision and skill extraction on labelled job descriptions: eval_job_descriptions.py [job_descriptions.json]"""
+"""Labelled job descriptions: is a vague one refused, and are the right skills extracted?
+
+  python3 bonus/tests/eval_job_descriptions.py [job_descriptions.json]     (also _2.json and _3.json, same folder)
+
+The table in bonus/EVALUATION.md shows the first run on each set; the code has changed since, so a run
+today gives other numbers.
+"""
 import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)

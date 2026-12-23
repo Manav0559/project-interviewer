@@ -2,6 +2,40 @@
 
 Measured 2026-12-06 02:46, commit fe5461e.
 
+Which file holds which data: [README.md](README.md). The sections are in the order of measurement; each result names the commit it was measured on, and
+later sections can replace earlier ones. Bars 1 to 5 are defined in [BAR.md](BAR.md).
+
+## Contents
+
+- [Answer set v1 (54 questions, written for an older question bank)](#answer-set-v1-54-questions-written-for-an-older-question-bank)
+- [Trust (tests/eval_trust.py)](#trust-testseval_trustpy)
+- [Answer set v2 (current bank, written blind to the rules)](#answer-set-v2-current-bank-written-blind-to-the-rules)
+- [Answer set v3 (third blind set, same bank; committed unread)](#answer-set-v3-third-blind-set-same-bank-committed-unread)
+- [Local model as an upgrade-only second check (Colab T4, 6 Dec; rule pre-registered in BAR.md)](#local-model-as-an-upgrade-only-second-check-colab-t4-6-dec-rule-pre-registered-in-barmd)
+- [Robustness on unseen candidates (7 Dec)](#robustness-on-unseen-candidates-7-dec)
+- [Answer set v4 (fourth blind set, different writer models; committed unread, 17 Dec)](#answer-set-v4-fourth-blind-set-different-writer-models-committed-unread-17-dec)
+- [Verdict change D+E measured once on blind set v5 (17 Dec)](#verdict-change-de-measured-once-on-blind-set-v5-17-dec)
+- [Rejected on read sets v2-v5 (17 Dec): F' (plain words of the question's own code, non-history questions only)](#rejected-on-read-sets-v2-v5-17-dec-f-plain-words-of-the-questions-own-code-non-history-questions-only)
+- [Rejected on read sets v2-v5 (17 Dec): G (a vague answer recounting first-hand experience becomes partial)](#rejected-on-read-sets-v2-v5-17-dec-g-a-vague-answer-recounting-first-hand-experience-becomes-partial)
+- [Fix (17 Dec): uncertainty is not disowning; injection addressed to an evaluator; declared thresholds match the code](#fix-17-dec-uncertainty-is-not-disowning-injection-addressed-to-an-evaluator-declared-thresholds-match-the-code)
+- [Interviewer fixes from the audit (17 Dec), measured on read sets v2-v5 (correct verdicts of 24 each)](#interviewer-fixes-from-the-audit-17-dec-measured-on-read-sets-v2-v5-correct-verdicts-of-24-each)
+- [Pre-registered (17 Dec): H, a history answer meets the history gate only when it recounts first-hand experience](#pre-registered-17-dec-h-a-history-answer-meets-the-history-gate-only-when-it-recounts-first-hand-experience)
+- [Pre-registered (17 Dec): P, a reasoned first-person answer that names public repository words becomes partly specific](#pre-registered-17-dec-p-a-reasoned-first-person-answer-that-names-public-repository-words-becomes-partly-specific)
+- [Pre-registered (17 Dec, late): live AI-only check with neutral personas (diagnostic, not tuning)](#pre-registered-17-dec-late-live-ai-only-check-with-neutral-personas-diagnostic-not-tuning)
+- [Result (17 Dec, late): live AI-only check with neutral personas](#result-17-dec-late-live-ai-only-check-with-neutral-personas)
+- [Unseen public repositories (18 Dec)](#unseen-public-repositories-18-dec)
+- [Result (18 Dec): live AI-only check v2, and H reverted by the pre-registered rule](#result-18-dec-live-ai-only-check-v2-and-h-reverted-by-the-pre-registered-rule)
+- [Ranking check (18 Dec)](#ranking-check-18-dec)
+- [Robustness sweep on the committed tree (18 Dec)](#robustness-sweep-on-the-committed-tree-18-dec)
+- [Change log after the freeze was lifted (18 Dec, user request)](#change-log-after-the-freeze-was-lifted-18-dec-user-request)
+- [Result (18 Dec): live AI-only check v3, paired personas](#result-18-dec-live-ai-only-check-v3-paired-personas)
+- [Unlinked accounts and honest sentences (19 Dec)](#unlinked-accounts-and-honest-sentences-19-dec)
+- [True claims reported as contradicted (19 Dec)](#true-claims-reported-as-contradicted-19-dec)
+- [True test counts reported as contradicted (19 Dec)](#true-test-counts-reported-as-contradicted-19-dec)
+- [Claims read by keyword (19 Dec)](#claims-read-by-keyword-19-dec)
+- [How a genuine author speaks (21 Dec, diagnostic, written before the answers are ordered)](#how-a-genuine-author-speaks-21-dec-diagnostic-written-before-the-answers-are-ordered)
+- [Questions that fit the project (rule written before the answers)](#questions-that-fit-the-project-rule-written-before-the-answers)
+
 ## Answer set v1 (54 questions, written for an older question bank)
 
 Used for tuning on all six candidates: the planned held-out split (candidates 4-6) was looked at during tuning, so these numbers are tuning-set numbers, not held-out ones.

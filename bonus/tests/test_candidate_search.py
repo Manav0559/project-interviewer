@@ -1,9 +1,13 @@
-"""Offline tests: the network is replaced below urllib, so caching, rate limits, failures and reductions really run."""
-import contextlib, datetime, email.message, gzip, http.client, io, json, os, re, shutil, sys, tarfile, tempfile, urllib.error, urllib.parse, urllib.request
+"""Offline tests of the candidate search. No internet: the network is replaced below urllib, so caching, rate limits,
+failures and reductions really run.
+
+  python3 bonus/tests/test_candidate_search.py
+"""
+import contextlib, datetime, email.message, http.client, io, json, os, re, shutil, sys, tarfile, tempfile, urllib.error, urllib.parse, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 from bonus import candidate_search as cs, jobdesc, skills    # noqa: E402
-from bonus.github import Failed, GitHub, OutOfRequests       # noqa: E402
+from bonus.github import Failed, GitHub                       # noqa: E402
 
 JD = """# Backend intern
 ## Requirements

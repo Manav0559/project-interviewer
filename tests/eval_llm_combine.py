@@ -1,8 +1,8 @@
 """Combine logged LLM decisions (from tests/eval_llm_kaggle.py) with the rule judge, upgrade-only, and report the bar.
 
-  python3 tests/eval_llm_combine.py LOG [--set v1|v2] [--model ID]
+  python3 tests/eval_llm_combine.py LOG [--set v1|v2|v3] [--model ID]
 
-Rule (pre-registered in doc/eval/BAR.md, plan step 3): an answer the rules rated vague or partial moves up by
+Rule (pre-registered in doc/eval/BAR.md): an answer the rules rated vague or partial moves up by
 exactly one step (vague -> partial, partial -> strong) only if the model says specific AND correct and its
 quoted evidence passes interviewer.llm.evidence_ok (the phrase is in the code context and not in the question).
 The model never lowers a rating, never touches none/dodge, and is never an input to Not Author.
@@ -54,7 +54,8 @@ def norm(t):
 for model in sorted(m for m in models if a.model is None or m == a.model):
     res, same, ups = defaultdict(list), [], Counter()
     for cid in sorted({q["candidate"] for q in qs}):
-        cp = Copilot(); cp.start(**start_args(cid, mode="ai_only"))
+        cp = Copilot()
+        cp.start(**start_args(cid, mode="ai_only"))
         bank = {norm(b.text): b for b in cp.bank}
         for q in [x for x in qs if x["candidate"] == cid]:
             Q = bank.get(norm(q["question"])) or cp._own_question(q["question"])

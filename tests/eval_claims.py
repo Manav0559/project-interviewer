@@ -1,6 +1,11 @@
-"""Claim cases (doc/eval/claim_cases.json): each is a resume claim with a small repository that does or does not support it.
+"""Claim cases: each is a resume claim with a small repository that does or does not support it.
 
-  python3 tests/eval_claims.py OUT.json     builds every repository, writes the claim status of each case, prints the counts
+  python3 tests/eval_claims.py [OUT.json]                          technology claims (doc/eval/claim_cases.json)
+  CASES=count_cases.json python3 tests/eval_claims.py [OUT.json]   numbers of tests
+  CASES=context_cases.json python3 tests/eval_claims.py [OUT.json] technology named only in passing
+
+Builds every repository, prints how many supported and unsupported claims got each status, and writes the status of
+every case to OUT.json. CODE_DIR=<folder> measures the interviewer code of another checkout.
 """
 import json, os, subprocess, sys, tempfile
 from collections import Counter
@@ -13,7 +18,8 @@ ENV = dict(os.environ, GIT_CONFIG_GLOBAL="/dev/null", GIT_AUTHOR_NAME="Asha Rao"
 
 
 def status(case, d):
-    repo = os.path.join(d, "proj"); os.makedirs(repo)
+    repo = os.path.join(d, "proj")
+    os.makedirs(repo)
     git = lambda *a: subprocess.run(["git", *a], cwd=repo, env=ENV, check=True, capture_output=True)
     git("init", "-q", "-b", "main")
     for path, text in case["files"].items():
@@ -21,7 +27,8 @@ def status(case, d):
         assert p.startswith(repo + os.sep), path
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "w").write(text if isinstance(text, str) else json.dumps(text))
-    git("add", "-A", "-f"); git("commit", "-q", "-m", "Add project files")
+    git("add", "-A", "-f")
+    git("commit", "-q", "-m", "Add project files")
     w = lambda n, t: (open(os.path.join(d, n), "w").write(t), os.path.join(d, n))[1]
     claim = " ".join(case["claim"].split())
     resume = w("r.txt", "Asha Rao\nasha.rao@example.com\n\nPROJECTS\nproj | Jan 2025 - Jun 2025\nhttps://github.com/asharao/proj\n- %s\n\nEDUCATION\nB.Tech\n" % claim)

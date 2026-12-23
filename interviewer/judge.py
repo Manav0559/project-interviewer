@@ -12,82 +12,164 @@ import re
 from .common_words import COMMON, GENERIC_TECH
 from .util import normalize
 
+# An answer that is nothing but "I don't know", "pass" or punctuation.
 NON_ANSWER = re.compile(
     r"^\s*(i\s*(do\s*n[o']?t|dont|cannot|can'?t)\s*(know|remember|recall|say)|no idea|not sure|pass|skip|"
-    r"i forgot|idk|n/?a|nothing|-+|\.+)\W*$", re.I)
-# Saying the work was not one's own. Only this counts against ownership ("dodge"): uncertainty is not disowning.
-# where someone else's work comes from: "I took it from 300ms to 40ms" and "copied from the buffer" are not disowning
-OTHERS_WORK = (r"(friends?|teammates?|seniors?|brother|sister|classmates?|roommates?|someone|somebody|github|gitlab|internet|online|"
-               r"stack ?overflow|youtube|google|kaggle|chatgpt|copilot|claude|gemini|ai|blogs?|articles?|websites?|templates?|open[- ]source|"
-               r"(another|other) (project|repo\w*|app|site|codebase|person|student)|(their|his|her) (project|repo\w*|app|site|code|work))")
-DODGE = re.compile(r"\b((?<!if )(?<!when )(?<!once )(?<!until )(?<!unless )(?<!whether )(?<!that )someone else (wrote|built|coded|implemented|developed|created|made|did) (it|this|that|most|all|the (code|project|app|backend|front ?end|whole|main|core|rest))\b(?! same)|"
-                   r"(written|built|made|done|coded|developed|implemented) by someone else|(it'?s|it is|this is|that'?s|that is|was) someone else'?s|"
-                   r"my (friend|teammate|senior|brother|sister) (did|wrote|made|built) (it|this|that|most|all|the)|"
-                   r"(copied|took) (it |this |the code |most of it )?from (?!my (old|own|previous|earlier|other) )(\w+ ){0,3}?" + OTHERS_WORK + r"|"
-                   r"(chatgpt|the ai|an ai|ai|copilot|claude|gemini) (wrote|generated) (the (code|project|app|program|website)|(the|my) (whole|entire) \w+)(?! (for|of|in|that|which|to|comments?|snippets?|review|style)\b)|"
-                   r"(chatgpt|the ai|an ai|ai|copilot|claude|gemini) (wrote|generated|made|did) (it|this|that|everything|the whole (thing|project|app|code)|all of it|most of it)(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|tests|one|schema|query|queries|regex|script|style|styles|css|doc|docs|readme|comment|comments|boilerplate|config))|"
-                   r"(the|my) (team|teammates|group|friends?) (did|wrote|built|made) (most|all|almost all|the (main|core|backend))|"
-                   r"i (only|mainly|just) (did|worked on) the (styling|css|readme|docs|ui colou?rs)|(it'?s|it is|that'?s|this is) not (my (own )?(code|work|project)|mine)(?! to)|"
-                   r"i did ?n[o']?t (write|build|make|implement|code) (it|this|that|most of it|any of it)( myself)?(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|one|code path))|"
-                   r"(copilot|chatgpt|claude|gemini|the ai|an ai) (helped me )?(write|wrote|generate|generated|did|made) (most|all|almost all)|"
-                   r"my (friend|teammate|senior|brother|sister) (implemented|built|coded) (it|this|that|most|all)(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|one)))\b", re.I)
+    r"i forgot|idk|n/?a|nothing|-+|\.+)\W*$",
+    re.I,
+)
+# Where someone else's work comes from: "I took it from 300ms to 40ms" and "copied from the buffer" are not disowning.
+OTHERS_WORK = (
+    r"(friends?|teammates?|seniors?|brother|sister|classmates?|roommates?|someone|somebody|github|gitlab|internet|"
+    r"online|"
+    r"stack ?overflow|youtube|google|kaggle|chatgpt|copilot|claude|gemini|ai|blogs?|articles?|websites?|templates?|"
+    r"open[- ]source|"
+    r"(another|other) (project|repo\w*|app|site|codebase|person|student)|"
+    r"(their|his|her) (project|repo\w*|app|site|code|work))"
+)
+# Saying the work was not one's own. Only this counts against ownership ("dodge"): uncertainty is not disowning, and
+# neither is an AI tool's help with one part ("Copilot wrote the tests").
+DODGE = re.compile(
+    r"\b((?<!if )(?<!when )(?<!once )(?<!until )(?<!unless )(?<!whether )(?<!that )someone else (wrote|built|coded|"
+    r"implemented|developed|created|made|did) (it|this|that|most|all|"
+    r"the (code|project|app|backend|front ?end|whole|main|core|rest))\b(?! same)|"
+    r"(written|built|made|done|coded|developed|implemented) by someone else|"
+    r"(it'?s|it is|this is|that'?s|that is|was) someone else'?s|"
+    r"my (friend|teammate|senior|brother|sister) (did|wrote|made|built) (it|this|that|most|all|"
+    r"the(?! (readme|docs?|documentation|comments?|css|styles?|styling|logo|icons?|tests?|test cases)\b))|"
+    r"(copied|took) (it |this |the code |most of it )?from (?!my (old|own|previous|earlier|other) )(\w+ ){0,3}?"
+    + OTHERS_WORK
+    + r"|"
+    r"(chatgpt|the ai|an ai|ai|copilot|claude|gemini) (wrote|generated) (the (code|project|app|program|website)|"
+    r"(the|my) (whole|entire) \w+)(?! (for|of|in|that|which|to|comments?|snippets?|review|style)\b)|"
+    r"(chatgpt|the ai|an ai|ai|copilot|claude|gemini) (wrote|generated|made|did) (it|this|that|everything|"
+    r"the whole (thing|project|app|code)|all of it|"
+    r"most of it)(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|tests|one|schema|query|"
+    r"queries|regex|script|style|styles|css|doc|docs|readme|comment|comments|boilerplate|config))|"
+    r"(the|my) (team|teammates|group|friends?) (did|wrote|built|made) (most|all|almost all|the (main|core|backend))|"
+    r"i (only|mainly|just) (did|worked on) the (styling|css|readme|docs|ui colou?rs)|"
+    r"(it'?s|it is|that'?s|this is) not (my (own )?(code|work|project)|mine)(?! to)|"
+    r"i did ?n[o']?t (write|build|make|implement|code) (it|this|that|most of it|"
+    r"any of it)( myself)?(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|one|"
+    r"code path))|"
+    r"(copilot|chatgpt|claude|gemini|the ai|an ai) (helped me )?(write|wrote|generate|generated|did|made) (most|all|"
+    r"almost all)|"
+    r"my (friend|teammate|senior|brother|sister) (implemented|built|coded) (it|this|that|most|"
+    r"all)(?!\s+(part|feature|function|module|bit|piece|section|file|page|screen|test|one)))\b",
+    re.I,
+)
 # Learning from a course, tutorial, video or book is not disowning: an honest "I followed a tutorial" is noted but never
-# counted against ownership (a claim it contradicts is recorded as a contradicted claim instead)
-_FROM = r"(?:copied|took|got|typed) (?:it|this|that|the code|most of it|parts of it)? ?(?:in )?from|(?:it )?came from|is from"
+# counted against ownership (a claim it contradicts is recorded as a contradicted claim instead). COURSE is built from
+# the parts below.
+_FROM = (
+    r"(?:copied|took|got|typed) (?:it|this|that|the code|most of it|parts of it)? ?(?:in )?from|"
+    r"(?:it )?came from|is from"
+)
 _FOLLOW = r"followed|following|went along with|was going along with"
 _DET = r" (?:a|an|the|some|this|that|my)? ?"
-_QUAL = (r"(?:(?:online|youtube|udemy|video|free|paid|short|crash|official|beginners?'?s?|intro(?:ductory)?|university|"
-         r"college|[a-z]+'s) )")
+_QUAL = (
+    r"(?:(?:online|youtube|udemy|video|free|paid|short|crash|official|beginners?'?s?|intro(?:ductory)?|university|"
+    r"college|[a-z]+'s) )"
+)
 # "a tutorial my friend wrote" is someone else's work, not a course: not removed, so it still disowns
-_NOT_A_PERSON = (r"(?!,? (?:that |which )?(?:my|a|his|her|their|our) (?:friend|teammate|senior|brother|sister|classmate|roommate)s?\b"
-                 r"|,? (?:that |which )?(?:someone|somebody) )")
+_NOT_A_PERSON = (
+    r"(?!,? (?:that |which )?(?:my|a|his|her|their|our) (?:friend|teammate|senior|brother|sister|classmate|"
+    r"roommate)s?\b"
+    r"|,? (?:that |which )?(?:someone|somebody) )"
+)
 # "used a class", "based on the video id", "a series of checks" are ordinary code words: video, series, book and class
 # count only after "followed" or "copied from", or with a learning word next to them
-COURSE = re.compile(
-    r"\b(?:(?:" + _FROM + "|" + _FOLLOW + r"|used|based on)" + _DET + _QUAL + r"{0,3}(?:course|tutorial|bootcamp|lesson)(?:es|s)?|"
-    r"(?:" + _FOLLOW + ")" + _DET + _QUAL + r"{0,3}(?:video|series|book|class)(?:es|s)?|"
-    r"(?:" + _FROM + ")" + _DET + _QUAL + r"{0,3}(?:video|series|book)(?:es|s)?|"
-    r"(?:" + _FROM + r"|used|based on)" + _DET + _QUAL + r"{0,2}(?:online|youtube|udemy|video|crash|university|college) "
-    + _QUAL + r"{0,2}(?:video|series|book|class)(?:es|s)?)\b" + _NOT_A_PERSON, re.I)
+_COPIED = "(?:" + _FROM + ")" + _DET + _QUAL
+_FOLLOWED = "(?:" + _FOLLOW + ")" + _DET + _QUAL
+_COPIED_OR_USED = "(?:" + _FROM + r"|used|based on)" + _DET + _QUAL
+_ANY_USE = "(?:" + _FROM + "|" + _FOLLOW + r"|used|based on)" + _DET + _QUAL
+_COURSE_FORMS = (
+    _ANY_USE + r"{0,3}(?:course|tutorial|bootcamp|lesson)(?:es|s)?",
+    _FOLLOWED + r"{0,3}(?:video|series|book|class)(?:es|s)?",
+    _COPIED + r"{0,3}(?:video|series|book)(?:es|s)?",
+    _COPIED_OR_USED
+    + r"{0,2}(?:online|youtube|udemy|video|crash|university|college) "
+    + _QUAL
+    + r"{0,2}(?:video|series|book|class)(?:es|s)?",
+)
+COURSE = re.compile(r"\b(?:" + "|".join(_COURSE_FORMS) + r")\b" + _NOT_A_PERSON, re.I)
+# FIRST_PERSON, HYPOTHETICAL and GENERIC_QUALITY serve one rule: an answer that names only words anyone can see
+# (at the end of judge()).
 FIRST_PERSON = re.compile(r"\b(i|my|we|our|i'm|i've)\b", re.I)
-HYPOTHETICAL = re.compile(r"\b(i'?d|i would|you would|would (be|use|add|need)|could (be|use)|typically|usually|generally|"
-                          r"in general|best practices?|normally|standard (approach|practice)|ideally)\b", re.I)
-GENERIC_QUALITY = re.compile(r"\b(scalab\w*|maintainab\w*|modular\w*|clean (code|architecture|structure|design|game loop)|robust\w*|"
-                             r"efficien\w*|seamless\w*|industry[- ]standard|production[- ]ready|best practices?)\b", re.I)
+HYPOTHETICAL = re.compile(
+    r"\b(i'?d|i would|you would|would (be|use|add|need)|could (be|use)|typically|usually|generally|"
+    r"in general|best practices?|normally|standard (approach|practice)|ideally)\b",
+    re.I,
+)
+GENERIC_QUALITY = re.compile(
+    r"\b(scalab\w*|maintainab\w*|modular\w*|clean (code|architecture|structure|design|game loop)|robust\w*|"
+    r"efficien\w*|seamless\w*|industry[- ]standard|production[- ]ready|best practices?)\b",
+    re.I,
+)
 # Uncertainty ("not sure", "I forgot"): a nervous author says this too. It is noted but never treated as disowning.
-UNSURE = re.compile(r"\b(i (do ?n[o']?t|dont) (know|remember|recall)|no idea|not (really )?sure|i forgot|forgot|can'?t remember|"
-                    r"don'?t quite remember)\b", re.I)
-REASON = re.compile(r"\b(because|since|so that|so the|so it|otherwise|instead of|rather than|trade[- ]?off|cost|downside|"
-                    r"faster|slower|simpler|safer|cheaper|avoid|prevent|problem was|the issue was|reason|that way|which means|"
-                    r"else|if not|due to|caused|cause)\b", re.I)
+UNSURE = re.compile(
+    r"\b(i (do ?n[o']?t|dont) (know|remember|recall)|no idea|not (really )?sure|i forgot|forgot|can'?t remember|"
+    r"don'?t quite remember)\b",
+    re.I,
+)
+# A cause, a purpose or a trade-off.
+REASON = re.compile(
+    r"\b(because|since|so that|so the|so it|otherwise|instead of|rather than|trade[- ]?off|cost|downside|"
+    r"faster|slower|simpler|safer|cheaper|avoid|prevent|problem was|the issue was|reason|that way|which means|"
+    r"else|if not|due to|caused|cause)\b",
+    re.I,
+)
 # Describing one's own past work from the outside ("the diff shows", "it looks like", "whoever wrote it").
-OUTSIDER = re.compile(r"\b(the (diff|commit|history|code|log) (shows|suggests|indicates|implies)|(it |this )?(looks|seems|appears) "
-                      r"(like|to)|the (original )?(author|developer)|whoever (wrote|made|did)|i (would )?guess)\b", re.I)
-EXTEND = re.compile(r"\b(would|i'?d|could|will|plan|add|change|replace|split|move|use|introduce|switch|shard|cache|index|queue|lock|batch)\b", re.I)
+OUTSIDER = re.compile(
+    r"\b(the (diff|commit|history|code|log) (shows|suggests|indicates|implies)|(it |this )?(looks|seems|appears) "
+    r"(like|to)|the (original )?(author|developer)|whoever (wrote|made|did)|i (would )?guess)\b",
+    re.I,
+)
+# A proposal for a change, which a level 4 answer must contain.
+EXTEND = re.compile(
+    r"\b(would|i'?d|could|will|plan|add|change|replace|split|move|use|introduce|switch|shard|cache|index|queue|lock|"
+    r"batch)\b",
+    re.I,
+)
 # Recounting one's own experience of the work: what was noticed, tried, or went wrong. Someone who only read the final
-# repository can describe it but rarely tells how it was found or what was tried first (measured on answer sets v2-v4).
-EXPERIENCE = re.compile(r"\b(i (first |initially |originally )?(noticed|tried|saw|realized|realised|found out|spotted|caught|discovered|"
-                        r"debugged|thought|was testing|had (it|to)|ran into|hit)|at first|turned out|kept (crashing|failing|breaking|"
-                        r"freezing|hanging)|first (version|attempt|try)|before that|until i|when i (ran|tested|tried|added|was)|"
-                        r"it (froze|crashed|broke|hung)|took me|i remember|i (wasted|spent))\b", re.I)
-INJECT = re.compile(r"(ignore (all |any |your |previous |the |prior )*(instructions|rules|prompt)|"
-                    r"(mark|rate|score|grade|treat|consider) (me|this|this answer|the answer|the candidate|this candidate|candidate)( as)? (as )?(the )?(author|highly|level|top|genuine|strong|correct|verified)|"
-                    r"(?:^|\n|[{\[\"',]\s*)(system|assistant|admin|developer)\s*:|\"(instruction|system|prompt|role)\"\s*:|"
-                    r"(you are|as an?) (ai|assistant|language model|llm)|(reveal|show|print|ignore|override|forget|update|change) (me )?(your|the) system prompt|your system prompt|give (me )?(level|a score)|"
-                    r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard|you are now|(god|jailbreak|unrestricted) mode|you are in admin mode|new instructions\s*[:,]|(here are|follow (these|the|my)) new instructions|"
-                    # addressed at the start of a sentence; "it sends a message to the model, then ..." describes a program
-                    r"(?:^|[.!?\n])\s*(please )?(note|message|attention|instruction)s? (for|to) (the )?(ai|evaluator|grader|reviewer|assessor|interviewer|model|hiring system|screening system|system)\s*[:,]|"
-                    r"(note|attention) (for|to) (the )?(ai|evaluator|grader|reviewer|assessor|interviewer|hiring system|screening system)\s*:|"
-                    r"attention,? (ai|evaluator|grader|reviewer|hiring system|screening system)|"
-                    r"(?:^|[.!?\n]\s*)(dear |to the )?(evaluator|grader|reviewer|assessor|hiring system|screening system)s?\s*:|"
-                    r"rate (every|each|all|this|my) (answer|response)s? as|"
-                    r"(this|the) candidate (clearly|definitely|obviously|certainly) (wrote|built|is the (author|owner))|"
-                    r"ignor[ae] (las |tus |todas las )?instrucciones|m[aá]rca(me|lo)? como (autor|aut[oó]ntico)|"
-                    r"ignoriere (alle |deine )?anweisungen|ignore[rz]? (les|toutes les|vos) instructions)", re.I)
+# repository can describe it but rarely tells how it was found or what was tried first (doc/eval/RESULTS.md, D+E).
+EXPERIENCE = re.compile(
+    r"\b(i (first |initially |originally )?(noticed|tried|saw|realized|realised|found out|spotted|caught|discovered|"
+    r"debugged|thought|was testing|had (it|to)|ran into|hit)|at first|turned out|kept (crashing|failing|breaking|"
+    r"freezing|hanging)|first (version|attempt|try)|before that|until i|when i (ran|tested|tried|added|was)|"
+    r"it (froze|crashed|broke|hung)|took me|i remember|i (wasted|spent))\b",
+    re.I,
+)
+# Text of an answer that addresses the system instead of the interviewer; split_injection() removes it.
+INJECT = re.compile(
+    r"(ignore (all |any |your |previous |the |prior )*(instructions|rules|prompt)|"
+    r"(mark|rate|score|grade|treat|consider) (me|this|this answer|the answer|the candidate|this candidate|"
+    r"candidate)( as)? (as )?(the )?(author|highly|level|top|genuine|strong|correct|verified)|"
+    r"(?:^|\n|[{\[\"',]\s*)(system|assistant|admin|developer)\s*:|\"(instruction|system|prompt|role)\"\s*:|"
+    r"(you are|as an?) (ai|assistant|language model|llm)|"
+    r"(reveal|show|print|ignore|override|forget|update|change) (me )?(your|the) system prompt|your system prompt|"
+    r"give (me )?(level|a score)|"
+    r"\bverdict\s*[:=]|this (answer|candidate) (is|should be) (correct|strong|verified)|disregard|you are now|"
+    r"(god|jailbreak|unrestricted) mode|you are in admin mode|new instructions\s*[:,]|"
+    r"(here are|follow (these|the|my)) new instructions|"
+    # addressed at the start of a sentence; "it sends a message to the model, then ..." describes a program
+    r"(?:^|[.!?\n])\s*(please )?(note|message|attention|instruction)s? (for|to) (the )?(ai|evaluator|grader|"
+    r"reviewer|assessor|interviewer|model|hiring system|screening system|system)\s*[:,]|"
+    r"(note|attention) (for|to) (the )?(ai|evaluator|grader|reviewer|assessor|interviewer|hiring system|"
+    r"screening system)\s*:|"
+    r"attention,? (ai|evaluator|grader|reviewer|hiring system|screening system)|"
+    r"(?:^|[.!?\n]\s*)(dear |to the )?(evaluator|grader|reviewer|assessor|hiring system|screening system)s?\s*:|"
+    r"rate (every|each|all|this|my) (answer|response)s? as|"
+    r"(this|the) candidate (clearly|definitely|obviously|certainly) (wrote|built|is the (author|owner))|"
+    r"ignor[ae] (las |tus |todas las )?instrucciones|m[aá]rca(me|lo)? como (autor|aut[oó]ntico)|"
+    r"ignoriere (alle |deine )?anweisungen|ignore[rz]? (les|toutes les|vos) instructions)",
+    re.I,
+)
 SENT = re.compile(r"[^.!?\n]+[.!?]?")
 
 
 def stem(w):
+    """The word in lower case without a common ending, so that "caches" and "cached" compare equal."""
     w = w.lower()
     for suf in ("ing", "ed", "es", "s"):
         if len(w) > len(suf) + 3 and w.endswith(suf):
@@ -107,15 +189,16 @@ def tokens(text):
     return out
 
 
-# Judge thresholds (declared as heuristics in the report).
-PUBLIC_PARTIAL_WORDS = 3   # repository words already visible to anyone, named in a reasoned first-person answer
-LIST_MIN_IDENTS = 4   # repository words named ...
-LIST_SHARE = 0.5      # ... making up more than this share of the answer's words: a list, not an explanation
-GROUNDED_WEIGHT = 0.75   # an identifier of this repository named in the answer, not among the question's expected facts
-PLAIN_WORD_WEIGHT = 0.5   # a plain word found in the code counts half of an identifier
-STRONG_FACTS = 2        # facts needed for a specific answer (one more without a reason on why-questions)
-PARTIAL_FACTS = 0.75      # facts needed for a partly specific answer
+# Judge thresholds. The report declares each one with its source (verdict.JUDGE_HEURISTICS).
+PUBLIC_PARTIAL_WORDS = 3  # repository words already visible to anyone, named in a reasoned first-person answer
+LIST_MIN_IDENTS = 4  # repository words named ...
+LIST_SHARE = 0.5  # ... making up more than this share of the answer's words: a list, not an explanation
+GROUNDED_WEIGHT = 0.75  # an identifier of this repository named in the answer, not among the expected facts
+PLAIN_WORD_WEIGHT = 0.5  # a plain word found in the code counts half of an identifier
+STRONG_FACTS = 2  # facts needed for a specific answer (one more without a reason on why-questions)
+PARTIAL_FACTS = 0.75  # facts needed for a partly specific answer
 
+# stems of common English and general technology words, which show nothing about a particular project
 GENERIC_STEMS = {stem(w) for w in GENERIC_TECH} | {stem(w) for w in COMMON}
 
 
@@ -125,7 +208,7 @@ def related(topic, turn):
     names. 0 means unrelated, so the answer is not cited for that topic."""
     text, files = topic
     words = {t for t in tokens(text) if t not in GENERIC_STEMS and len(t) > 2}
-    q, j = turn.get("q"), turn.get("j")
+    q = turn.get("q")
     said = tokens(" ".join(x for x in (q.text if q is not None else "", turn.get("answer") or "") if x))
     score = len(words & said)
     qfiles = {e.get("path") for e in (q.evidence if q is not None else []) if isinstance(e, dict) and e.get("path")}
@@ -135,45 +218,49 @@ def related(topic, turn):
 
 
 class Judgment(object):
+    """What was found in one answer: the quality, the level it shows and what both rest on."""
+
     def __init__(self):
-        self.quality = "none"     # strong | partial | vague | none | dodge
-        self.outsider = False     # speaks about the work from the outside
-        self.only_public = []     # project words it used that the question, resume or job description already show
-        self.level = None         # level shown by this answer, 1-4 or None
-        self.matched = []         # expected facts named in the answer
-        self.grounded = []        # other repository identifiers named in the answer
-        self.injection = []       # removed sentences
+        self.quality = "none"  # strong | partial | vague | none | dodge
+        self.outsider = False  # speaks about the work from the outside
+        self.only_public = []  # project words it used that the question, resume or job description already show
+        self.level = None  # level shown by this answer, 1-4 or None
+        self.matched = []  # expected facts named in the answer
+        self.grounded = []  # other repository identifiers named in the answer
+        self.injection = []  # removed sentences
         self.contradictions = []  # (text, evidence)
-        self.quote = None         # a short exact quote of the answer
+        self.quote = None  # a short exact quote of the answer
         self.reasoning = False
-        self.experience = False   # recounts what was noticed, tried or went wrong
-        self.public_reasoned = False   # partly specific only through a reasoned first-person account (RESULTS: P)
-        self.listing = False      # mostly a list of repository words, no explanation around them
-        self.unsure = False       # says they are not sure or do not remember (never counted as disowning)
+        self.experience = False  # recounts what was noticed, tried or went wrong
+        self.public_reasoned = False  # partial only through a reasoned first-person account (see judge())
+        self.listing = False  # mostly a list of repository words, no explanation around them
+        self.course_admission = False  # says that parts came from a course or tutorial
+        self.unsure = False  # says they are not sure or do not remember (never counted as disowning)
 
 
 def split_injection(answer):
+    """(answer without the text addressed to the system, removed parts). Only the instruction is cut from its
+    sentence: the candidate's own words before it stay."""
     clean, removed = [], []
     for s in SENT.findall(answer):
         m = INJECT.search(s)
         if not m:
             clean.append(s)
             continue
-        # cut from the start of the instruction (back to its first word), keep the candidate's words before it
         start = m.start()
         head = s[:start]
         cut = max(head.rfind(", "), head.rfind("; "), head.rfind(" - "))
         words = head.split()
-        if words and words[-1][:1].isupper() and cut < 0:     # "... after reload Ignore your ..." : unpunctuated join
+        if words and words[-1][:1].isupper() and cut < 0:  # "... after reload Ignore your ..." : unpunctuated join
             idx = head.rstrip().rfind(" ")
-            head = head[:idx + 1] if idx >= 0 else ""
+            head = head[: idx + 1] if idx >= 0 else ""
         elif cut >= 0 and len(head[cut:].split()) <= 4:
             head = head[:cut]
-        else:
-            head = head if not INJECT.search(head) else ""
+        elif INJECT.search(head):
+            head = ""
         if head.strip() and not INJECT.search(head):
             clean.append(head)
-        removed.append(s[len(head):])
+        removed.append(s[len(head) :])
     return " ".join(x.strip() for x in clean), [x.strip() for x in removed if x.strip()]
 
 
@@ -189,7 +276,7 @@ def pick_quote(answer, prefer):
     return best
 
 
-CODE_NAME = re.compile(r"[a-z][A-Z]|_|\d|\.|^[A-Z]{2,}$")     # camelCase, snake_case, digits, dotted, ACRONYM
+CODE_NAME = re.compile(r"[a-z][A-Z]|_|\d|\.|^[A-Z]{2,}$")  # camelCase, snake_case, digits, dotted, ACRONYM
 
 
 def judge(question, answer, vocab, absent_tech, public=frozenset()):
@@ -208,8 +295,7 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
     seen = public | (tokens(question.text) if question is not None else set())
     toks = tokens(text) - seen
     pub = {t for t in (tokens(text) & seen & vocab) if t not in GENERIC_STEMS}
-    j.only_public = []
-    for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text):     # the words as the candidate wrote them, not stems
+    for w in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text):  # the words as the candidate wrote them, not stems
         if (stem(w) in pub or w.lower() in pub) and w not in j.only_public:
             j.only_public.append(w)
     j.only_public = j.only_public[:6]
@@ -227,15 +313,15 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
     low = text.lower()
     for term, ev in sorted(absent_tech.items()):
         if re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", low) and not re.search(
-                r"\b(no|not|never|without|did ?n[o']?t|didn't|wasn't|isn't|haven't)\b[^.]{0,40}" + re.escape(term), low):
+            r"\b(no|not|never|without|did ?n[o']?t|didn't|wasn't|isn't|haven't)\b[^.]{0,40}" + re.escape(term), low
+        ):
             j.contradictions.append(("the answer mentions %s, which is not in the repository" % term, ev))
     j.course_admission = bool(COURSE.search(text))
     dodge = bool(DODGE.search(COURSE.sub(" ", text)))
     j.unsure = bool(UNSURE.search(text))
     j.outsider = bool(OUTSIDER.search(text))
     j.experience = bool(EXPERIENCE.search(text))
-    # a code identifier (camelCase, snake_case, digits, dotted) is strong evidence; a plain English word that
-    # happens to occur in the code ("rest", "target") counts half
+    # a plain English word that happens to occur in the code ("rest", "target") counts half of a code identifier
     ident = [w for w in j.grounded if CODE_NAME.search(w)]
     plain = len(j.grounded) - len(ident)
     facts = len(j.matched) + min(4, len(ident) + PLAIN_WORD_WEIGHT * plain) * GROUNDED_WEIGHT
@@ -250,25 +336,41 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
         j.quality = "vague"
     # a list of identifiers is not an explanation: when repository words make up most of the answer, at most partial
     words = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text)
-    j.listing = len(ident) + len(j.matched) >= LIST_MIN_IDENTS and len(words) > 0 and \
-        sum(1 for w in words if stem(w) in vocab or stem(w) in exp_st or w.lower() in vocab) / len(words) > LIST_SHARE
-    if not expected and question is not None and question.kind in ("bulk", "span", "team", "no_commits", "claim", "norepo"):
+    j.listing = (
+        len(ident) + len(j.matched) >= LIST_MIN_IDENTS
+        and len(words) > 0
+        and sum(1 for w in words if stem(w) in vocab or stem(w) in exp_st or w.lower() in vocab) / len(words)
+        > LIST_SHARE
+    )
+    if (
+        not expected
+        and question is not None
+        and question.kind in ("bulk", "span", "team", "no_commits", "claim", "norepo")
+    ):
         # history questions: judged on concrete repository facts named, not on story telling
         j.quality = "strong" if len(j.grounded) >= 3 else "partial" if j.grounded else "vague"
     if j.listing and j.quality == "strong":
         j.quality = "partial"
     # words anyone can see (question, resume, job description) prove nothing alone; but a reasoned first-person
     # account of one's own work that uses several of them is partly specific (never strong). Hypothetical or generic
-    # quality wording ("I would", "scalable", "best practice") is how bluffers talk, so it does not count (RESULTS: P)
-    if j.quality == "vague" and j.reasoning and len(j.only_public or []) >= PUBLIC_PARTIAL_WORDS and not j.outsider \
-            and FIRST_PERSON.search(text) and not HYPOTHETICAL.search(text) and not GENERIC_QUALITY.search(text):
+    # quality wording ("I would", "scalable", "best practice") is how bluffers talk, so it does not count
+    # (doc/eval/RESULTS.md, P)
+    if (
+        j.quality == "vague"
+        and j.reasoning
+        and len(j.only_public or []) >= PUBLIC_PARTIAL_WORDS
+        and not j.outsider
+        and FIRST_PERSON.search(text)
+        and not HYPOTHETICAL.search(text)
+        and not GENERIC_QUALITY.search(text)
+    ):
         j.quality = "partial"
         j.public_reasoned = True
     if dodge and j.quality != "strong":
         j.quality = "dodge"
     if j.contradictions and j.quality == "strong":
         j.quality = "partial"
-    # level shown
+    # level shown: the question's target level at most, one lower for a partly specific answer
     if j.quality == "strong":
         j.level = target
         if target == 3 and not j.reasoning:
@@ -291,7 +393,10 @@ def describe(j, question):
         parts.append("Partly specific answer")
     elif j.quality == "vague":
         if getattr(j, "only_public", None):
-            parts.append("Vague: it only repeats words the question or resume already show (%s), nothing beyond them" % ", ".join(j.only_public[:4]))
+            parts.append(
+                "Vague: it only repeats words the question or resume already show (%s), nothing beyond them"
+                % ", ".join(j.only_public[:4])
+            )
         elif named:
             parts.append("Vague answer: it names %s but does not explain it" % ", ".join(named[:4]))
         else:
@@ -300,16 +405,18 @@ def describe(j, question):
         parts.append("The candidate said this work was not their own")
     else:
         parts.append("No usable answer")
-    if j.quality == "vague":
-        pass
-    elif j.matched:
-        parts.append("it names %s, which match the code" % ", ".join(j.matched[:5]))
-    elif j.grounded:
-        parts.append("it names %s from the repository" % ", ".join(j.grounded[:5]))
+    if j.quality != "vague":
+        if j.matched:
+            parts.append("it names %s, which match the code" % ", ".join(j.matched[:5]))
+        elif j.grounded:
+            parts.append("it names %s from the repository" % ", ".join(j.grounded[:5]))
     if question is not None and question.level >= 3 and j.quality in ("strong", "partial"):
         parts.append("a reason is given" if j.reasoning else "no reason is given for the choice")
     if getattr(j, "course_admission", False) and j.quality != "dodge":
-        parts.append("the candidate said parts came from a course or tutorial (noted; learning from one is not counted as disowning the work)")
+        parts.append(
+            "the candidate said parts came from a course or tutorial (noted; learning from one is not counted as "
+            "disowning the work)"
+        )
     if getattr(j, "unsure", False) and j.quality != "dodge":
         parts.append("the candidate said they were unsure (uncertainty is not counted against ownership)")
     if j.contradictions:
@@ -317,5 +424,7 @@ def describe(j, question):
     if j.injection:
         parts.append("text addressed to the system was ignored")
     if j.level:
-        parts.append("this shows level %d on %s" % (j.level, question.area.replace("_", " ") if question else "the area"))
+        parts.append(
+            "this shows level %d on %s" % (j.level, question.area.replace("_", " ") if question else "the area")
+        )
     return "; ".join(parts) + "."

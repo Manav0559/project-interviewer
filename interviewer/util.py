@@ -1,4 +1,4 @@
-"""Small helpers shared by every module: file reading, text normalisation, git."""
+"""Small helpers shared by the other modules: file reading, text normalisation, git."""
 
 import re
 import subprocess
@@ -26,12 +26,35 @@ def one_line(text, most=300):
     return text
 
 
-_DANGLING = {"and", "or", "with", "to", "the", "a", "an", "of", "for", "in", "on", "by", "from", "into", "using", "that", "which", "but"}
+# words a shortened quote must not end on
+_DANGLING = {
+    "and",
+    "or",
+    "with",
+    "to",
+    "the",
+    "a",
+    "an",
+    "of",
+    "for",
+    "in",
+    "on",
+    "by",
+    "from",
+    "into",
+    "using",
+    "that",
+    "which",
+    "but",
+}
 
 
 def quote_cut(text, most=150):
-    """A short quote for a question: whole if it fits, else cut at the last clause boundary (or word) and never
-    ending on a dangling "and"/"with", then marked with an ellipsis."""
+    """A short quote for a question: the whole text if it fits, else cut and marked with an ellipsis.
+
+    The cut is at the last clause boundary, or at a word when that boundary would drop over 40% of the
+    allowed length, and never leaves a dangling "and" or "with" at the end.
+    """
     text = normalize(text).rstrip(" .!?;:")
     if len(text) <= most:
         return text
@@ -48,7 +71,9 @@ def git(repo_path, *args, check=True):
     """Run git read-only in a repository and return stdout as text."""
     done = subprocess.run(
         ["git", "-c", "safe.directory=*", "-c", "core.quotepath=off", "-C", repo_path] + list(args),
-        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
     )
     if check and done.returncode != 0:
         raise RuntimeError("git %s failed: %s" % (args[0], done.stderr.decode("utf-8", "replace").strip()))
@@ -56,15 +81,9 @@ def git(repo_path, *args, check=True):
 
 
 def plural(count, word):
+    """Count and noun in the right number: "1 commit", "3 commits", "2 repositories"."""
     if count == 1:
         return "1 %s" % word
     if word.endswith("y") and word[-2:-1] not in "aeiou":
         return "%d %sies" % (count, word[:-1])
     return "%d %ss" % (count, word)
-
-
-WORD = re.compile(r"[A-Za-z][A-Za-z0-9_+#.-]*")
-
-
-def words(text):
-    return [w.lower().strip(".-") for w in WORD.findall(text)]

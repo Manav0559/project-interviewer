@@ -1,4 +1,10 @@
-"""Score the independently written answers with the judge and check the pre-registered bar (doc/eval/BAR.md)."""
+"""Answer set v1 (54 questions, 4 styles) through the answer judge, against the pre-registered bar in doc/eval/BAR.md.
+
+  python3 tests/eval_judge.py [-v]     -v also prints the rating of every answer
+
+It overwrites doc/eval/judge_results.json. The "tune" and "hold" lines split the candidates, but both parts were
+looked at during tuning (see doc/eval/RESULTS.md).
+"""
 import json, os, sys
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 from load import start_args
@@ -14,7 +20,9 @@ cps, rows = {}, []
 for q in qs:
     cid, qid = q["id"].split("/")
     if cid not in cps:
-        cp = Copilot(); cp.start(**start_args(cid, mode="ai_only")); cps[cid] = cp
+        cp = Copilot()
+        cp.start(**start_args(cid, mode="ai_only"))
+        cps[cid] = cp
     cp = cps[cid]
     Q = next((x for x in cp.bank if x.text == q["question"]), None)
     if Q is None:  # the bank changed since the answers were written: judge it as the interviewer's own question
@@ -29,7 +37,12 @@ for q in qs:
         r[style + "_lv"] = j.level
         r[style + "_why"] = (j.matched + j.grounded)[:5]
     rows.append(r)
-def pct(n, d): return 100.0 * n / max(1, d)
+
+
+def pct(n, d):
+    return 100.0 * n / max(1, d)
+
+
 N = len(rows)
 gf = sum(r["genuine_fluent"] in ("strong", "partial") for r in rows)
 same = sum(r["genuine_fluent"] == r["genuine_nervous"] for r in rows)
@@ -42,11 +55,14 @@ res = [("1 genuine_fluent strong/partial >= 80%", pct(gf, N), pct(gf, N) >= 80),
        ("3 reader strong on history <= 10%% (n=%d)" % len(hist), pct(rd, len(hist)), pct(rd, len(hist)) <= 10),
        ("4 bluffer strong <= 5%", pct(bs, N), pct(bs, N) <= 5),
        ("5 bluffer strong/partial <= 15%", pct(bsp, N), pct(bsp, N) <= 15)]
-import collections
+
+
 def split(name, fn):
     for part, cs in (("tune c1-3", ("candidate_01", "candidate_02", "candidate_03")), ("hold c4-6", ("candidate_04", "candidate_05", "candidate_06"))):
         sub = [r for r in rows if r["id"].split("/")[0] in cs]
         print("   %s %s: %.1f%%" % (name, part, fn(sub)))
+
+
 for name, v, ok in res:
     print("%-45s %5.1f%%  %s" % (name, v, "PASS" if ok else "FAIL"))
 split("1", lambda R: pct(sum(r["genuine_fluent"] in ("strong", "partial") for r in R), len(R)))

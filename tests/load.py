@@ -1,7 +1,11 @@
-"""Build start() arguments from a kit candidate folder (repos cloned under _cands/)."""
+"""Shared helper: the arguments of start() for a sample candidate of the starter kit.
+
+The kit is read from KIT_DIR or ./kit. The repositories are cloned once into _cands/ (ignored by git).
+"""
 import json, os, subprocess
 KIT = os.environ.get("KIT_DIR") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "kit")
 CANDS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_cands")
+
 
 def start_args(cid, jd=None, mode="copilot"):
     d = os.path.join(KIT, "candidates", cid)

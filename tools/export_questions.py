@@ -1,5 +1,8 @@
-"""Export every question of the current question bank, with the code context an author would remember,
-for writing independent test answers.   python3 tools/export_questions.py OUT.json"""
+"""Export every question of the current question bank, with the code an author would remember, so that independent
+writers can answer it (this made doc/eval/questions_v2.json).
+
+  python3 tools/export_questions.py OUT.json
+"""
 import json, os, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "tests"), ROOT]
@@ -8,6 +11,7 @@ from interviewer.copilot import Copilot
 
 
 def context(cp, q):
+    """The code or commits behind a question; the start of the README when it has none."""
     parts = []
     for e in [x for x in q.evidence if x][:3]:
         repo = cp.src.repos.get(e.get("repo"))

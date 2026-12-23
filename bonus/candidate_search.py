@@ -230,6 +230,7 @@ def _more(body, last):
 
 
 def check_person(gh, login, matched, plan):
+    """Read up to REPOS repositories, the matched ones first, until every must-have is shown; then decide."""
     wanted = set(s for r in plan["must"] + plan["nice"] for g in r["skills"] for s in g)
     names = plan["also_named"]
     need = [g for r in plan["must"] for g in r["skills"]]
@@ -257,6 +258,7 @@ def check_person(gh, login, matched, plan):
 
 
 def run(jd_text, gh, people=25, limit=10, today=None):
+    """The whole search as plain data. When the request limit is used up it stops and keeps the people checked so far."""
     plan = jobdesc.assess(jd_text)
     res = {"plan": plan, "people": [], "shortlist": [], "found": 0, "not_checked": 0, "notes": [], "stopped": None}
     if plan["refused"]:
@@ -284,6 +286,7 @@ def _line(text):
 
 
 def markdown(res):
+    """The result of run() as the report for a person; rejected people are counted, not named."""
     p = res["plan"]
     if p["refused"]:
         return "\n".join(["# Job description refused: too vague to search with", ""] + ["- " + _line(r) for r in p["reasons"]]

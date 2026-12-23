@@ -1,6 +1,9 @@
-"""The same genuine answers in four ways of speaking (doc/eval/answers_speech_*.json), against the originals in v16.
+"""The same genuine answers in four ways of speaking (doc/eval/answers_speech_*.json), next to the originals in v16.
 
-Rule in doc/eval/RESULTS.md, "How a genuine author speaks". Prints counts only, then the answers read as disowning.
+  python3 tests/eval_speech.py
+
+Rule and result: doc/eval/RESULTS.md, "How a genuine author speaks". Prints counts, then every answer that was read as
+disowning the work. The last line is PASS when no interview ends Not Author.
 """
 import json, os, re, sys
 from collections import Counter, defaultdict
@@ -57,7 +60,7 @@ for style in STYLES:
 
 def interview(cid, style, no_commits):
     cp = start(cid)
-    if no_commits:
+    if no_commits:        # treat every project as if no commit were linked to the candidate
         for pa in cp.ranked:
             pa.prior = "none"
     written = {norm(q["question"]): q for q in questions if q["candidate"] == cid}

@@ -1,12 +1,15 @@
-_cands/
-runs/
+# Python
 __pycache__/
 *.pyc
 .venv/
-models/
+
+# starter kit, and its repositories cloned by tests/load.py (no trailing slash: they can be links)
 kit
-_unseen/
 _cands
-doc/eval/judge_dump_v4_v5.json
-candidate_search_out/
+
+# output of runs, local models and local test data
+runs/
 out/
+candidate_search_out/
+models/
+_unseen/

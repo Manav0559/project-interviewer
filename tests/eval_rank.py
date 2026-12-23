@@ -1,10 +1,11 @@
-"""Ranking check on realistic reports: each sample candidate is interviewed (AI-only, 9 turns) with written answers
-of one style, styles rotated across candidates so the pool mixes Author, Inconclusive and weak interviews; the reports
-are then ranked. Prints the ranking with each report's verdict and levels, and checks the ranking rules:
-Author before Inconclusive before Not Author; same input -> same output; a fluent rewrite of the same report does
-not move a candidate. Uses answer set v2 (tuning set), so it is a rules check, not a quality measurement.
+"""Ranking rules on realistic reports.
 
   python3 tests/eval_rank.py [ROOT]      # ROOT: code to test (default: this checkout)
+
+Each sample candidate is interviewed (AI-only, 9 turns) with written answers of one style. The styles rotate over the
+candidates, so the pool mixes strong and weak interviews. The reports are then ranked. Checks: Author before
+Inconclusive before Not Author; the same input gives the same output; padding a report with fluent text moves nobody.
+Uses answer set v2 (a tuning set), so it checks rules and does not measure quality.
 """
 import json, os, re, sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,7 +29,8 @@ def norm(t):
 
 def interview(cid, st):
     written = {norm(q["question"]): q for q in qs if q["candidate"] == cid}
-    cp = Copilot(); cp.start(**start_args(cid, mode="ai_only"))
+    cp = Copilot()
+    cp.start(**start_args(cid, mode="ai_only"))
     asked = set()
     for _ in range(9):
         s = cp.suggest()

@@ -1,8 +1,11 @@
-"""Kaggle T4 job: run each candidate model over the independently written answers and log raw decisions.
+"""Run each local model over answer sets v1-v3 on a T4 GPU and log its raw decisions (needs torch and transformers).
 
-Combination rules are evaluated locally from the log (tests/eval_llm_combine.py), so the T4 run is done once.
-Prints LLM lines (JSON): model, id, style, parsed decision, raw text, seconds; and MODEL lines with load time,
-VRAM and the resolved revision.
+  EVAL_MODELS="Qwen/Qwen2.5-3B-Instruct|fp16" python3 tests/eval_llm_kaggle.py > llm.log
+
+tools/make_colab_llm.py builds the notebook that runs it. The rules that combine a decision with the judge are applied
+afterwards from the log (tests/eval_llm_combine.py), so the GPU run is needed only once.
+Prints LLM lines (JSON: model, id, style, parsed decision, raw text, seconds) and MODEL lines (load time, peak VRAM,
+resolved revision).
 """
 import json
 import os
@@ -15,7 +18,7 @@ from interviewer.judge import split_injection  # noqa: E402
 from interviewer.llm import LocalLLM  # noqa: E402
 
 MODELS = [m.split("|") for m in os.environ.get("EVAL_MODELS", "Qwen/Qwen2.5-3B-Instruct|fp16,Qwen/Qwen2.5-7B-Instruct|nf4,Qwen/Qwen2.5-1.5B-Instruct|fp16").split(",")]
-# answer sets: v1 (tuning), v2 (blind, then tuning), v3 (measured once); every item keeps its set name in the log
+# v1 (tuning), v2 (blind, then tuning), v3 (measured once)
 SETS = []
 for name, qfile, afiles in (("v1", "questions_for_answers.json", ("answers_a.json", "answers_b.json")),
                             ("v2", "questions_v2.json", ("answers_v2_a.json", "answers_v2_b.json")),

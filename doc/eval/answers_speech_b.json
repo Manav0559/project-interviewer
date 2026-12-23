@@ -1,0 +1,296 @@
+{
+ "candidate_04/n01": {
+  "second_language": "Jotter is small notes REST API I built with Python standard-library HTTP server, so you can create, read, update and delete notes, then filter or search by tag or text. You send JSON and get JSON back; notes stay in memory, so they disappear when server stop.",
+  "mixed": "Jotter ek small notes REST API hai jo maine Python ke standard-library HTTP server se banaya. Notes create, read, update, delete kar sakte ho, aur tag ya text se filter/search bhi. JSON bhejte ho aur JSON milta hai; notes memory mein rehte hain, server stop hua toh disappear.",
+  "transcribed": "uh jotter is a small notes rest api i built with python standard library http server so you can create read update and delete notes then filter or search them by tag or text you send jay son and get jay son back the notes live in memory so they disappear when the server stops",
+  "terse": "Jotter manages searchable notes in memory through a small Python REST API."
+ },
+ "candidate_04/n02": {
+  "second_language": "The Redis claim is wrong; this project has no cache. List and search go through `NoteStore.search` in `jotter/store.py`, which loops over the notes in memory, and Redis was only in my future-work list.",
+  "mixed": "Redis wala claim galat hai; project mein cache nahi hai. List aur search `jotter/store.py` ke `NoteStore.search` se chalte hain, jo in-memory notes loop karta hai. Redis sirf future-work list mein tha.",
+  "transcribed": "uh that redis claim is wrong there isn't a cache in this project list and search run through note store dot search in jotter store dot pie which loops over the in memory notes and redis was only on my future work list",
+  "terse": "There’s no cache; Redis was only listed as future work."
+ },
+ "candidate_04/n03": {
+  "second_language": "I did not implement JWT or per-user access in this version. The handler uses one `NoteStore` for the server and has no authentication step, so the resume claim says more than what I built.",
+  "mixed": "Is version mein maine JWT ya per-user access implement nahi kiya. Handler server ke liye ek `NoteStore` use karta hai aur authentication step nahi hai, toh resume ka claim mere build se zyada bolta hai.",
+  "transcribed": "uh i didn't implement jay double tee or per user access in this version the handler uses one note store for the server and has no authentication step so the resume claim overstates what i built",
+  "terse": "No JWT or per-user access; the resume claim overstates it."
+ },
+ "candidate_04/n04": {
+  "second_language": "That claim includes work I did not do: there is a Dockerfile, but no Kubernetes setup, and the tests are not 95% coverage. I tested only a couple HTTP cases and some store behavior; persistence and wider HTTP coverage were still on my list.",
+  "mixed": "Us claim mein woh work bhi hai jo maine nahi kiya: Dockerfile hai, Kubernetes setup nahi, aur tests 95% coverage nahi hain. Maine kuch HTTP cases aur store behavior test kiya; persistence aur broader HTTP coverage list mein the.",
+  "transcribed": "uh that claim bundles in work i didn't do there is a docker file but no kubernetes setup and the tests don't amount to ninety five percent coverage i only tested a couple of http cases and some store behavior persistence and broader http coverage were still on my list",
+  "terse": "Dockerfile exists; Kubernetes, persistence, and broad coverage were unfinished."
+ },
+ "candidate_04/n05": {
+  "second_language": "I noticed it when trying a malformed request body: the handler assumed it could parse input, so bad JSON could escape as an exception instead of response. I added JSON parsing and field checks in `read_note`, returning a 400 JSON error for bad JSON or invalid fields.",
+  "mixed": "Malformed request body try karte waqt mujhe issue dikha: handler assume karta tha input parse ho jayega, toh bad JSON response ke bajay exception ban sakta tha. `read_note` mein JSON parsing aur field checks add kiye, bad JSON ya invalid fields par 400 JSON error milta hai.",
+  "transcribed": "uh i noticed it while trying a malformed request body the handler assumed it could parse the input so bad jay son could escape as an exception instead of a response i added jay son parsing and field checks in read note returning a four hundred jay son error for either bad jay son or invalid fields",
+  "terse": "Malformed JSON could raise; `read_note` now returns a 400 JSON error."
+ },
+ "candidate_04/n06": {
+  "second_language": "I caught it by creating a note, deleting it, then creating another: getting the next ID from notes still present could reuse an ID. I changed the store to keep separate `next_id` counter and increment it on every add, even after deletes.",
+  "mixed": "Note create, delete, phir doosra create karke pakda: present notes se next ID nikalne par ID reuse ho sakti thi. Store mein separate `next_id` counter rakha aur har add par increment hota hai, deletes ke baad bhi.",
+  "transcribed": "uh i caught it by creating a note deleting it and creating another deriving the next i d from the notes still present could reuse an i d i changed the store to keep a separate next i d counter and increment it on every add even after deletes",
+  "terse": "A separate incrementing `next_id` prevents reuse after deletes."
+ },
+ "candidate_04/n07": {
+  "second_language": "`clean_note` first requires a JSON object, then validates and trims a nonempty title, except for partial update. It checks body type and length, normalizes and deduplicates tags through `clean_tags`, and returns only supported fields; `Handler.read_note` calls it for POST and PUT.",
+  "mixed": "`clean_note` pehle JSON object require karta hai, phir nonempty title validate aur trim karta hai, partial update ke case ko chhodkar. Body type/length check hote hain, `clean_tags` tags normalize aur deduplicate karta hai, aur sirf supported fields return hote hain; POST aur PUT par `Handler.read_note` ise call karta hai.",
+  "transcribed": "uh clean note first requires a jay son object then validates and trims a nonempty title unless this is a partial update it checks the body type and length normalizes and deduplicates tags through clean tags and returns only supported fields handler read note calls it for post and put",
+  "terse": "It validates note fields, cleans tags, and supports POST and PUT."
+ },
+ "candidate_04/n08": {
+  "second_language": "I'd put a cache around `NoteStore.search`, keyed by normalized tag and query, because list and search results are built there. Since writes are rare, invalidating affected results after add, update or delete is simple; I would not use long TTL as only freshness guarantee.",
+  "mixed": "Main `NoteStore.search` ke around cache rakhunga, normalized tag aur query se key karke, kyunki list/search results wahin bante hain. Writes rare hain, toh add, update, delete ke baad affected results invalidate karna simple hai; sirf long TTL ko freshness guarantee nahi banaunga.",
+  "transcribed": "uh i'd put a cache around note store dot search keyed by the normalized tag and query because that is where list and search results are built since writes are rare invalidating the affected results after add update or delete is simple i would avoid a long tee tee el as the only freshness guarantee",
+  "terse": "Cache search results by normalized inputs and invalidate them after writes."
+ },
+ "candidate_04/n09": {
+  "second_language": "I tested it with a log containing junk line and saw the summary stop instead of reporting usable entries. `parse_line` raises `ValueError` for a nonmatching line, so I made `parse_lines` catch it per line and increment skipped count.",
+  "mixed": "Junk line wala log test kiya toh summary usable entries report karne ke bajay ruk gayi. Nonmatching line par `parse_line` `ValueError` raise karta hai, toh `parse_lines` mein per-line catch karke skipped count increment kiya.",
+  "transcribed": "uh i tested it with a log containing a junk line and saw the summary stop instead of reporting the usable entries parse line raises value error for a nonmatching line so i made parse lines catch that per line and increment a skipped count",
+  "terse": "`parse_lines` now skips invalid lines and counts them."
+ },
+ "candidate_04/n10": {
+  "second_language": "`percentile` returns `None` for empty list, sorts values, and computes nearest-rank index with integer arithmetic, so it does not interpolate. It clamps rank into the list and returns that actual value; `response_times` calls it for p50 and p95.",
+  "mixed": "Empty list ho toh `percentile` `None` return karta hai, values sort karke integer arithmetic se nearest-rank index nikalta hai, interpolate nahi karta. Rank ko list ke andar clamp karke actual value deta hai; `response_times` p50 aur p95 ke liye call karta hai.",
+  "transcribed": "uh percentile returns none for an empty list sorts the values and computes the nearest rank index with integer arithmetic so it doesn't interpolate it clamps the rank into the list and returns that actual value response times calls it for p fifty and p ninety five",
+  "terse": "It returns nearest-rank p50 and p95 values without interpolation."
+ },
+ "candidate_04/n11": {
+  "second_language": "Jotter is where I wrote and debugged small Python service without a framework: I handled routing, request parsing and JSON responses directly on `BaseHTTPRequestHandler`. If I revisit it, I'd add more HTTP tests for malformed bodies and edge cases before expanding features.",
+  "mixed": "Jotter mein maine framework ke bina small Python service likha aur debug kiya: routing, request parsing, JSON responses directly `BaseHTTPRequestHandler` par handle kiye. Dobara karun toh features badhane se pehle malformed bodies aur edge cases ke liye aur HTTP tests add karunga.",
+  "transcribed": "uh jotter is where i wrote and debugged a small python service without a framework i handled routing request parsing and jay son responses directly on base http request handler if i revisited it i'd add more http tests around malformed bodies and edge cases before expanding features",
+  "terse": "I built Jotter without a framework and would add more HTTP edge-case tests."
+ },
+ "candidate_04/n12": {
+  "second_language": "Jotter is my REST API example: GET lists or fetches a note, POST creates one, PUT updates, and DELETE removes one. I return 201 for creation, 204 for deletion, and JSON errors like 400 or 404; now I'd test more status and validation paths.",
+  "mixed": "Jotter mera REST API example hai: GET notes list ya fetch karta hai, POST create, PUT update, DELETE remove. Creation par 201, deletion par 204 aur 400/404 jaise JSON errors deta hoon; ab status aur validation paths aur test karunga.",
+  "transcribed": "uh jotter is my rest api example get lists or fetches a note post creates one put updates and delete removes one i return two oh one for creation two oh four for deletion and jay son errors such as four hundred or four oh four i'd now test more of those status and validation paths",
+  "terse": "Jotter has CRUD endpoints and JSON errors; I’d test more paths."
+ },
+ "candidate_04/n13": {
+  "second_language": "For logtally, I'd cache parsed entries or computed summary, keyed by input file identity, since the tool reads logs and calculates counts and percentiles. If file can change, I'd invalidate based on modification time or content instead of trusting permanent result.",
+  "mixed": "logtally ke liye parsed entries ya computed summary cache karunga, input file identity se key karke, kyunki tool logs read karke counts aur percentiles calculate karta hai. File change ho sakti hai toh modification time ya content ke basis par invalidate karunga, permanent result trust nahi.",
+  "transcribed": "uh for log tally i'd cache the parsed entries or computed summary keyed by the input file identity since the tool reads logs and calculates counts and percentiles if the file can change i'd invalidate based on modification time or content rather than trusting a permanent result",
+  "terse": "Cache log entries or summaries by file identity; invalidate when contents change."
+ },
+ "candidate_04/n14": {
+  "second_language": "Jotter has a Dockerfile, and README shows building image and mapping port 8000, so that is my local Docker example. I did not write Kubernetes deployment files; I'd add health check and make configuration and persistence clearer before deploying it.",
+  "mixed": "Jotter mein Dockerfile hai, aur README image build aur port 8000 mapping dikhata hai, toh mera local Docker example ye hai. Kubernetes deployment files maine nahi likhe; deploy se pehle health check add karke config aur persistence clear karunga.",
+  "transcribed": "uh jotter has a docker file and the read me shows building the image and mapping port eight thousand so that is my local docker example i didn't write kubernetes deployment files i'd add a health check and make the configuration and persistence story clearer before deploying it",
+  "terse": "Dockerfile and local example exist; Kubernetes deployment files don’t."
+ },
+ "candidate_04/n15": {
+  "second_language": "I wrote unit tests for `NoteStore` and small set of HTTP tests in Jotter. They prove basic storage behavior and create/get plus missing-note response, but do not cover every route or validation case; I'd fill those gaps now.",
+  "mixed": "Jotter mein `NoteStore` ke unit tests aur chhota HTTP test set likha. Ye basic storage behavior, create/get aur missing-note response check karte hain, par har route ya validation case cover nahi; ab woh gaps fill karunga.",
+  "transcribed": "uh i wrote unit tests for note store and a small set of http tests in jotter they prove basic storage behavior and create get plus a missing note response but they don't cover every route or all the validation cases i'd fill those gaps now",
+  "terse": "Tests cover storage and basic HTTP paths, but miss routes and validation cases."
+ },
+ "candidate_04/n16": {
+  "second_language": "I have not used Redis in Jotter; caching is listed as future addition. Current search scans the in-memory store, so if I add Redis I'd invalidate list and search entries on every note mutation rather than let them drift.",
+  "mixed": "Jotter mein Redis use nahi kiya; caching future addition ke roop mein listed hai. Current search in-memory store scan karta hai, toh Redis add karunga toh har note mutation par list/search entries invalidate karunga, unhe drift nahi hone dunga.",
+  "transcribed": "uh i haven't used redis in jotter caching is explicitly listed as a future addition the current search scans the in memory store so if i added redis i'd invalidate list and search entries on every note mutation rather than letting them drift",
+  "terse": "Redis is future work; mutations would invalidate cached search results."
+ },
+ "candidate_04/n17": {
+  "second_language": "I have not designed PostgreSQL schema in Jotter; it stores notes in a dictionary, and PostgreSQL is planned replacement. If I did it now, I'd start with notes table for title, body, timestamps, and separate relation for tags instead of keeping everything in memory.",
+  "mixed": "Jotter ke liye PostgreSQL schema design nahi kiya; notes dictionary mein store hote hain aur PostgreSQL planned replacement hai. Ab karun toh title, body, timestamps ke liye notes table aur tags ke liye separate relation banaunga, sab memory mein nahi rakhunga.",
+  "transcribed": "uh i haven't designed a post gres q l schema in jotter it stores notes in a dictionary and post gres q l is a planned replacement if i did it now i'd start with a notes table for title body timestamps and a separate relation for tags rather than keep everything in memory",
+  "terse": "PostgreSQL is planned; I’d use a notes table and separate tag relation."
+ },
+ "candidate_05/n01": {
+  "second_language": "SprintBoard is small Kanban board: you add cards, rename them, drag them between todo, doing and done columns, and delete them. Browser talks to Node REST API, which returns board and card data as JSON.",
+  "mixed": "SprintBoard ek small Kanban board hai: cards add/rename karte ho, todo, doing, done columns ke beech drag karte ho, aur delete bhi. Browser Node REST API se baat karta hai, jo board aur card data JSON mein return karta hai.",
+  "transcribed": "uh sprint board is a small kanban board you add cards rename them drag them between the to do doing and done columns and delete them the browser talks to a node rest api which returns the board and card data as jay son",
+  "terse": "SprintBoard is a Kanban board with cards, columns, and a Node API."
+ },
+ "candidate_05/n02": {
+  "second_language": "The board and API are in `public/` and `server.js`, with supporting store and router in `lib/`; I kept it without framework. Store handles card ordering and saves whole board to JSON after changes, while browser fetches it and redraws columns, including drag-and-drop moves.",
+  "mixed": "Board aur API `public/` aur `server.js` mein hain, supporting store aur router `lib/` mein; framework use nahi kiya. Store card ordering handle karke changes ke baad poora board JSON mein save karta hai, browser fetch karke columns redraw karta hai, drag-and-drop moves ke saath.",
+  "transcribed": "uh the board and api are in public and server dot jay ess with the supporting store and router in lib i kept it framework free the store handles card ordering and persists the whole board to jay son after changes while the browser fetches it and redraws the columns including drag and drop moves",
+  "terse": "Framework-free board; store orders cards, saves JSON, and browser redraws columns."
+ },
+ "candidate_05/n03": {
+  "second_language": "I developed it in stages before initial commit, following same progression as README: static board, then store and ordering, then routes and API, and finally rendering, drag-and-drop and tests. Static board worked first; I committed assembled project all at once.",
+  "mixed": "Initial commit se pehle stages mein develop kiya, README jaisa progression: pehle static board, phir store aur ordering, phir routes/API, aur last mein rendering, drag-and-drop aur tests. Sabse pehle static board chala; assembled project ek hi baar commit kiya.",
+  "transcribed": "uh i developed it in stages before the initial commit following the same progression reflected in the read me first a static board then the store and ordering then routes and api and finally rendering drag and drop and tests the first visible thing that worked was the static board i committed the assembled project all at once",
+  "terse": "I built it in stages, but committed the assembled project all at once."
+ },
+ "candidate_05/n04": {
+  "second_language": "`createApp` constructs a `Store` and `Router`, registers four card routes, and returns an HTTP server without listening yet. Requests outside `/api/` go to static-file handling; API requests are matched and dispatched, rejected handlers become JSON errors, and unexpected 500s are logged.",
+  "mixed": "`createApp` ek `Store` aur `Router` banata hai, four card routes register karta hai, aur abhi listen kiye bina HTTP server return karta hai. `/api/` ke bahar requests static-file handling ko jaati hain; API requests match/dispatch hote hain, rejected handlers JSON errors bante hain, unexpected 500s log hote hain.",
+  "transcribed": "uh create app constructs a store and router registers the four card routes and returns an http server without listening yet requests outside api go to static file handling api requests are matched and dispatched and rejected handlers become jay son errors with unexpected five hundreds logged",
+  "terse": "`createApp` wires store, router, routes, and static-file handling."
+ },
+ "candidate_05/n05": {
+  "second_language": "First pressure point would be single process and JSON-file store: every mutation serializes whole board and saves it, and queued writes cannot complete concurrently. I'd move persistence to database with transactions and add a strategy for multiple server processes, rather than scale in-memory state.",
+  "mixed": "Pehla pressure point single process aur JSON-file store hoga: har mutation poora board serialize karke save karti hai, queued writes concurrently complete nahi ho sakti. Persistence database with transactions par le jaunga aur multiple server processes ka strategy add karunga; in-memory state scale nahi karunga.",
+  "transcribed": "uh the first pressure point would be the single process and jay son file store every mutation serializes the whole board and saves it and the queued writes mean they can't complete concurrently i'd move persistence to a database with transactions and add a strategy for multiple server processes rather than try to scale the in memory state",
+  "terse": "Move whole-board JSON persistence to transactional database storage."
+ },
+ "candidate_05/n06": {
+  "second_language": "I noticed the time bug when one-digit hour appeared in calendar output as shorter time than ICS format expects. `fixTime` now pads hour to two digits before `icsTime` removes colon and adds seconds; I added a test for 9:00.",
+  "mixed": "Calendar output mein one-digit hour short time bana, ICS format ko match nahi kar raha tha, tab bug notice hua. `fixTime` ab hour ko two digits pad karta hai, phir `icsTime` colon hata ke seconds add karta hai; 9:00 ka test add kiya.",
+  "transcribed": "uh i noticed the time bug when a one digit hour made it into the calendar output as a shorter time than the i c s format expects fix time now pads the hour to two digits before i c s time removes the colon and adds seconds i added a test for the nine o'clock case",
+  "terse": "`fixTime` pads hours; I added a test for 9:00."
+ },
+ "candidate_05/n07": {
+  "second_language": "I changed `DTSTAMP` from current time to midnight on semester start because generated file changed every run, making output snapshot test noisy. It means stamp is not actual generation time, but calendar spec only needs a valid timestamp here.",
+  "mixed": "Generated file har run par badal raha tha aur output snapshot test noisy tha, isliye `DTSTAMP` current time se semester start ke midnight par change kiya. Stamp actual generation time nahi hai, par yahan calendar spec ko valid timestamp chahiye.",
+  "transcribed": "uh i changed d t stamp from the current time to midnight on the semester start because the generated file changed on every run which made the output snapshot test noisy it means the stamp isn't the actual generation time but the calendar spec only needs a valid timestamp here",
+  "terse": "I fixed noisy snapshots by using semester-start midnight for `DTSTAMP`."
+ },
+ "candidate_05/n08": {
+  "second_language": "`parseTimetable` splits input into lines, skips header, blank lines and comments, then checks each row has five columns and recognized weekday. It normalizes and validates both times, rejects end time not later, and returns class objects; `cli.js` calls it before building calendar.",
+  "mixed": "`parseTimetable` input ko lines mein split karta hai, header, blank lines, comments skip karta hai, phir har row mein five columns aur recognized weekday check karta hai. Dono times normalize/validate hote hain, later end time reject hota hai, class objects return hote hain; `cli.js` calendar banane se pehle call karta hai.",
+  "transcribed": "uh parse timetable splits the input into lines skips the header blank lines and comments then checks each row has five columns and a recognized weekday it normalizes and validates both times rejects an end time that isn't later and returns class objects c l i dot jay ess calls it before building the calendar",
+  "terse": "It skips non-data lines, validates rows and times, then returns classes."
+ },
+ "candidate_05/n09": {
+  "second_language": "In SprintBoard I use `async` handlers for API work, with promises for network requests and storage saves; for example, `createApp` awaits store operations and page awaits API calls. I'd add stronger handling for simultaneous actions and make loading states clearer.",
+  "mixed": "SprintBoard mein API work ke liye `async` handlers use karta hoon, network requests aur storage saves ke liye promises; jaise `createApp` store operations await karta hai aur page API calls. Simultaneous actions ka handling strong karunga aur loading states clear banaunga.",
+  "transcribed": "uh in sprint board i use async handlers for api work with promises for network requests and storage saves for example create app awaits the store operations and the page awaits its api calls i'd add stronger handling for simultaneous actions and make the loading states clearer",
+  "terse": "I use async API handlers and would improve concurrency and loading states."
+ },
+ "candidate_05/n10": {
+  "second_language": "SprintBoard was my framework-free Node service: I built HTTP server, registered routes through my router, read JSON request bodies, and returned explicit status codes. Request flow was visible, though I'd add more structured logging and persistent database if I extended it.",
+  "mixed": "SprintBoard mera framework-free Node service tha: HTTP server banaya, apne router se routes register kiye, JSON request bodies read ki, aur explicit status codes return kiye. Request flow visible tha; extend karun toh structured logging aur persistent database add karunga.",
+  "transcribed": "uh sprint board was my framework free node service i built the http server registered routes through my router read jay son request bodies and returned explicit status codes that made request flow visible though i'd add more structured logging and a persistent database if i extended it",
+  "terse": "I built a framework-free Node server with explicit routes and statuses."
+ },
+ "candidate_05/n11": {
+  "second_language": "Right now timetable-ics reads CSV into memory and writes generated calendar as one output, which is fine for small timetable. At a hundred times size, I'd use real CSV parser and stream records where possible; for crash-safe output I'd write temporary file, flush it, and rename it into place.",
+  "mixed": "Abhi timetable-ics CSV ko memory mein read karke generated calendar ek output ke roop mein write karta hai, small timetable ke liye theek hai. Hundred times size par real CSV parser aur jahan possible records stream karunga; crash-safe output ke liye temporary file write, flush, phir rename.",
+  "transcribed": "uh right now timetable i c s reads the c s v into memory and writes the generated calendar as one output which is fine for a small timetable at a hundred times the size i'd use a real c s v parser and stream records where possible for crash safe output i'd write to a temporary file flush it and rename it into place",
+  "terse": "For bigger files, stream CSV and write output through a flushed temporary file."
+ },
+ "candidate_05/n12": {
+  "second_language": "SprintBoard page is handwritten HTML and CSS, and client uses DOM directly to render and handle form, click and drag events. I'd revisit responsive behavior and keyboard access; keyboard support is explicitly still an exercise.",
+  "mixed": "SprintBoard page handwritten HTML/CSS hai, aur client DOM directly use karke render karta aur form, click, drag events handle karta hai. Responsive behavior aur keyboard access revisit karunga; keyboard support abhi explicitly exercise hai.",
+  "transcribed": "uh sprint board's page is handwritten h t m l and c s s and the client uses the dom directly to render and handle form click and drag events i'd revisit responsive behavior and keyboard access keyboard support is explicitly still an exercise",
+  "terse": "It uses handwritten HTML/CSS and direct DOM events; keyboard support remains."
+ },
+ "candidate_05/n13": {
+  "second_language": "SprintBoard has JSON endpoints for reading board, creating and updating cards, and deleting them. I validate titles and columns in store and return codes like 201, 204, 400 and 404; I'd add more tests for malformed and boundary inputs.",
+  "mixed": "SprintBoard mein board read, cards create/update aur delete karne ke JSON endpoints hain. Store mein titles aur columns validate karta hoon aur 201, 204, 400, 404 jaise codes deta hoon; malformed aur boundary inputs ke tests aur add karunga.",
+  "transcribed": "uh sprint board has jay son endpoints for reading the board creating and updating cards and deleting them i validate titles and columns in the store and return codes such as two oh one two oh four four hundred and four oh four i'd add more tests for malformed and boundary inputs",
+  "terse": "JSON endpoints validate cards and return standard statuses; more edge-case tests needed."
+ },
+ "candidate_05/n14": {
+  "second_language": "I wrote unit tests for store and card positioning, plus API tests that start server on temporary data file and exercise endpoints. They cover useful paths like invalid input and moving cards, but I'd add more concurrency and persistence-failure cases.",
+  "mixed": "Store aur card positioning ke unit tests likhe, plus API tests jo temporary data file par server start karke endpoints exercise karte hain. Invalid input aur cards move jaise useful paths cover hain, par concurrency aur persistence-failure cases aur add karunga.",
+  "transcribed": "uh i wrote unit tests for the store and card positioning plus api tests that start the server on a temporary data file and exercise the endpoints they cover useful paths like invalid input and moving cards but i'd add more concurrency and persistence failure cases",
+  "terse": "Tests cover store and API paths; I’d add concurrency and persistence failures."
+ },
+ "candidate_05/n15": {
+  "second_language": "Repository history is not good example of small commits: nearly all SprintBoard arrived in one initial commit. I should have committed chapters as I built them, which would make progression and changes easier to review.",
+  "mixed": "Repository history small commits ka achha example nahi hai: SprintBoard ka almost sab ek initial commit mein aaya. Build karte waqt chapters commit karne chahiye the, tab progression aur changes review karna easy hota.",
+  "transcribed": "uh the repository history isn't a good example of small commits nearly all of sprint board arrived in one initial commit i should have committed the chapters as i built them which would have made it much easier to see the progression and review changes",
+  "terse": "Nearly everything landed in one initial commit; smaller commits would clarify progress."
+ },
+ "candidate_06/n01": {
+  "second_language": "emberkv is small persistent key-value store I wrote in C++17. You enter commands like `SET`, `GET` and `DEL`; it keeps live table in memory and appends changes to write-ahead log so it can replay them after restart.",
+  "mixed": "emberkv ek small persistent key-value store hai jo maine C++17 mein likha. `SET`, `GET`, `DEL` jaise commands dete ho; live table memory mein rehti hai aur changes write-ahead log mein append hote hain, taaki restart ke baad replay ho sake.",
+  "transcribed": "uh ember k v is a small persistent key value store i wrote in c plus plus seventeen you enter commands like set get and dell it keeps the live table in memory and appends changes to a write ahead log so it can replay them after a restart",
+  "terse": "emberkv is my C++17 key-value store with a replayable write-ahead log."
+ },
+ "candidate_06/n02": {
+  "second_language": "The compile error is literal: `table.cpp` includes `core.hpp`, but that header is not present in checkout. README says it should contain shared definitions like `Status`, size limits and hash function, so I'd restore or add that header in `src/` and verify include paths and Makefile dependencies.",
+  "mixed": "Compile error literal hai: `table.cpp`, `core.hpp` include karta hai, par checkout mein header nahi hai. README kehta hai shared definitions jaise `Status`, size limits, hash function ismein hone chahiye, toh `src/` mein header restore/add karke include paths aur Makefile dependencies verify karunga.",
+  "transcribed": "uh the compile error is literal table dot c p p includes core dot h p p but that header isn't present in the checkout the read me says it should contain shared definitions like status size limits and the hash function so i'd restore or add that header in source and verify the include paths and make file dependencies",
+  "terse": "`core.hpp` is missing; I’d restore it and check build dependencies."
+ },
+ "candidate_06/n03": {
+  "second_language": "I reproduced the hang with repeated insert-delete cycles, then looked up missing key. The table counted live entries but not tombstones for growth limit, so eventually there was no EMPTY slot and `find_slot` looped forever; tracking used slots and rehashing fixes it.",
+  "mixed": "Repeated insert-delete cycles karke hang reproduce kiya, phir missing key lookup ki. Growth limit ke liye table live entries count karta tha, tombstones nahi, toh eventually EMPTY slot nahi bacha aur `find_slot` forever loop hua; used slots track aur rehash karna fix hai.",
+  "transcribed": "uh i reproduced the hang with repeated insert delete cycles and then looked up a missing key the table counted live entries but not tombstones for its growth limit so eventually there was no empty slot and find slot looped forever tracking used slots and rehashing fixes that",
+  "terse": "Tombstones filled the table; tracking used slots and rehashing fixes the hang."
+ },
+ "candidate_06/n04": {
+  "second_language": "I found two replay edge cases: a value longer than old fixed buffer could overflow it, and truncated final record needed to stop cleanly. I switched replay to length-checked dynamic strings and stop at incomplete or invalid record, then truncate log to last good byte on startup.",
+  "mixed": "Replay mein do edge cases mile: old fixed buffer se lambi value overflow kar sakti thi, aur truncated final record cleanly stop hona chahiye tha. Replay ko length-checked dynamic strings par badla, incomplete/invalid record par stop, aur startup mein log last good byte tak truncate hota hai.",
+  "transcribed": "uh i found two replay edge cases a value longer than the old fixed buffer could overflow it and a truncated final record needed to stop cleanly i switched replay to length checked dynamic strings and stop at an incomplete or invalid record then truncate the log to the last good byte on startup",
+  "terse": "Replay now checks lengths, stops on bad records, and truncates the log tail."
+ },
+ "candidate_06/n05": {
+  "second_language": "I switched from separate chaining because I wanted compare a compact, cache-friendlier table layout with bucket vectors I started with. Open addressing uses power-of-two slot array and linear probing, but deletes need tombstones and rebuilds, and probing can degrade as occupancy rises.",
+  "mixed": "Separate chaining se switch kiya kyunki bucket vectors ke comparison mein compact, cache-friendly table layout dekhna tha. Open addressing power-of-two slot array aur linear probing use karta hai, par deletes ke liye tombstones/rebuilds chahiye, aur occupancy badhe toh probing slow ho sakti hai.",
+  "transcribed": "uh i switched from separate chaining because i wanted to compare a compact cache friendlier table layout with the bucket vectors i started with open addressing uses a power of two slot array and linear probing but deletes need tombstones and rebuilds and probing can degrade as occupancy rises",
+  "terse": "I chose compact open addressing, with tombstones and rising-occupancy tradeoffs."
+ },
+ "candidate_06/n06": {
+  "second_language": "I moved shared definitions into `core.hpp` so table, store and WAL could use same status values and limits. Replacing booleans with `Status` let operations distinguish not-found, I/O errors and oversized input, though it meant touching more call sites and keeping common header in sync.",
+  "mixed": "Shared definitions `core.hpp` mein move kiye taaki table, store, WAL same status values aur limits use karein. Booleans ko `Status` se replace karne par not-found, I/O errors aur oversized input alag dikhte hain, par zyada call sites aur common header sync karna pada.",
+  "transcribed": "uh i moved shared definitions into core dot h p p so the table store and w a l could use the same status values and limits replacing booleans with status let operations distinguish not found i o errors and oversized input though it meant touching more call sites and keeping the common header in sync",
+  "terse": "`core.hpp` centralizes statuses and limits; replacing booleans touched call sites."
+ },
+ "candidate_06/n07": {
+  "second_language": "`crc32` lazily builds 256-entry lookup table by applying reflected CRC polynomial for eight bits per entry. It starts with all bits set, folds each input byte through table, then XORs result at end; WAL uses it to write and verify record checksums.",
+  "mixed": "`crc32` lazily 256-entry lookup table banata hai, har entry par reflected CRC polynomial eight bits apply karke. All bits set se start karta hai, har input byte table se fold hota hai, end mein result XOR hota hai; WAL record checksums write aur verify karne ke liye use karta hai.",
+  "transcribed": "uh c r c thirty two lazily builds a two hundred fifty six entry lookup table by applying the reflected c r c polynomial for eight bits per entry it starts with all bits set folds each input byte through the table then xors the result at the end the w a l uses it to write and verify record checksums",
+  "terse": "`crc32` builds a lookup table and checks WAL record checksums."
+ },
+ "candidate_06/n08": {
+  "second_language": "Current store already has WAL, but it replays whole log and keeps every key and value in memory, so hundredfold growth makes memory and startup time first concerns. I'd add indexed on-disk storage and checkpoints or segments, keep WAL for recovery, and fsync according to needed durability guarantee.",
+  "mixed": "Current store mein WAL already hai, par poora log replay hota hai aur har key/value memory mein rehta hai; hundredfold increase par memory aur startup time pehle issue honge. Indexed on-disk storage aur checkpoints/segments add karunga, recovery ke liye WAL rakhunga, aur required durability ke hisaab se fsync karunga.",
+  "transcribed": "uh the current store already has a w a l but it replays the whole log and keeps every key and value in memory so a hundredfold increase would make memory and startup time the first concerns i'd add indexed on disk storage and checkpoints or segments keep the w a l for recovery and f sync according to the durability guarantee we need",
+  "terse": "Add indexed storage and checkpoints; memory and replay time limit scaling."
+ },
+ "candidate_06/n09": {
+  "second_language": "The first LRU implementation scanned all frames for oldest timestamp on every access, which got more expensive as frame count grew. I replaced it with list ordered most-recent-first and map to each list node; `splice` moves hits in constant time, at cost of extra allocations and map memory.",
+  "mixed": "Pehla LRU implementation har access par oldest timestamp ke liye saare frames scan karta tha, frame count badhne par costly hua. List ko most-recent-first order mein rakha aur har node ka map banaya; `splice` hits ko constant time mein move karta hai, extra allocations aur map memory ke cost par.",
+  "transcribed": "uh the first l r u implementation scanned all frames for the oldest timestamp on every access which got more expensive as the frame count grew i replaced that with a list ordered most recent first and a map to each list node splice moves hits in constant time at the cost of extra allocations and map memory",
+  "terse": "A recency list and node map replaced full-frame scans."
+ },
+ "candidate_06/n10": {
+  "second_language": "`Opt::access` advances trace position, returns a hit if page is already resident, otherwise fills free frame if there is one. When full, it scans each resident page's next use in remaining trace and replaces the one used furthest in future; `main` feeds it each page in sequence.",
+  "mixed": "`Opt::access` trace position advance karta hai, resident page ho toh hit return, warna free frame ho toh fill karta hai. Full hone par remaining trace mein har resident page ka next use scan karke furthest-future wala replace karta hai; `main` har page sequence mein feed karta hai.",
+  "transcribed": "uh opt access advances the trace position returns a hit if the page is already resident and otherwise fills a free frame if there is one when full it scans each resident page's next use in the remaining trace and replaces the one used furthest in the future main feeds it every page in sequence",
+  "terse": "OPT replaces the resident page whose next use is furthest away."
+ },
+ "candidate_06/n11": {
+  "second_language": "emberkv is my main C++17 example: it uses standard containers and strings, owns table and WAL objects, and ties them together in store. I learned to be careful about file handles and replay lifetimes; now I'd add stronger header dependency tracking so missing shared header is caught immediately.",
+  "mixed": "emberkv mera main C++17 example hai: standard containers aur strings use karta hai, table/WAL objects own karta hai, aur store mein unhe connect karta hai. File handles aur replay lifetimes par careful rehna seekha; ab stronger header dependency tracking add karunga taaki missing shared header turant pakde.",
+  "transcribed": "uh ember k v is my main c plus plus seventeen example it uses standard containers and strings owns its table and w a l objects and ties them together in the store i learned to be careful about file handles and replay lifetimes now i'd add stronger header dependency tracking so a missing shared header is caught immediately",
+  "terse": "emberkv connects table and WAL objects; I’d strengthen header dependency tracking."
+ },
+ "candidate_06/n12": {
+  "second_language": "I implemented open-addressed hash table in emberkv rather than using `unordered_map`: it hashes keys, probes linearly, tracks tombstones, and rehashes around occupancy limits. Churn test showed why tombstones count as used space; I'd benchmark collision-heavy inputs too.",
+  "mixed": "emberkv mein `unordered_map` ke bajay open-addressed hash table implement ki: keys hash, linear probe, tombstones track, occupancy limits ke paas rehash. Churn test ne dikhaya tombstones used space kyun count hote hain; dobara karun toh collision-heavy inputs bhi benchmark karunga.",
+  "transcribed": "uh i implemented the open addressed hash table in ember k v rather than using unordered map it hashes keys probes linearly tracks tombstones and rehashes around its occupancy limits the churn test exposed why tombstones count as used space if i revisited it i'd benchmark collision heavy inputs too",
+  "terse": "I built open addressing with tombstones; collision-heavy benchmarks remain."
+ },
+ "candidate_06/n13": {
+  "second_language": "For pagesim, trace is loaded fully into vector, and OPT repeatedly scans remaining trace for each resident page on a fault, so huge input breaks it first. I'd precompute next-use positions in one reverse pass and consume them during simulation; I'd still need trace for OPT's future knowledge.",
+  "mixed": "pagesim mein trace poora vector mein load hota hai, aur fault par OPT har resident page ke liye remaining trace baar-baar scan karta hai; huge input par ye pehle break hoga. Reverse pass mein next-use positions precompute karke simulation mein consume karunga; OPT ki future knowledge ke liye trace phir bhi chahiye.",
+  "transcribed": "uh for page sim the trace is loaded fully into a vector and opt scans the remaining trace repeatedly for each resident page on a fault so that would break down first on a huge input i'd precompute next use positions in one reverse pass and consume them during simulation i would still need the trace for opt's future knowledge",
+  "terse": "Precompute next-use positions; OPT still needs future trace information."
+ },
+ "candidate_06/n14": {
+  "second_language": "I used Linux command line and Makefile for emberkv, including POSIX file operations like `fsync`, `rename` and `truncate` in storage path. I tested builds and recovery through test targets and smoke script; I'd add explicit header dependencies so clean builds are less fragile.",
+  "mixed": "emberkv ke liye Linux command line aur Makefile use kiya, storage path mein `fsync`, `rename`, `truncate` jaise POSIX file operations bhi. Test targets aur smoke script se builds/recovery test ki; explicit header dependencies add karunga taaki clean builds kam fragile hon.",
+  "transcribed": "uh i used the linux command line and make file for ember k v including posix file operations such as f sync rename and truncate in the storage path i tested builds and recovery through the test targets and smoke script i'd add explicit header dependencies so clean builds are less fragile",
+  "terse": "I used POSIX storage calls; explicit header dependencies would stabilize builds."
+ },
+ "candidate_06/n15": {
+  "second_language": "The tombstone hang was easiest to find with churn regression test: repeated insert-delete cycles left no empty slot, so missing-key lookup never ended. I also used compiler output to spot missing `core.hpp`; I'd add sanitizer runs around WAL and table tests now.",
+  "mixed": "Churn regression test se tombstone hang sabse easily pakda: repeated insert-delete cycles mein empty slot nahi bacha, missing-key lookup khatam nahi hota tha. Compiler output se missing `core.hpp` bhi dikha; ab WAL aur table tests ke around sanitizer runs add karunga.",
+  "transcribed": "uh the tombstone hang was easiest to pin down with the churn regression test repeated insert delete cycles left no empty slot so a missing key lookup never terminated i also used the compiler output to spot the missing core dot h p p i'd add sanitizer runs around the w a l and table tests now",
+  "terse": "Churn test exposed the hang; compiler output revealed missing `core.hpp`."
+ },
+ "candidate_06/n16": {
+  "second_language": "I wrote table and WAL tests, including a 20,000-cycle tombstone regression and cases for long values and truncated final record. README benchmark numbers specify hardware, compiler and fsync settings; I'd make benchmark more repeatable and report variance as well as throughput.",
+  "mixed": "Table aur WAL tests likhe, 20,000-cycle tombstone regression aur long values, truncated final record ke cases ke saath. README benchmark numbers hardware, compiler aur fsync settings specify karte hain; benchmark ko repeatable bana ke throughput ke saath variance bhi report karunga.",
+  "transcribed": "uh i wrote table and w a l tests including a twenty thousand cycle tombstone regression and cases for long values and a truncated final record the read me's benchmark numbers specify the hardware compiler and f sync settings i'd make the benchmark more repeatable and report variance as well as throughput",
+  "terse": "Tests cover tombstones and WAL edge cases; I’d report benchmark variance."
+ },
+ "candidate_06/n17": {
+  "second_language": "emberkv's WAL uses records with lengths, a type, a body and a CRC; replay stops at bad or incomplete record and truncates tail. Writes are flushed before in-memory table changes, but default fsync interval is 64 records, so power cut can lose up to 63 acknowledged writes; I'd explain tradeoff more clearly.",
+  "mixed": "emberkv ka WAL length, type, body aur CRC wale records use karta hai; bad/incomplete record par replay rukta aur tail truncate hota hai. In-memory table change se pehle writes flush hote hain, par default fsync interval 64 records hai, toh power cut mein 63 acknowledged writes tak lose ho sakte; tradeoff aur clearly explain karunga.",
+  "transcribed": "uh ember k v's w a l uses records with lengths a type a body and a c r c replay stops at a bad or incomplete record and truncates the tail writes are flushed before the in memory table changes but the default f sync interval is sixty four records so a power cut can lose up to sixty three acknowledged writes i'd explain that tradeoff more prominently",
+  "terse": "WAL fsyncs every 64 records; a power cut can lose 63 acknowledged writes."
+ }
+}

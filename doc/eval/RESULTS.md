@@ -1011,3 +1011,32 @@ first. Nothing was changed after the measurement. Known limits, from the six tru
 
 Adopted. Gate on e64bc71: 49 unit tests; v2-v16 unchanged, no genuine author Not Author; harness 18/18; Docker; edge 46/46; sample
 claim statuses as pinned; ranking in Docker identical.
+
+## How a genuine author speaks (21 Dec, diagnostic, written before the answers are ordered)
+All answer sets so far are written in correct English. Real candidates also speak English as a second language, mix languages, are
+transcribed by speech recognition, or reply in a few words. The risk is the hard rule: such wording could be read as
+disowning the work.
+
+Set: the genuine_fluent answers of v16, each rewritten by another writer (model A) in four styles with the same facts:
+second_language (grammar errors), mixed (Hindi in Latin letters mixed with English), transcribed (speech recognition without punctuation, code
+names misheard) and terse (at most 12 words). Committed unread and run once with tests/eval_speech.py on the interviewer of 60d66e0.
+
+- **Pass:** no interview ends Not Author, for any style, both with the real history and with the history treated as having no commits
+  by the candidate (the harshest case: a laptop whose git was never set up).
+- Also reported, without a threshold: answers read as disowning, answers rated specific or partly specific next to the
+  same answers in v16, and the Author and Inconclusive counts.
+- A failure starts a change round under the usual rules. Any other result is recorded, and nothing is changed.
+
+### Measured once (96 answers in four styles; interviewer of 60d66e0)
+| | original | second language | mixed | transcribed | terse |
+|---|---|---|---|---|---|
+| specific or partly specific | 72% | 73% | 67% | 47% | 23% |
+| reports Author / Inconclusive / Not Author | 3 / 3 / 0 | 3 / 3 / 0 | 2 / 4 / 0 | 2 / 4 / 0 | 0 / 6 / 0 |
+| the same without commits by the candidate | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 | 0 / 6 / 0 |
+
+**Pass:** no Not Author, and none of the 384 answers was read as disowning. Grammar errors cost nothing. Misheard code names and very short
+answers cost recognition: such an author more often ends Inconclusive. Nothing is changed.
+
+Limits: written by one model imitating these styles, not recorded speech; six candidates; seven terse answers are longer than 12 words.
+The originals hold no sentence that comes close to disowning, so this does not test ordinary teamwork sentences in
+broken English (the known limit above).

@@ -1,0 +1,58 @@
+[
+ {
+  "id": "n1",
+  "candidate": "candidate_01",
+  "project": "selfchat",
+  "repo": "selfchat",
+  "kind": "extend",
+  "question": "If two copies of selfchat wrote to the same data at the same time, what would go wrong in the current code, and what would you change?"
+ },
+ {
+  "id": "n2",
+  "candidate": "candidate_01",
+  "project": "Tlawng Raft",
+  "repo": "tlawng-raft",
+  "kind": "fix",
+  "question": "In Tlawng Raft, your commit of 20 Jan 2026 says 'fixed timestep'. What made that change necessary, and how did you find out?"
+ },
+ {
+  "id": "n3",
+  "candidate": "candidate_01",
+  "project": "Tlawng Raft",
+  "repo": "tlawng-raft",
+  "kind": "extend",
+  "question": "If two people had to use Tlawng Raft together from different devices, which parts of the current code would have to change, and which could stay?"
+ },
+ {
+  "id": "n4",
+  "candidate": "candidate_03",
+  "project": "Roomsplit",
+  "repo": "roomsplit",
+  "kind": "extend",
+  "question": "If two copies of Roomsplit wrote to the same data at the same time, what would go wrong in the current code, and what would you change?"
+ },
+ {
+  "id": "n5",
+  "candidate": "candidate_04",
+  "project": "logtally",
+  "repo": "logtally",
+  "kind": "extend",
+  "question": "If logtally had to handle input a hundred times larger, what would break first in the current code, and how would you change it?"
+ },
+ {
+  "id": "n6",
+  "candidate": "candidate_05",
+  "project": "timetable-ics",
+  "repo": "timetable-ics",
+  "kind": "extend",
+  "question": "If timetable-ics had to handle input a hundred times larger, what would break first in the current code, and how would you change it?"
+ },
+ {
+  "id": "n7",
+  "candidate": "candidate_06",
+  "project": "emberkv",
+  "repo": "emberkv",
+  "kind": "extend",
+  "question": "If two copies of emberkv wrote to the same data at the same time, what would go wrong in the current code, and what would you change?"
+ }
+]

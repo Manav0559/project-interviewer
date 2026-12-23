@@ -690,6 +690,44 @@ def test_unlinked_identity_is_never_another_persons_evidence():
     li = Identity(["lwei"], "Li Wei\nli.wei@example.com\n")
     assert li.may_be_candidate(C("Li", "li@home.local"))
 
+
+def test_notes_keep_what_the_repository_settles():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from load import start_args
+    from interviewer.copilot import Copilot
+    for cid, group in (("candidate_01", "verified"), ("candidate_04", "contradicted")):
+        cp = Copilot(); cp.start(**start_args(cid))
+        n = sum(1 for pa in cp.ranked for c in pa.claims if c["status"] == group)
+        cp.asked(cp.suggest()["question"]); cp.record("Not sure, I do not remember that part.")
+        notes = cp.notes()
+        assert n and sum("no answer cited yet" in x["text"] for x in notes[group]) == n, (cid, notes[group])
+        assert all(x["evidence"] for x in notes[group])
+
+
+def test_follow_up_agrees_with_the_next_suggestion():
+    from load import start_args
+    from interviewer.copilot import Copilot
+    cp = Copilot(); cp.start(**start_args("candidate_04"))
+    state = lambda: (set(cp.used), set(cp.followed), cp.n_followups, [b.reason for b in cp.bank])
+    same = 0
+    for _ in range(8):
+        cp.asked(cp.suggest()["question"])
+        follow = cp.record("Not sure, I do not remember that part.")["follow_up"]
+        before = state(); cp._peek(); assert state() == before      # looking ahead changes nothing
+        q = cp.turns[-1]["q"]
+        nxt = cp.suggest()["question"]
+        assert follow in (nxt, q.followup), (follow, nxt)     # the next question, or a deeper one on this answer
+        same += follow == nxt
+    assert same >= 5
+
+
+def test_vague_feedback_does_not_contradict_itself():
+    from interviewer.judge import Judgment, describe
+    j = Judgment(); j.quality, j.grounded = "vague", ["remember", "split"]
+    assert "remember" not in describe(j, None) and "nothing specific" in describe(j, None)
+    j.grounded = ["remember", "build_parser"]
+    assert "build_parser" in describe(j, None) and "nothing specific" not in describe(j, None)
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"):

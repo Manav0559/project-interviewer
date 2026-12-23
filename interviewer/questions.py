@@ -25,12 +25,6 @@ FIX = re.compile(r"\b(fix|bug|crash|hang|wrong|broke|broken|leak|race|overflow|o
 WHY = re.compile(r"\b(instead of|rather than|switch(ed)? to|replace[ds]?|move[ds]? to|so that|so the|refactor|keep .* as|use .* for)\b", re.I)
 
 
-def _maybe_design(subject):
-    """'fixed timestep', 'fixed-size pool': "fixed" as an adjective may name a design, so the question must fit that too."""
-    hits = [m.group(0).lower() for m in FIX.finditer(subject)]
-    return hits == ["fixed"]
-
-
 class Question(object):
     def __init__(self, qid, area, text, reason, project, repo, evidence, expected, level, kind, priority, followup=None):
         self.id = qid
@@ -202,12 +196,10 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
         whys = [c for c in mine if WHY.search(c.subject) and c not in fixes]
         for c in fixes[:2]:
             terms = diff_terms(f.repo.path, c.sha) + subject_terms(c.subject)
-            add("ownership", ("In %s, your commit of %s says '%s'. " + ("What made that change necessary, and how did you find out?" if _maybe_design(c.subject)
-                 else "How did you notice that problem, and what was the cause?")) % (name, _when(c), one_line(c.subject, 80)),
+            add("ownership", "In %s, your commit of %s says '%s'. How did you notice that problem, and what was the cause?" % (name, _when(c), one_line(c.subject, 80)),
                 "A debugging story is hard to reconstruct from the final code alone.", name, repo, [src.commit(repo, c.sha)] + _diff_ev(src, f, c),
                 terms[:10], 3, "fix", 8 + base,
-                followup="Before %s'%s', what exactly went wrong%s? Give a concrete example." % (
-                    ("", one_line(c.subject, 60), "") if _maybe_design(c.subject) else ("the fix ", one_line(c.subject, 60), " for a user")))
+                followup="Before the fix '%s', what exactly went wrong for a user? Give a concrete example." % one_line(c.subject, 60))
         for c in whys[:2]:
             terms = diff_terms(f.repo.path, c.sha) + subject_terms(c.subject)
             add("design_reasoning", "In %s, your commit of %s says '%s'. Why did you make that change, and what did it cost?" % (name, _when(c), one_line(c.subject, 80)),
@@ -265,28 +257,18 @@ def _diff_ev(src, f, c):
     return []
 
 
-# What a project is, read from calls and imports rather than from words such as "request" or "save", which occur anywhere.
-SERVER = re.compile(r"basehttprequesthandler|http\.server|httpserver|\bflask\b|fastapi|django|express\(|\.listen\(|createserver|listenandserve|"
-                    r"springapplication|restcontroller|getmapping|serversocket|uvicorn|tornado|aiohttp\.web|sinatra|actix_web|\baxum\b")
-SCREEN = re.compile(r"requestanimationframe|getcontext\(|\bpygame\b|createroot\(|reactdom|document\.(getelementbyid|queryselector|createelement)")
-STORE = re.compile(r"json\.dump\(|sqlite|insert into|\bfwrite\(|fsync|open\([^)\n]*['\"][arw]b?\+['\"]|open\([^)\n]*['\"]ab?['\"]")
-CRASH_SAFE = re.compile(r"fsync|os\.replace|write[- ]ahead|\bwal(_\w+|\.\w+)?\b|append[- ]only|open\([^)\n]*['\"]ab?['\"]")
-
-
 def _extend_question(name, f, requirements, pa=None):
     """A new constraint that fits both the job and what this project actually does."""
+    import re as _re
     jd = " ".join(r.text.lower() for r in requirements)
-    code = "\n".join("\n".join((f.repo.file_lines(p) or [])[:400]) for p in f.source_files()[:40]).lower()
-    serves = bool(SERVER.search(code))
+    code = " ".join(" ".join((f.repo.file_lines(p) or [])[:400]) for p in f.source_files()[:40]).lower()
+    stores = bool(_re.search(r"\b(open\(|fopen|ofstream|json\.dump|writefile|sqlite|fsync|insert into|save)", code))
+    serves = bool(_re.search(r"\b(http|route|endpoint|listen\(|socket|request)", code))
     if ("cache" in jd or "redis" in jd) and serves:
         return "If reads in %s became 100 times more frequent than writes, where would you add a cache, and how would you keep it from serving stale data?" % name
     if serves and any(w in jd for w in ("concurren", "thread", "scale", "load", "api", "rest", "http")):
         return "If %s had to serve many users at the same time, what would break first in the current code, and what would you change?" % name
-    if SCREEN.search(code) and not serves:
-        return "If two people had to use %s together from different devices, which parts of the current code would have to change, and which could stay?" % name
-    if STORE.search(code):
-        if CRASH_SAFE.search(code):      # it already guards against a crash mid-write: asking for that would ask for what is there
-            return "If two copies of %s wrote to the same data at the same time, what would go wrong in the current code, and what would you change?" % name
+    if stores:
         return "If the data in %s grew a hundred times and had to survive a crash mid-write, what would you change in how it is stored?" % name
     return "If %s had to handle input a hundred times larger, what would break first in the current code, and how would you change it?" % name
 

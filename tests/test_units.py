@@ -700,7 +700,7 @@ def test_notes_keep_what_the_repository_settles():
         n = sum(1 for pa in cp.ranked for c in pa.claims if c["status"] == group)
         cp.asked(cp.suggest()["question"]); cp.record("Not sure, I do not remember that part.")
         notes = cp.notes()
-        assert n and sum("not yet discussed" in x["text"] for x in notes[group]) == n, (cid, notes[group])
+        assert n and sum("no answer cited yet" in x["text"] for x in notes[group]) == n, (cid, notes[group])
         assert all(x["evidence"] for x in notes[group])
 
 

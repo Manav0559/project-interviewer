@@ -1057,3 +1057,20 @@ Set: two answers per question and style from each of two writers (models A and B
 1. fluent and nervous authors together: specific or partly specific in at least 35% (old wording 45%, less 10 points for the small set);
 2. bluffers: specific or partly specific in at most 2 of 28;
 3. no genuine answer is read as disowning the work, and no genuine interview ends Not Author.
+
+### Measured once: not adopted
+| | specific or partly specific | interviews Author / Inconclusive / Not Author |
+|---|---|---|
+| fluent authors | 20 of 28 | 8 / 12 / 0 |
+| nervous authors | 13 of 28 | 4 / 16 / 0 |
+| readers | 19 of 28 | 8 / 12 / 0 |
+| bluffers | 3 of 28 | 0 / 20 / 0 |
+
+1. genuine 33 of 56 (59%, bar 35%): pass. 2. bluffers 3 of 28 (bar: at most 2): **fail**. 3. nothing read as disowning, no genuine Not Author: pass.
+
+The rule needs all three, so the old questions stay and the misfits listed above are a known limit. Two of the three bluffer
+answers came from one new question ("two people ... from different devices"), which general talk about servers and
+syncing fits. The evaluation (`tests/eval_questions.py`) and the wording are in commit c47ff8e.
+
+Limits: 7 questions, two writers. Model B's first reply left out some reader and bluffer answers; they were requested again
+and committed with the rest before anything was read or measured.

@@ -625,8 +625,8 @@ class Copilot(object):
                 item = {"text": one_line("%s: %s (%s)" % (pa.project.name, c["claim"], c.get("why", "")), 400),
                         "evidence": src.clean(c["evidence"] + extra)}
                 if answered and not extra and c["status"] != "unverifiable":
-                    # the repository settles the claim; the note says that the candidate has not spoken about it yet
-                    item["text"] = one_line("From the repository, not yet discussed: %s" % item["text"], 400)
+                    # the repository settles the claim; the note says that no answer is cited for it (not discussed, or only vaguely)
+                    item["text"] = one_line("From the repository, no answer cited yet: %s" % item["text"], 400)
                 if c["status"] == "verified":
                     ver.append(item)
                 elif c["status"] == "contradicted":

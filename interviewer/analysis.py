@@ -128,6 +128,11 @@ TUTORIAL = re.compile(r"\bchapter\s+\d+\b|\bexercise\s+\d+\.\d+\b|\bas (?:we|you
 SCRATCH = re.compile(r"\bfrom scratch\b|\b(?:designed|built|wrote|created|implemented|came up with)\b[^.;]{0,60}?\b(?:myself|on my own|by myself)\b", re.I)
 MANIFESTS = ("package.json", "pyproject.toml", "cargo.toml", "setup.py", "setup.cfg", "composer.json")
 SOLO = re.compile(r"\b(complete|entire|whole|all of the|single-handedly|on my own|by myself|alone)\b", re.I)
+NO_LIB_STRICT = re.compile(NO_LIB.pattern.replace("from scratch|", ""), re.I)
+DEV_TOOL = re.compile(r"^(pytest.*|black|ruff|flake8.*|pylint|mypy.*|isort|coverage|tox|nox|pre-commit|hypothesis|types-.*|@types/.*|@jest/.*|(babel-|ts-)?jest.*|"
+                      r"vitest|@vitest/.*|mocha|chai|sinon|nodemon|eslint.*|@eslint/.*|@typescript-eslint/.*|prettier.*|typescript|ts-node|husky|lint-staged|"
+                      r"@testing-library/.*|@playwright/.*|playwright|cypress|junit.*|mockito.*|assertj.*|hamcrest.*|.*/testify|rspec.*|phpunit.*|proptest|criterion|"
+                      r"googletest|webpack.*|vite|esbuild|rollup)$", re.I)
 COUNT_TESTS = re.compile(r"\b(\d{1,4})\s+(?:\w+\s+){0,3}?tests?\b", re.I)
 # the number of tests in the output of a test runner
 TEST_TOTALS = (r"Ran (\d+) tests?", r"(\d+) passed", r"# pass (\d+)", r"tests? (\d+)\b", r"(\d+) tests? passed", r"(\d+) of \d+ tests? passed")
@@ -159,6 +164,38 @@ NUMWORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 
 
 _NEG_BEFORE = re.compile(r"\b(no|not|without|instead of|rather than|never|avoid\w*)\b[^.;:]{0,50}$")
 _NEG_AFTER = re.compile(r"^[^.;:]{0,40}\b(not allowed|were not|was not|wasn't|weren't|not used|forbidden|banned)\b")
+
+
+# a technology named in passing: what was left behind, compared with, imitated. Every pattern touches the name itself, so that
+# in "migrated from SQLite to PostgreSQL" only SQLite is in passing
+_PASSING_BEFORE = re.compile(
+    r"\b(?:(?:migrat|switch|mov|port|convert|transition|upgrad|rewr)\w*\b[^.;:]{0,40}\bfrom|replac(?:ed|ing|es)|ditch(?:ed|ing)|dropp(?:ed|ing)|"
+    r"(?:alternative|replacement|substitute) (?:to|for)|(?:clone|copy|imitation|re-?implementation|(?:mini|toy|simplified|simple|small|tiny|lightweight)[- ]version) of|"
+    r"inspired by|modell?ed (?:on|after)|similar to|in the style of|compar(?:ed|ing|ison)\b[^.;:]{0,30}\b(?:to|with|against)|"
+    r"benchmark\w*\b[^.;:]{0,30}\bagainst|versus|vs\.?|(?:faster|slower|smaller|simpler|lighter) than|compatible with|unlike|mimic\w*|emulat\w+)"
+    r"(?: (?:an?|the|plain|old|raw|our))?\s*$")
+_PASSING_AFTER = re.compile(r"^(?:[- ](?:like|style|styled|inspired|compatible|esque)\b| (?:clone|alternative|replacement|imitation|lookalike)\b"
+                            r"| to [\w.+# ]{1,25} migration\b)")
+# technology names that are also ordinary words: without a technical word next to them, or a capital letter inside the
+# sentence, their absence from the code says nothing
+PLAIN_WORDS = {"express", "flask", "spring", "react", "jest", "celery", "cobra", "diesel"}
+_TECH_AFTER = re.compile(r"^(?:\.?js\b|[ -](?:js|apis?|app|application|server|backend|back[- ]end|frontend|front[- ]end|framework|boot|rest|routes?|router|middleware|"
+                         r"services?|hooks?|components?|native|dashboard|ui|tests?|workers?|tasks?|queue|orm|cli|web|microservices?)\b|, ?[a-z]| (?:is|was) used\b)")
+_WORD_AFTER = re.compile(r"^ (?:semester|season|break|term|festival|sale|cleaning|physics|animation|constant|20\d\d|delivery|shipping|checkout|lane|train|bus|mail|entry|"
+                         r"icon|potion|sticks?|engines?|fuel)\b")
+_TECH_BEFORE = re.compile(r"\b(?:with|using|via)(?: an?| the)?\s*$")
+
+
+def _in_passing(text, start, end):
+    return bool(_PASSING_BEFORE.search(text[max(0, start - 70):start]) or _PASSING_AFTER.search(text[end:end + 45]))
+
+
+def _plain_word(text, start, end):
+    """True when a name such as Express or Spring reads as the ordinary word ("spring semester", "Express delivery")."""
+    low = text.lower()
+    if low[start:end] not in PLAIN_WORDS or _TECH_AFTER.search(low[end:end + 20]) or _TECH_BEFORE.search(low[max(0, start - 12):start]):
+        return False
+    return bool(_WORD_AFTER.search(low[end:end + 20])) or not (text[start].isupper() and text[:start].strip())
 
 
 def _negated(text, start, end):
@@ -447,10 +484,9 @@ class ProjectAnalysis(object):
         results = []   # (status, evidence, why)
         # 1. technologies named in the claim
         for term, rx in sorted(TECH.items()):
-            tm = re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", low)
-            if tm and _negated(low, tm.start(), tm.end()):
-                continue
-            if tm:
+            named = [(m.start(), m.end()) for m in re.finditer(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", low)]
+            named = [x for x in named if not _negated(low, *x) and not _in_passing(low, *x)]
+            if named:
                 hits = [h for h in f.grep(rx, limit=40)
                         if not os.path.basename(h[0]).lower().startswith(("readme", "license")) and not h[0].lower().endswith(".md")]
                 dep = [d for d in f.deps if re.search(rx, d, re.I)]
@@ -468,6 +504,8 @@ class ProjectAnalysis(object):
                     other = self._other_evidence(term, low)
                     if other:
                         results.append(other)
+                        continue
+                    if len(low) == len(text) and all(_plain_word(text, *x) for x in named):
                         continue
                     results.append(("contradicted", self._what_is_used(), "%s does not appear anywhere in the code or the dependencies" % term))
         # 2. test counts
@@ -508,8 +546,13 @@ class ProjectAnalysis(object):
                 results.append(("unverifiable", ev, "the number is not produced by the recorded build or run"))
         # 5. "no libraries / from scratch"
         if NO_LIB.search(text):
-            deps = sorted(f.deps)
-            if deps:
+            deps = sorted(d for d in f.deps if not DEV_TOOL.search(d))
+            if f.deps and not deps:
+                first = sorted(f.deps)[0]
+                results.append(("unverifiable", [src.code(repo, f.deps[first], 1)], "only test and development tools are declared"))
+            elif deps and not NO_LIB_STRICT.search(text):
+                pass        # "built from scratch" means the whole project, not that no library was used
+            elif deps:
                 path = f.deps[deps[0]]
                 results.append(("contradicted", [src.code(repo, path, 1, min(20, len(f.repo.file_lines(path) or [1])))],
                                 "dependencies are declared: %s" % ", ".join(deps[:5])))

@@ -257,6 +257,37 @@ def test_number_of_tests_claims():
     assert status("Wrote 28 tests.", 3, "def test_a():", "== 20 passed in 1s ==\n  8 passed (12s)") == "verified"
 
 
+def test_claims_that_name_technology_in_passing():
+    """What was left behind, imitated or compared with is not claimed as used; the same words around a false claim do not excuse it."""
+    import types
+    from interviewer.analysis import ProjectAnalysis
+    def status(claim, files, deps=()):
+        def grep(rx, paths=None, limit=20, flags=re.I):
+            return [(p, i, l) for p in (paths if paths is not None else sorted(files)) for i, l in enumerate(files[p].split("\n"), 1)
+                    if re.search(rx, l, flags)][:limit]
+        pa = ProjectAnalysis.__new__(ProjectAnalysis)
+        pa.facts = types.SimpleNamespace(name="r", files=sorted(files), deps={d: sorted(files)[0] for d in deps}, grep=grep, commits=[], tests=[],
+                                         repo=types.SimpleNamespace(file_lines=lambda p: files[p].split("\n")))
+        pa.src = types.SimpleNamespace(code=lambda *a: {"type": "code"}, commit=lambda *a: {}, build_texts={}, build_line=lambda *a: None)
+        pa.project, pa.heuristics, pa.provenance = types.SimpleNamespace(name="r", bullets=[]), [], []
+        pa._what_is_used, pa._feature_match, pa._feature_by_others, pa._main_source = lambda: [], lambda t: ([], ""), lambda t: None, lambda: None
+        return pa._check_bullet(claim)[0]
+    py = {"a.py": "x = 1"}
+    for claim in ("Migrated the app from MongoDB to PostgreSQL.",):
+        assert status(claim, {"a.py": "import psycopg2"}) == "verified", claim
+    for claim in ("Replaced Redis with an in-memory cache.", "Built a Redis clone.", "Built a lightweight alternative to Docker.", "Wrote a React-like UI library.",
+                  "Benchmarked it against SQLite.", "Inspired by Kafka, built an append-only log.", "Added a Kafka-style commit log.",
+                  "Express delivery option for the store.", "Added a flask icon to the game.", "Handles spring semester timetables.", "The Spring semester timetable is generated from a CSV."):
+        assert status(claim, py) == "unverifiable", (claim, status(claim, py))
+    for claim, files in (("Migrated from SQLite to PostgreSQL.", {"a.py": "import sqlite3"}), ("Replaced the in-memory cache with Redis.", py),
+                         ("Moved the jobs from cron to Celery with Redis.", py), ("Built an Express API.", py), ("Express is used for routing.", py), ("Built the API with flask.", py),
+                         ("Wrote the backend in Spring Boot.", py), ("Built a Redis clone and stored users in MySQL.", py), ("Ran tests against PostgreSQL.", py)):
+        assert status(claim, files) == "contradicted", (claim, status(claim, files))
+    assert status("Built a web store from scratch.", py, ["flask"]) == "unverifiable"
+    assert status("Built a web store with no external dependencies.", py, ["flask"]) == "contradicted"
+    assert status("Wrote the parser without any libraries.", py, ["pytest", "black"]) == "unverifiable"
+
+
 def test_record_always_has_a_follow_up():
     from load import start_args
     from interviewer.copilot import Copilot

@@ -982,3 +982,32 @@ feature, and the number is not read in those languages (PHP, Dart, Elixir).
 
 Adopted. Gate on ba7f1f7: 48 unit tests; v2-v16 unchanged, no genuine author Not Author; harness 18/18; Docker; edge 46/46; sample
 claim statuses as pinned; ranking in Docker identical.
+
+## Claims read by keyword (19 Dec)
+24 ordinary resume lines were tried on small repositories: of 22 that are true, 18 were "contradicted". "Built a store from
+scratch with Express" counted as "no libraries"; a technology named in passing ("migrated from MongoDB to PostgreSQL", "built a Redis
+clone", "benchmarked against SQLite") as used; "spring semester" and "Express delivery" as frameworks; and test tools among the
+dependencies contradicted "without any libraries".
+
+Rule, written before the change. Another model writes claims of these kinds, true and false, with files; committed unread,
+measured once against d618184. Adopted if
+- fewer true claims are contradicted, and
+- at least 90% of the false claims that d618184 contradicts are still contradicted, and none of these becomes verified, and
+- the claim statuses of the six samples stay as pinned (none of their contradictions comes from "from scratch"), and the
+  full gate and the ranking in Docker pass.
+If a part of the change fails, it is removed, not adjusted.
+
+### Measured once on the blind cases (65: 42 true, 23 false; abc968a against d618184)
+| | d618184 | abc968a |
+|---|---|---|
+| true claims contradicted (of 42) | 18 | 6 |
+| true claims verified | 10 | 16 |
+| false claims contradicted (of 23) | 12 | 12 (the same ones) |
+| false claims verified | 5 | 3 |
+
+The rule holds; adopted if the gate passes. A review before the measurement found two cases at the ordinary-word check, fixed
+first. Nothing was changed after the measurement. Known limits, from the six true claims still contradicted: "compared X with Y",
+"evaluated Kafka but shipped ...", "as a reference", "as inspiration for", "imitates", "models AWS Lambda's behaviour".
+
+Adopted. Gate on e64bc71: 49 unit tests; v2-v16 unchanged, no genuine author Not Author; harness 18/18; Docker; edge 46/46; sample
+claim statuses as pinned; ranking in Docker identical.

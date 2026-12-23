@@ -88,8 +88,9 @@ JUDGE_HEURISTICS = [
     (
         "verdict: specific answers needed for Author",
         1,
-        "Author needs at least one specific answer about the project on top of a history that shows the candidate's "
-        "work.",
+        "Author needs at least one specific answer about the project, or at least two partly specific answers and none "
+        "without specifics, on top of a history that shows the candidate's work. With a thin history it needs three "
+        "specific answers.",
         lambda t: _q(t, "strong"),
         "specific answer",
     ),
@@ -241,7 +242,7 @@ def project_verdict(cp, pa):
                 "the history does not show the candidate building it (%s), %s about it had nothing specific to this "
                 "project and the candidate said the work was not their own"
                 % (
-                    "single bulk commit" if prior == "bulk" else "no commits by the candidate",
+                    "single bulk commit" if prior == "bulk" else "few or no commits by the candidate",
                     plural(len(empty), "answer"),
                 )
             )
@@ -321,7 +322,7 @@ def build_report(cp):
     und = skills["understanding"]["level"] or 0
     for i, req in enumerate(cp.requirements):
         ts = [
-            t for t in cp.turns if t["j"] is not None and t["q"] is not None and t["q"].kind.startswith("jobfit:%d" % i)
+            t for t in cp.turns if t["j"] is not None and t["q"] is not None and t["q"].kind == "jobfit:%d" % i
         ]
         rev = cp.req_ev.get(i, [])
         level, ev = None, []

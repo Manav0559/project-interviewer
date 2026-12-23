@@ -35,7 +35,8 @@ DODGE = re.compile(
     r"the (code|project|app|backend|front ?end|whole|main|core|rest))\b(?! same)|"
     r"(written|built|made|done|coded|developed|implemented) by someone else|"
     r"(it'?s|it is|this is|that'?s|that is|was) someone else'?s|"
-    r"my (friend|teammate|senior|brother|sister) (did|wrote|made|built) (it|this|that|most|all|the)|"
+    r"my (friend|teammate|senior|brother|sister) (did|wrote|made|built) (it|this|that|most|all|"
+    r"the(?! (readme|docs?|documentation|comments?|css|styles?|styling|logo|icons?|tests?|test cases)\b))|"
     r"(copied|took) (it |this |the code |most of it )?from (?!my (old|own|previous|earlier|other) )(\w+ ){0,3}?"
     + OTHERS_WORK
     + r"|"

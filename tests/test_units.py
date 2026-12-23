@@ -1,4 +1,9 @@
-"""Small regression tests for review findings (run: python3 tests/test_units.py)."""
+"""Unit tests: one per rule or per defect that was found and fixed. No test framework is needed.
+
+  python3 tests/test_units.py      prints "ok <name>" per test and stops at the first failure
+
+Tests that interview a sample candidate need the starter kit at ./kit or KIT_DIR (tests/load.py).
+"""
 import os, re, sys
 from types import SimpleNamespace
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -77,9 +82,15 @@ def test_injection_forms_and_double_asked():
         assert not split_injection(text)[1], text
     from load import start_args
     from interviewer.copilot import Copilot
-    cp = Copilot(); cp.start(**start_args("candidate_01"))
-    s = cp.suggest(); cp.asked(s["question"]); cp.asked("What did you test?"); cp.record("I wrote unit tests for the parser.")
-    cp.suggest(); cp.notes(); cp.report()
+    cp = Copilot()
+    cp.start(**start_args("candidate_01"))
+    s = cp.suggest()
+    cp.asked(s["question"])
+    cp.asked("What did you test?")
+    cp.record("I wrote unit tests for the parser.")
+    cp.suggest()
+    cp.notes()
+    cp.report()
     assert len(cp.turns) == 1
 
 
@@ -131,11 +142,14 @@ def test_identifier_list_is_not_an_explanation():
     real = J.judge(Q, "find_slot walks forward from the hash with a linear probe and reuses the first tombstone it passes, "
                       "because otherwise deleted slots_ would fill the table and capacity would run out.", vocab, {})
     assert not real.listing and real.quality == "strong"
+
+
 def test_language_requirement_needs_that_language():
     from load import start_args
     from interviewer.copilot import Copilot
     from interviewer.requirements_match import _is_lang, languages
-    cp = Copilot(); b = cp.start(**start_args("candidate_01"))
+    cp = Copilot()
+    b = cp.start(**start_args("candidate_01"))
     raft = [p for p in b["projects"] if p["name"] == "Tlawng Raft"][0]
     assert "Python" not in raft["relevance"], raft["relevance"]           # a JavaScript game, 'tested' in the text
     assert b["projects"][0]["name"] == "selfchat"
@@ -147,7 +161,8 @@ def test_language_requirement_needs_that_language():
 def test_own_question_reuses_bank_question():
     from load import start_args
     from interviewer.copilot import Copilot
-    cp = Copilot(); cp.start(**start_args("candidate_01"))
+    cp = Copilot()
+    cp.start(**start_args("candidate_01"))
     b = [q for q in cp.bank if q.kind.startswith("jobfit")][0]
     cp.asked(b.text.upper().replace("?", " ?!"))                # same question, other case and punctuation
     q = cp.turns[-1]["q"]
@@ -159,8 +174,10 @@ def test_own_question_reuses_bank_question():
         if s["question"] is None:
             break
         assert s["question"] != b.text
-        cp.asked(s["question"]); cp.record("I do not remember.")
-    cp2 = Copilot(); cp2.start(**start_args("candidate_01"))
+        cp.asked(s["question"])
+        cp.record("I do not remember.")
+    cp2 = Copilot()
+    cp2.start(**start_args("candidate_01"))
     cp2.asked("What would you bring to this role from your own projects?")
     assert cp2.turns[-1]["q"].area == "job_fit"
 
@@ -189,6 +206,7 @@ def test_technology_claims_by_file_name_and_equivalent():
     """A true claim is not contradicted because the code never spells the technology's name; a false one still is."""
     import types
     from interviewer.analysis import ProjectAnalysis
+
     def status(claim, files, deps=()):
         def grep(rx, paths=None, limit=20, flags=re.I):
             return [(p, i, l) for p in (paths if paths is not None else sorted(files)) for i, l in enumerate(files[p].split("\n"), 1)
@@ -223,6 +241,7 @@ def test_number_of_tests_in_runner_output():
     """Counts are read per runner; several targets or runners in one output add up; unknown formats give no count."""
     import types
     from interviewer.analysis import ProjectAnalysis
+
     def counts(out):
         pa = ProjectAnalysis.__new__(ProjectAnalysis)
         pa.facts = types.SimpleNamespace(name="r", tests=[])
@@ -241,6 +260,7 @@ def test_number_of_tests_in_runner_output():
 def test_number_of_tests_claims():
     import types
     from interviewer.analysis import ProjectAnalysis
+
     def status(claim, n, line, out=""):
         pa = ProjectAnalysis.__new__(ProjectAnalysis)
         grep = lambda rx, paths=None, limit=20, flags=re.I: [("tests/test_a.py", 1, line)] if re.search(rx, line, flags) else []
@@ -261,6 +281,7 @@ def test_claims_that_name_technology_in_passing():
     """What was left behind, imitated or compared with is not claimed as used; the same words around a false claim do not excuse it."""
     import types
     from interviewer.analysis import ProjectAnalysis
+
     def status(claim, files, deps=()):
         def grep(rx, paths=None, limit=20, flags=re.I):
             return [(p, i, l) for p in (paths if paths is not None else sorted(files)) for i, l in enumerate(files[p].split("\n"), 1)
@@ -294,7 +315,8 @@ def test_record_always_has_a_follow_up():
     answers = ["I do not remember.", "It was a group project, my friend did that part.",
                "I wrote it in main and it reads the file, then it writes the output and I tested it.", ""]
     for cid in ("candidate_01", "candidate_03", "candidate_06"):
-        cp = Copilot(); cp.start(**start_args(cid))
+        cp = Copilot()
+        cp.start(**start_args(cid))
         for i in range(10):
             s = cp.suggest()
             if s["question"] is None:
@@ -302,7 +324,8 @@ def test_record_always_has_a_follow_up():
             cp.asked(s["question"])
             fb = cp.record(answers[i % len(answers)])
             assert isinstance(fb["follow_up"], str) and fb["follow_up"].strip(), (cid, i, fb)
-        cp.asked("Tell me about a hobby."); fb = cp.record("Chess.")
+        cp.asked("Tell me about a hobby.")
+        fb = cp.record("Chess.")
         assert fb["follow_up"]
 
 
@@ -310,7 +333,8 @@ def test_ai_only_stop_waits_for_history_answers():
     from load import start_args
     from interviewer.copilot import Copilot, HISTORY_KINDS, MAX_TURNS
     for cid in ("candidate_01", "candidate_04", "candidate_06"):
-        cp = Copilot(); cp.start(**start_args(cid, mode="ai_only"))
+        cp = Copilot()
+        cp.start(**start_args(cid, mode="ai_only"))
         while True:
             s = cp.suggest()
             if s["question"] is None:
@@ -325,14 +349,16 @@ def test_ai_only_stop_waits_for_history_answers():
         else:
             assert s["reason"].startswith("Question limit reached"), s["reason"]
     # a discussed project whose history got only vague answers is asked about its history before the end
-    cp = Copilot(); cp.start(**start_args("candidate_06", mode="ai_only"))
+    cp = Copilot()
+    cp.start(**start_args("candidate_06", mode="ai_only"))
     hist = [b for b in cp.bank if b.kind in HISTORY_KINDS]
     assert len(hist) >= 2
     cp._enough_evidence = lambda: True
     cp._covered = lambda: {a: 1 for a in ("ownership", "understanding", "design_reasoning", "job_fit")}
     for i in range(6):
         cp.turns.append({"turn": i + 1, "text": "x", "q": hist[0], "answer": "", "j": SimpleNamespace(quality="vague")})
-    cp.used.add(hist[0].id); cp.followed.add(hist[0].id)
+    cp.used.add(hist[0].id)
+    cp.followed.add(hist[0].id)
     q = cp._next_question()
     assert q is not None and q.kind in HISTORY_KINDS, q
 
@@ -351,12 +377,14 @@ def test_overview_drops_injected_readme_sentences():
 def test_follow_up_cap_counts_suggestions():
     from load import start_args
     from interviewer.copilot import Copilot
-    cp = Copilot(); cp.start(**start_args("candidate_06", mode="ai_only"))
+    cp = Copilot()
+    cp.start(**start_args("candidate_06", mode="ai_only"))
     deeper = 0
     for q in [b for b in cp.bank if b.followup][:6]:      # the interviewer asks planned questions, not the deeper ones
         s = cp.suggest()
         deeper += s["question"] is not None and s["reason"].startswith("Going deeper")
-        cp.asked(q.text); cp.record("I am not sure, I think it was something like that.")
+        cp.asked(q.text)
+        cp.record("I am not sure, I think it was something like that.")
     assert deeper <= 3, deeper
 
 
@@ -366,7 +394,8 @@ def test_relevance_tie_prefers_required_language():
     real = C.relevance
     C.relevance = lambda pa, reqs, src: (1.0, {})      # every project equally relevant
     try:
-        cp = C.Copilot(); cp.start(**start_args("candidate_01"))
+        cp = C.Copilot()
+        cp.start(**start_args("candidate_01"))
     finally:
         C.relevance = real
     assert [p.project.name for p in cp.analyses][0] == "Tlawng Raft"   # first on the resume, JavaScript
@@ -390,7 +419,6 @@ def test_quotes_end_cleanly():
     q = quote_cut(long, 150)
     assert q.endswith("\u2026") and len(q) <= 151 and not q[:-1].rstrip().lower().endswith((" and", " with", " the"))
     assert quote_cut("Short claim.", 150) == "Short claim"
-
 
 
 def test_public_words_reasoned_first_person_is_partial():
@@ -431,7 +459,6 @@ def test_repo_file_conventions():
     nb = json.dumps({"cells": [{"cell_type": "code", "source": ["def fit(df):\n", "    return df\n"]},
                                {"cell_type": "markdown", "source": ["notes"]}]})
     assert _notebook_code(nb.split("\n")) == ["def fit(df):", "    return df", ""]
-
 
 
 def test_evidence_preference_and_fix_commits():
@@ -475,8 +502,8 @@ def test_identity_author_name_is_the_account():
     class C(object):
         def __init__(self, name, email):
             self.name, self.email, self.coauthors = name, email, []
-    ident = Identity(["Samplen"], "Nobody Sample\n")
-    own = C("Nobody Sample", "10000001+Samplen@users.noreply.github.com")
+    ident = Identity(["Samplen"], "Sample Nobody\n")
+    own = C("Sample Nobody", "10000001+Samplen@users.noreply.github.com")
     alias = C("Samplen", "nobodysample@example.com")
     assert ident.is_candidate(own) and not ident.is_candidate(alias)
     assert ident.aliases_by_account_name([own, alias, C("Otto", "ottotester@example.com")]) == [alias]
@@ -484,7 +511,6 @@ def test_identity_author_name_is_the_account():
     assert Identity(["smith"], "X\n").aliases_by_account_name([C("Smith", "j@x.org")]) == []
     from interviewer.analysis import TECH
     from interviewer.repo import TEST_PATTERNS
-    import re
     assert not re.search(TECH["hibernate"], "notahibernate") and re.search(TECH["hibernate"], "hibernate-core")
     assert any(p.search("#[tokio::test]") for p in TEST_PATTERNS)
 
@@ -502,7 +528,6 @@ def test_rust_inline_tests_are_counted():
 
 
 def test_requirement_signals_for_other_ecosystems():
-    import re
     from interviewer.requirements_match import SIGNALS
     from interviewer.analysis import TECH
     cli = [how for trig, how in SIGNALS if re.search(trig, "command-line tools")]
@@ -691,29 +716,63 @@ def test_unlinked_identity_is_never_another_persons_evidence():
     assert li.may_be_candidate(C("Li", "li@home.local"))
 
 
-def test_notes_keep_what_the_repository_settles():
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+def test_settled_notes_cite_an_answer():
+    """After the first answer, a claim that only the repository settles is unclear, and the note says what it found."""
     from load import start_args
     from interviewer.copilot import Copilot
-    for cid, group in (("candidate_01", "verified"), ("candidate_04", "contradicted")):
-        cp = Copilot(); cp.start(**start_args(cid))
-        n = sum(1 for pa in cp.ranked for c in pa.claims if c["status"] == group)
-        cp.asked(cp.suggest()["question"]); cp.record("Not sure, I do not remember that part.")
+    for cid, status in (("candidate_01", "verified"), ("candidate_04", "contradicted")):
+        cp = Copilot()
+        cp.start(**start_args(cid))
+        n = sum(1 for pa in cp.ranked for c in pa.claims if c["status"] == status)
+        cp.asked(cp.suggest()["question"])
+        cp.record("Not sure, I do not remember that part.")
         notes = cp.notes()
-        assert n and sum("no answer cited yet" in x["text"] for x in notes[group]) == n, (cid, notes[group])
-        assert all(x["evidence"] for x in notes[group])
+        assert n and sum("repository says %s" % status in x["text"] for x in notes["unclear"]) == n, (cid, notes)
+        for x in notes["verified"] + notes["contradicted"]:
+            assert any(e.get("type") == "answer" for e in x["evidence"]), (cid, x)
+
+
+def test_job_fit_answers_count_only_for_their_requirement():
+    """With more than ten requirements, an answer about requirement 10 must not count for requirement 1."""
+    from load import start_args
+    from interviewer.copilot import Copilot
+    cp = Copilot()
+    cp.start(**start_args("candidate_01"))
+    while len(cp.requirements) < 12:
+        cp.requirements.append(cp.requirements[0])
+    cp.req_ev = {}      # no repository evidence, so only the answers themselves give a level
+    q = next(b for b in cp.bank if b.kind.startswith("jobfit:"))
+    cp.asked(q.text)
+    names = sorted(w for w in cp.vocab[q.repo] if "_" in w and w not in cp.public)[:3]
+    cp.record("I wrote %s to read the notes and %s to check them, because %s broke on a cut off line." % tuple(names))
+    turn = cp.turns[-1]
+    assert turn["q"] is q and turn["j"].level, vars(turn["j"])
+    q.kind = "jobfit:10"
+    levels = [x["level"] for x in cp.report()["job_fit"]]
+    assert levels[10] == turn["j"].level and levels[1] is None, levels
+
+
+def test_a_friends_small_part_is_not_disowning():
+    from interviewer.judge import DODGE
+    for text in ("my friend wrote the README", "my friend made the logo", "my teammate wrote the tests for it"):
+        assert not DODGE.search(text), text
+    for text in ("my friend wrote the code", "my friend did it", "my friend built the whole thing"):
+        assert DODGE.search(text), text
 
 
 def test_follow_up_agrees_with_the_next_suggestion():
     from load import start_args
     from interviewer.copilot import Copilot
-    cp = Copilot(); cp.start(**start_args("candidate_04"))
+    cp = Copilot()
+    cp.start(**start_args("candidate_04"))
     state = lambda: (set(cp.used), set(cp.followed), cp.n_followups, [b.reason for b in cp.bank])
     same = 0
     for _ in range(8):
         cp.asked(cp.suggest()["question"])
         follow = cp.record("Not sure, I do not remember that part.")["follow_up"]
-        before = state(); cp._peek(); assert state() == before      # looking ahead changes nothing
+        before = state()
+        cp._peek()
+        assert state() == before      # looking ahead changes nothing
         q = cp.turns[-1]["q"]
         nxt = cp.suggest()["question"]
         assert follow in (nxt, q.followup), (follow, nxt)     # the next question, or a deeper one on this answer
@@ -723,10 +782,12 @@ def test_follow_up_agrees_with_the_next_suggestion():
 
 def test_vague_feedback_does_not_contradict_itself():
     from interviewer.judge import Judgment, describe
-    j = Judgment(); j.quality, j.grounded = "vague", ["remember", "split"]
+    j = Judgment()
+    j.quality, j.grounded = "vague", ["remember", "split"]
     assert "remember" not in describe(j, None) and "nothing specific" in describe(j, None)
     j.grounded = ["remember", "build_parser"]
     assert "build_parser" in describe(j, None) and "nothing specific" not in describe(j, None)
+
 
 if __name__ == "__main__":
     for k, v in list(globals().items()):

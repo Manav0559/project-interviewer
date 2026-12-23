@@ -875,9 +875,11 @@ class Copilot(object):
                     "evidence": src.clean(c["evidence"] + extra),
                 }
                 if answered and not extra and c["status"] != "unverifiable":
-                    # the repository settles the claim; the note says that no answer is cited for it (not discussed,
-                    # or only vaguely)
-                    item["text"] = one_line("From the repository, no answer cited yet: %s" % item["text"], 400)
+                    # A settled note must cite the conversation as well as the code (the kit's rule for notes), so a claim
+                    # that only the repository settles stays unclear, with the repository's finding in the text.
+                    text = "No clear answer about it yet (repository says %s): %s" % (c["status"], item["text"])
+                    unc.append({"text": one_line(text, 400), "evidence": item["evidence"]})
+                    continue
                 if c["status"] == "verified":
                     ver.append(item)
                 elif c["status"] == "contradicted":

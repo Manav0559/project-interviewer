@@ -1,8 +1,9 @@
 """Print the status of every resume claim of the sample candidates (needs the starter kit at ./kit or KIT_DIR).
 
-  python3 tests/claim_statuses.py > /tmp/now.txt && diff tests/expected_claims.txt /tmp/now.txt
+  python3 tests/claim_statuses.py | diff tests/expected_claims.txt -
 
-A difference must be intended: claim statuses are not verdict inputs, so the answer sets cannot catch a change in them.
+The diff is the check: no output means that nothing changed. The script itself always exits 0. A difference must be
+intended: claim statuses are not verdict inputs, so the answer sets cannot catch a change in them.
 """
 import os, sys
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]

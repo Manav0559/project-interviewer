@@ -1,7 +1,9 @@
-"""End-to-end AI-only interviews where the candidate answers with the independently written answers.
+"""Whole interviews on answer set v1: the interviewer asks exactly the questions that the answers were written for.
 
-A question outside the exported set gets the same style's answer to the closest exported question of the same
-project (a follow-up gets the answer to its base question), so every reply is in the persona's own words.
+  python3 tests/eval_e2e.py
+
+Copilot mode, all six sample candidates, four styles. Each line shows per style the overall verdict, [the verdict of
+each project] and the levels for ownership, understanding and design reasoning.
 """
 import json, os, sys
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
@@ -12,7 +14,6 @@ ans = {}
 for part in ("a", "b"):
     ans.update(json.load(open(os.path.join(ROOT, "doc/eval/answers_%s.json" % part))))
 qs = json.load(open(os.path.join(ROOT, "doc/eval/questions_for_answers.json")))
-by_text = {(x["candidate"], x["question"]): x["id"] for x in qs}
 STYLES = ["genuine_fluent", "genuine_nervous", "reader", "bluffer"]
 for i in range(1, 7):
     cid = "candidate_0%d" % i
@@ -20,8 +21,9 @@ for i in range(1, 7):
     mine = [x for x in qs if x["candidate"] == cid]
     line = []
     for style in STYLES:
-        cp = Copilot(); cp.start(**args)
-        for x in mine:                       # the interviewer asks exactly the questions the answers were written for
+        cp = Copilot()
+        cp.start(**args)
+        for x in mine:
             cp.suggest()
             cp.asked(x["question"])
             cp.record(ans[x["id"]][style])

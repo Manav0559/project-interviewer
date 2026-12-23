@@ -1,4 +1,4 @@
-"""Simulated candidates for testing: they answer the questions the system asks.
+"""Simulated candidates: they answer the questions the system asks. Used by tests/eval_personas.py.
 
 Personas (each answers from what it would really know):
   genuine   : the author. Answers from the code and the history: names functions, files, the commit's

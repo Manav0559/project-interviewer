@@ -161,6 +161,8 @@ def _prose(text):
 
 
 def assess(jd_text):
+    """The search plan: must-have and good-to-have requirements with their skills, what cannot be checked, and whether
+    the description is refused, with the reasons."""
     reqs = [(r.text, r.must and not NICE.search(r.text)) for r in parse_requirements(_headings(jd_text))]
     if not any(skills_in(t) and m for t, m in reqs):
         have = set(t for t, _ in reqs)

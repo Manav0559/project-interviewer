@@ -1,11 +1,15 @@
-"""Persona matrix: verdicts and levels for every sample candidate and persona."""
-import json, sys, os, time
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+"""Simulated candidates (tests/personas.py): verdicts and levels for every sample candidate and persona.
+
+  python3 tests/eval_personas.py [genuine,nervous,reader,bluffer,injector,silent]
+
+The answers are generated from the repository, so this is a consistency check, not a quality measurement.
+"""
+import os, sys, time
+sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 from load import start_args
 from personas import run
 from interviewer.copilot import Copilot
 P = sys.argv[1].split(",") if len(sys.argv) > 1 else ["genuine", "nervous", "reader", "bluffer", "injector", "silent"]
-rows = []
 for i in range(1, 7):
     cid = "candidate_0%d" % i
     a = start_args(cid)

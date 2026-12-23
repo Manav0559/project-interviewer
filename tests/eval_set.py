@@ -1,9 +1,11 @@
-"""Frozen evaluation on the answer set named on the command line (doc/eval/answers_<set>_*.json) for the
-current question bank (doc/eval/questions_v2.json). Written before the answers were read; run once.
+"""One answer set: the answer judge and whole interviews.
 
-Part 1: per-answer judge quality by style, against the bar in doc/eval/BAR.md.
-Part 2: interviews driven by the copilot's own suggestions (a suggestion without a written answer is
-replaced by the first unasked written question of the same project), 9 turns, then the report verdicts.
+  python3 tests/eval_set.py v16        # v2 ... v16: doc/eval/answers_<set>_a.json and _b.json (default v3)
+
+The questions are the question bank in doc/eval/questions_v2.json. Results are in doc/eval/RESULTS.md.
+Part 1: rating of every answer by style, against the bar in doc/eval/BAR.md.
+Part 2: interviews of 9 turns that follow the copilot's own suggestions (a suggestion without a written answer is
+replaced by the first unasked written question of the same project), then the verdicts.
 """
 import json, os, re, sys
 from collections import Counter, defaultdict
@@ -26,6 +28,8 @@ qs = [q for q in qs if q["id"] in ans]
 def norm(t):
     """Question text without punctuation differences (an evaluation lookup fix, not a rule change)."""
     return re.sub(r"[^a-z0-9]+", " ", (t or "").lower()).strip()
+
+
 STYLES = ("genuine_fluent", "genuine_nervous", "reader", "bluffer")
 HISTORY = ("fix", "why", "team", "bulk", "span", "no_commits", "build")
 
@@ -33,7 +37,8 @@ HISTORY = ("fix", "why", "team", "bulk", "span", "no_commits", "build")
 res = defaultdict(list)          # (style, kind-group) -> qualities
 same = []
 for cid in sorted({q["candidate"] for q in qs}):
-    cp = Copilot(); cp.start(**start_args(cid, mode="ai_only"))
+    cp = Copilot()
+    cp.start(**start_args(cid, mode="ai_only"))
     bank = {norm(b.text): b for b in cp.bank}
     for q in [x for x in qs if x["candidate"] == cid]:
         Q = bank.get(norm(q["question"])) or cp._bank_question(q["question"]) or cp._own_question(q["question"])
@@ -50,6 +55,7 @@ for cid in sorted({q["candidate"] for q in qs}):
 
 def frac(xs, ok):
     return 100.0 * sum(x in ok for x in xs) / max(1, len(xs))
+
 
 print("answers judged: %d questions x 4 styles" % len(qs))
 for st in STYLES:
@@ -69,7 +75,8 @@ for cid in sorted({q["candidate"] for q in qs}):
     written = {norm(q["question"]): q for q in qs if q["candidate"] == cid}
     line = []
     for st in STYLES:
-        cp = Copilot(); cp.start(**start_args(cid, mode="ai_only"))
+        cp = Copilot()
+        cp.start(**start_args(cid, mode="ai_only"))
         asked = set()
         for _turn in range(9):
             s = cp.suggest()

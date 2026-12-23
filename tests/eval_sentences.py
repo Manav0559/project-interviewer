@@ -1,7 +1,7 @@
-"""Honest sentences and real admissions (doc/eval/sentences.json) against the disowning pattern.
+"""Honest sentences and real admissions (doc/eval/sentences.json) against the pattern for disowning the work.
 
   python3 tests/eval_sentences.py design show     the half used to write the patterns, with the misses
-  python3 tests/eval_sentences.py test            the half kept unread: counts only
+  python3 tests/eval_sentences.py test            the half kept unread until it was measured: counts only
 """
 import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

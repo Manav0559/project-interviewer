@@ -1,0 +1,128 @@
+{
+ "n1": {
+  "genuine_fluent": [
+   "In selfchat, both processes calculate the next ID as the highest existing ID plus one, then append independently, so they can choose the same ID. The later read would treat one note as an update of the other in the in-memory dictionary, and one would disappear. I would add a file lock around ID allocation and append, and ideally generate IDs with a monotonic or UUID-based scheme.",
+   "I designed the JSONL format so appending never rewrites the whole file, but concurrent appends still are not coordinated. I would lock the read-modify-write section, or move the storage to SQLite so transactions assign IDs and serialize updates safely."
+  ],
+  "genuine_nervous": [
+   "Two terminals can choose same id, because both read highest id then add one. I would put lock around next id and append, or use sqlite. ",
+   "The append maybe okay, but id allocation is race. I saw it in README; I would fix with file lock and unique ids."
+  ],
+  "reader": [
+   "Both copies can scan the same highest ID in _next_id and then append different notes with that duplicate ID; later pin or remove operations can affect the wrong note. I\u2019d lock the whole ID-allocation-and-append operation, and use the same lock for updates, or move the store to SQLite transactions.",
+   "The append-only log helps avoid rewriting the file, but it doesn\u2019t coordinate two processes: each can read the same state before either writes. I\u2019d add a file lock around each read-modify-write operation, including checking whether a note exists before appending a pin or removal record."
+  ],
+  "bluffer": [
+   "The biggest risk is simultaneous writes causing lost updates or inconsistent note IDs. I would handle it with locking so only one process can modify the note file at a time. Using a transaction-based database would also provide safer concurrent updates.",
+   "I\u2019d start by making sure both copies use a shared storage layer instead of keeping separate local state. Then I\u2019d add some form of synchronization and test simultaneous writes so neither copy overwrites the other."
+  ]
+ },
+ "n2": {
+  "genuine_fluent": [
+   "The fixed-timestep change became necessary because the simulation was being advanced once per rendered frame, so it ran at 144 steps per second on a 144 Hz display instead of one consistent pace. I noticed this when the same river and inputs behaved differently between refresh rates. I moved elapsed real time into an owed-time accumulator and stepped the world in 1/60-second pieces, with a frame cap and pause handling for background tabs.",
+   "Before the change, a slow or backgrounded frame could also send a huge elapsed time into the game and jump the river forward. I found it through manual testing after changing tabs and at a high refresh rate. The fix now accumulates no more than 0.25 seconds per frame and catches up only in fixed-size steps."
+  ],
+  "genuine_nervous": [
+   "Before fix, game moved once for every frame. It was much faster on 144hz monitor. I tested at two refresh rates and changed to fixed 1/60 second steps.",
+   "I also saw tab switching caused first frame very long and river jumped. I add owed time, frame cap, and pause when hidden."
+  ],
+  "reader": [
+   "The current code comments identify two reasons: tying movement to screen refresh made the game run faster on high-refresh displays, and a long frame after returning from a background tab could make it jump ahead. The loop now accumulates elapsed time and advances the world in fixed 1/60-second steps, with a cap on how much time one frame can add.",
+   "From the comments in the current code, the old per-refresh update made game speed depend on the monitor, while backgrounding could trigger a huge catch-up. I\u2019d have caught those by comparing the same run at different refresh rates and checking what happened after hiding the tab; I can\u2019t tell from the final code exactly how the original observation was made."
+  ],
+  "bluffer": [
+   "The timestep needed correction because the game was using frame-dependent timing. That could make movement and collision behavior inconsistent across devices. I would fix it by separating elapsed real time from rendering and using a fixed physics step.",
+   "The timestep fix was necessary because the simulation was getting out of sync and producing inconsistent state or invalid timing. I found it by reproducing the behavior, comparing results across runs, and narrowing down which timing assumption was failing."
+  ]
+ },
+ "n3": {
+  "genuine_fluent": [
+   "For two devices, I would keep the existing world rules, seeded random generator, spawning, collision code, rendering, fixed timestep, and much of the input structure. The part that has to change is transport and authority: a server would own the shared world and seed, receive player actions, and broadcast snapshots or validated state. I would also add room or session IDs and latency handling; localStorage best scores could remain device-local, while shared scores would need server storage.",
+   "The current game has no networking and trusts browser state completely, so multiplayer would require a protocol for joining, input, player state, and authoritative ticks. The fixed 1/60-second world loop is useful, and the seeded RNG could make views reproducible, but each player must not advance and mutate shared state independently. I would keep local prediction for responsiveness, but reconcile against the server."
+  ],
+  "genuine_nervous": [
+   "World rules and render can stay. Need server for shared game state and players inputs. Right now only localStorage and one local world.",
+   "I would send actions, not direct world changes. Server keep seed and fixed timestep, clients predict maybe."
+  ],
+  "reader": [
+   "The world rules are already separate from drawing, so the rendering code could mostly stay, and the seeded generator could still help make a shared game reproducible. The local input and main loop would need to send player actions to an authoritative server and receive synchronized state; localStorage would also need replacing if best scores are meant to be shared.",
+   "I\u2019d keep the canvas renderer and much of the collision and world logic, but move the authoritative game state and random-number progression to a server so both devices see the same game. Input handling would become networked, and the current browser-only best-score storage would need an account or shared service if it should follow players across devices."
+  ],
+  "bluffer": [
+   "I would add a multiplayer backend and synchronize player actions over a real-time connection. The core game loop and rendering could stay similar, as long as the server owns the shared state. Each device should send inputs and receive position updates rather than changing the world independently.",
+   "The code would need changes to synchronize shared state and messages across devices, including a shared backend and conflict handling. The core input processing and local display or calculation parts could stay, as long as they were wrapped by that shared sync layer."
+  ]
+ },
+ "n4": {
+  "genuine_fluent": [
+   "Roomsplit currently loads the whole ledger, mutates the dictionary in memory, and replaces the file. Two copies can both load the same starting data, add different expenses, and then one save overwrites the other; it is a classic lost-update race. The shared temporary filename also creates a collision. I would serialize the read-modify-write operation with a file lock or, better, replace JSON storage with SQLite transactions.",
+   "Even though os.replace prevents a crash from leaving a half-written JSON file, it does not coordinate two writers. I would lock around load through save and add a retry or merge strategy for stale data. SQLite would make additions transactional and remove the need for custom temporary-file handling."
+  ],
+  "genuine_nervous": [
+   "Two copies load same json, add expenses, then save. Last save can erase other expense. Temp file same too.",
+   "I would use lock around whole operation. Or SQLite transaction is more clean."
+  ],
+  "reader": [
+   "Two commands can both load the same old ledger, add separate expenses, and then replace the file; whichever saves last can erase the other expense. They also share the same fixed .tmp path, so I\u2019d put a lock around loading, modifying, and saving, and use a unique temporary file before the atomic replacement.",
+   "The rename protects against a crash leaving a half-written JSON file, but it doesn\u2019t prevent concurrent updates from clobbering one another. I\u2019d serialize each full read-modify-save operation with a file lock, or use a transactional database if concurrent use is an actual requirement."
+  ],
+  "bluffer": [
+   "Concurrent writes could corrupt or overwrite the shared ledger. I would introduce locking or optimistic conflict detection. A database with transactions would be safer and would prevent one user's update from silently replacing another.",
+   "Two copies could overwrite the same records or leave their local data in inconsistent states if they wrote without coordination. I would add versioning or optimistic locking, plus a clear conflict-resolution policy and server-side validation."
+  ]
+ },
+ "n5": {
+  "genuine_fluent": [
+   "With one hundred times the input, the first likely limit is memory, because parse_file parses every line and stores every entry in a list before any summary is calculated. response_times also builds a separate list and sort for percentiles, so memory and sorting both grow with the data. I would stream the file, keep Counters and top-path heaps or bounded counts, and handle exact percentiles with an external sort or a disk-backed structure.",
+   "The line parser is already streaming, but parse_lines collects all parsed records. I would change the aggregation to accept one entry at a time and maintain status counts, path counts, maximum, and percentile data. If exact percentiles must remain exact, I would not use a small lossy histogram; I would use external sorting or a disk-backed nearest-rank calculation."
+  ],
+  "genuine_nervous": [
+   "It stores every log entry in list. Big log is memory problem, and percentile sorts values. ",
+   "I would stream lines and update counters. For exact p50 and p95, use external sort or disk-backed structure."
+  ],
+  "reader": [
+   "The first limit is memory: parse_file calls parse_lines, which keeps every parsed request in a list, and response_times makes and sorts another list of all response times. I\u2019d stream lines into counters for statuses and paths, and use an exact selection or external-sort approach for the percentiles rather than retaining every full entry.",
+   "At a hundred times the input, the percentile calculation\u2019s full sort is likely to become a CPU bottleneck, and top_paths also sorts every distinct path after counting them. I\u2019d aggregate as I read, keep only the counts needed for the report, and choose a percentile method that fits whether we need exact nearest-rank results or can accept an approximation."
+  ],
+  "bluffer": [
+   "At a larger scale, loading the whole log into memory would probably become the bottleneck. I would switch to streaming and incremental aggregation. For percentile calculations, an approximate histogram or external sorting would keep memory usage bounded.",
+   "At that scale, the most likely first failure would be excessive memory use or slow parsing because the input would be loaded and processed as one large batch. I would stream it in smaller chunks, use bounded data structures, and batch or index the expensive operations."
+  ]
+ },
+ "n6": {
+  "genuine_fluent": [
+   "The parser first reads the full CSV text and split() creates every line, every line split creates parts, and every class becomes an object. The ICS builder then creates another array of output lines, so 100 times more input may multiply memory use several times. I would stream the CSV line by line and write ICS event blocks incrementally, while preserving validation and the same stable IDs.",
+   "I would also validate each event as it arrives and avoid retaining the full class list or calendar string. The output file could be opened first, with BEGIN:VCALENDAR written once and each validated class appended as a BEGIN:VEVENT block. That keeps memory nearly constant while increasing runtime roughly linearly."
+  ],
+  "genuine_nervous": [
+   "It reads whole CSV text and stores all classes and output lines. For 100x input, memory is first problem.",
+   "I would read CSV line by line and write each event directly to ICS."
+  ],
+  "reader": [
+   "The CLI reads the whole CSV synchronously, parseTimetable splits it into lines and builds a classes array, and buildCalendar then builds another full output array. For much larger input I\u2019d parse rows as a stream and emit each event incrementally, writing to a temporary output file so a later validation error doesn\u2019t leave a partial calendar.",
+   "I\u2019d expect memory use to go first because the input text, parsed class objects, and complete ICS output are all held at once. A streaming CSV parser and event writer could keep memory bounded, while preserving the existing date and time validation and only replacing the destination file once the full calendar succeeds."
+  ],
+  "bluffer": [
+   "Large CSV input could make the current in-memory parsing approach slow or consume excessive memory. I would process it in chunks or one row at a time and stream the generated calendar output. This would keep memory bounded and make it easier to report malformed rows.",
+   "A hundred-times-larger input would probably expose memory growth, slow file parsing, or repeated calendar-processing work. I would switch to streaming and chunked processing, avoid rebuilding large intermediate structures, and add validation and batching around the expensive steps."
+  ]
+ },
+ "n7": {
+  "genuine_fluent": [
+   "emberkv is explicitly single-process: each process has its own in-memory table and appends to the same WAL. Two copies could replay interleaved or stale writes differently, and if one compacts by renaming while another has the file open, the result is inconsistent or lost updates. I would require one writer process and coordinate access with a lock, or put writes behind a server that serializes the table and WAL operations.",
+   "Compaction also has a process-wide rename, so concurrent opens create a particularly dangerous race. I would keep all WAL appends and compactions under one store lock and prevent a second process from opening the same log. For real multi-process support, a database or replicated log with conflict rules would be better."
+  ],
+  "genuine_nervous": [
+   "Two processes open same wal and have own memory table. Writes and compact can interleave or rename badly.",
+   "I would allow only one process, with file or process lock. Server would make one writer."
+  ],
+  "reader": [
+   "The code explicitly assumes one process per log file; two processes would each have a stale in-memory table, and concurrent appends or compaction could make their views diverge or lose updates. I\u2019d enforce a lock for the lifetime of the file, including compaction, or redesign writes around a transactional shared store.",
+   "Each process replays the WAL into its own table, so a write from the other process won\u2019t be reflected in reads or in the table used to compact. I\u2019d first add an OS-level exclusive lock and fail clearly when the file is already open; supporting multiple writers properly would require coordinating and refreshing state under that lock."
+  ],
+  "bluffer": [
+   "With two copies, concurrent writes can conflict and lead to stale or lost values. I would add a file lock and make write operations serialize through one owner process. For broader distribution, a transactional database or replicated consensus system would be more appropriate.",
+   "Concurrent writes could overwrite or corrupt the same stored values, and stale copies could make conflicting decisions. I would introduce atomic updates and per-key version checks, then use compare-and-set or a single-write coordinator to resolve conflicts deterministically."
+  ]
+ }
+}

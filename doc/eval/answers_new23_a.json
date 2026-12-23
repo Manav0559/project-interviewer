@@ -1,0 +1,128 @@
+{
+ "n1": {
+  "genuine_fluent": [
+   "The file is an append-only JSONL log, but each Store operation is a separate read or append with no lock around it. Two copies could pick the same next ID, and their writes could interleave or one process could read old state and make a decision that the other has already changed. I\u2019d add a single-writer lock around the read-modify-write operations, or move the data behind a small service that serializes them; I\u2019d also make the append itself robust against partial writes.",
+   "I chose one JSON object per line after losing the old whole-file JSON list to a cut-off save. That helps with a crash at the end, but it doesn\u2019t coordinate two processes: both can calculate the same ID, and concurrent appends are not a transaction. I\u2019d lock the file for the whole operation and handle incomplete appends during recovery."
+  ],
+  "genuine_nervous": [
+   "The log is append-only, but there is no lock. Two copies can choose same ID or write at same time; I would make one writer with a file lock.",
+   "I made JSONL because the big JSON file got cut when my laptop switched off. For two copies I need locking around reading and writing, otherwise their IDs and appends can conflict."
+  ],
+  "reader": [
+   "I\u2019d say the current store has no coordination between processes: it scans the JSONL file for the next ID and then appends, so two copies could choose the same ID or race on the file. I\u2019d add a lock around those operations, and make recovery check for a partial final line.",
+   "I used the append-only log to avoid rewriting the whole notes file, but it doesn\u2019t make concurrent writes safe. I\u2019d serialize writers with a file lock and make sure a failed or partial append can\u2019t be mistaken for a valid note."
+  ],
+  "bluffer": [
+   "I would expect both copies to load the same state and then overwrite each other\u2019s updates, so one person\u2019s changes could disappear. I\u2019d add a proper shared database with transactions and conflict handling.",
+   "Concurrent writes usually cause race conditions, duplicate records, or corrupted data. I\u2019d put the data behind a server and have it validate and serialize every update."
+  ]
+ },
+ "n2": {
+  "genuine_fluent": [
+   "I was moving the game once per animation frame, so the speed depended on the monitor. I played it on the lab PCs and they were more than twice as fast because the monitors were 144 Hz. I changed the world to use speeds per second and step it in fixed 1/60 second increments; I also capped a long frame because returning from a background tab could otherwise make it jump ahead.",
+   "The bug showed up when I tried the game on different lab machines: the faster refresh rate made everything move much faster. The old code advanced the world once per frame, so I moved movement to seconds and used a fixed 1/60-second step. Later I also had to cap the elapsed frame time so the game wouldn\u2019t try to catch up after a tab was hidden."
+  ],
+  "genuine_nervous": [
+   "On lab PCs it was very fast, more than twice, because their screen was 144 Hz and I moved once every frame. I changed speed to per second and step the world at 1/60.",
+   "I saw it when I played on another monitor. High refresh made the river too fast, so now the game uses fixed small time steps."
+  ],
+  "reader": [
+   "The update loop uses a fixed `STEP` of 1/60 second and multiplies movement by `dt`, so the game speed no longer depends on how many frames the screen draws. The comment in the code says the lab PCs had 144 Hz monitors and the game was more than twice as fast there; it also caps long frames to avoid a big catch-up after the tab is hidden.",
+   "It looks like the earlier behavior advanced the world once per screen refresh, which made faster monitors run the game faster. The current loop accumulates real elapsed time and steps the simulation in fixed increments, with a maximum frame time to limit catch-up."
+  ],
+  "bluffer": [
+   "Games often need a fixed timestep because variable frame rates can make movement and collisions behave differently across machines. I would reproduce the problem on a high-refresh display, then base simulation updates on elapsed time and keep rendering separate.",
+   "The change was probably needed because the game ran at different speeds on different computers. I\u2019d use a fixed update interval and test it at several frame rates to make sure movement stays consistent."
+  ]
+ },
+ "n3": {
+  "genuine_fluent": [
+   "The current game is a local browser game: the world state is created in `main.js`, input comes from that page, and the best score is stored in browser storage. For two people on different devices, I\u2019d need a server to own the shared world and accept each player\u2019s input, plus networking and a way to handle latency or disconnects. The world rules in `world.js` could still do the simulation, though I\u2019d need to make the server authoritative and keep rendering and touch controls on each client.",
+   "I built this as a single-player game, so there isn\u2019t a shared session or any network code. I\u2019d keep the drawing, keyboard and touch input, and most of the world rules, but move world creation and stepping to a server that sends state to both devices. The local best-score storage wouldn\u2019t be enough for shared progress."
+  ],
+  "genuine_nervous": [
+   "It is one browser and one world now, no network. I would add a server for the shared game and send player inputs there; drawing and touch controls can mostly stay.",
+   "The world rules can stay mostly, but `main` assumes one player and local storage. I need server state and networking for both devices."
+  ],
+  "reader": [
+   "The code makes one world in the browser and advances it from one local input object, so there\u2019s no place for a second device to join or share state. I\u2019d add a server to own the world and relay both players\u2019 input; the canvas rendering and input modules could stay on each client.",
+   "I\u2019d keep the collision and drawing code as much as possible, but change the main loop so it gets shared state from a server rather than creating and stepping a private world. The current score storage is local to the browser, so shared scores or sessions would need a server-side replacement."
+  ],
+  "bluffer": [
+   "I\u2019d add multiplayer networking, user identities, and a backend to keep both devices in sync. The existing game mechanics and interface could probably remain, while the backend handles shared state and conflict resolution.",
+   "The main change would be a real-time server that accepts actions from both players and broadcasts updates. I\u2019d also add reconnect handling and make sure the game feels responsive over a network."
+  ]
+ },
+ "n4": {
+  "genuine_fluent": [
+   "The ledger is loaded into memory and saved back as one JSON file for each command. I made the save write to a `.tmp` file and rename it over the ledger, because opening the real file for writing could leave it empty or cut off if the save failed. That protects against a bad save from one process, but two copies still share the same `.tmp` name and can both load old data, so I\u2019d add locking around the full load-change-save cycle or use a transactional database.",
+   "The rename makes one file replacement atomic, but it doesn\u2019t stop two Roomsplit processes from overwriting each other\u2019s changes. They could both read the same ledger, add different expenses, and the later save would lose the earlier one; they could also collide on the same `.tmp` path. I\u2019d lock the ledger while each command updates it, or move writes into a database transaction."
+  ],
+  "genuine_nervous": [
+   "I changed saving to temp file and rename because a crash during JSON write could lose the ledger. But two copies still can overwrite each other, and use same temp file; I would lock the whole load and save.",
+   "Both can read old data, add expenses, then last save loses the other expense. Rename helps a crash, not two writers. I\u2019d add a file lock or database transaction."
+  ],
+  "reader": [
+   "Each command loads the JSON file, changes it in memory, and saves a replacement through a shared `.tmp` filename. Two copies could both start from the same old ledger and the later rename would discard the other copy\u2019s expense; they can also interfere with that temp file. I\u2019d lock the file across load, update, and save, or use a transactional store.",
+   "The temp-file rename avoids leaving a half-written ledger after a crash, but there\u2019s no coordination between processes. I\u2019d put a lock around each command\u2019s full read-modify-write sequence so updates can\u2019t overwrite each other."
+  ],
+  "bluffer": [
+   "If both instances write at the same time, they can race and one update may overwrite the other. I\u2019d use a database transaction or a locking mechanism so each expense update is committed in order.",
+   "Shared data needs a concurrency strategy; otherwise simultaneous changes can cause lost updates or inconsistent totals. I\u2019d move persistence to a service with atomic transactions and validate the final balances there."
+  ]
+ },
+ "n5": {
+  "genuine_fluent": [
+   "The parser reads the whole file into an entries list, then `response_times` makes another list of every latency and sorts it for the percentiles. At a hundred times the input, memory and the sort are the first things I\u2019d expect to hurt. I\u2019d stream lines into counters and path totals, and for exact percentiles either use an external sort or store the timings in a more suitable structure; an approximate histogram would be simpler if approximate percentiles were acceptable.",
+   "I wrote `parse_file` to hand the whole file to `parse_lines`, which builds a list, and the stats functions scan that list again. The latency percentile sorts all values, so scaling that up means much more memory and O(n log n) work. I\u2019d process lines incrementally and decide whether we need exact percentiles or can use a bounded-memory approximation."
+  ],
+  "genuine_nervous": [
+   "It stores every parsed line, then sorts all response times. With a hundred times more input memory and sorting will hurt first; I\u2019d stream counts and use an approximate percentile histogram.",
+   "`parse_file` builds a big list, and percentile makes another sorted list. I would stream the log and keep only needed stats, though exact p95 needs more work."
+  ],
+  "reader": [
+   "`parse_file` sends the file through `parse_lines`, which keeps every parsed entry in a list, and the response-time calculation then copies the latency values and sorts them. I\u2019d switch the counters and top-path tracking to streaming updates; for exact p50 and p95 I\u2019d need an external sort or another strategy that can keep bounded memory.",
+   "The first limit looks like memory growth because the code retains all entries, followed by the full sort used for percentiles. I\u2019d parse one line at a time and keep status and path counts as I go, then choose an exact or approximate method for response-time percentiles."
+  ],
+  "bluffer": [
+   "Large log files usually expose memory and CPU limits first, especially if the program loads all records and sorts them. I\u2019d use streaming parsing, incremental aggregation, and a scalable percentile algorithm.",
+   "At a hundred times the volume, I\u2019d expect the current in-memory approach to slow down and eventually run out of memory. I\u2019d batch the input and use a database or distributed processing pipeline for the summaries."
+  ]
+ },
+ "n6": {
+  "genuine_fluent": [
+   "The parser splits the entire CSV text into lines and builds an array of all classes, then the calendar builder builds another array containing the whole ICS output. A hundred times the input means more memory and a potentially large string, though this tool is probably still small enough that simplicity matters. If it became a real issue, I\u2019d stream rows into the output file and validate each row as it goes; I\u2019d keep the time and date conversion logic.",
+   "I currently read the CSV as text, split it, and retain every class before building the calendar string. That means the input and output both grow in memory with the timetable. I\u2019d change the CLI and builder to write events incrementally, while keeping the parser\u2019s checks for days, times, and class end times."
+  ],
+  "genuine_nervous": [
+   "It keeps all CSV lines and classes, then all ICS output in memory. I\u2019d write each event as I parse it, so big input doesn\u2019t need two big arrays.",
+   "The first issue is the whole file and output string in memory. I would stream the rows and write calendar events one by one, keeping the same validation."
+  ],
+  "reader": [
+   "`parseTimetable` splits the full text and stores all parsed classes, and `buildCalendar` accumulates the full ICS text before returning it. I\u2019d adapt the CLI to read rows incrementally and write each event to the output stream, while preserving the existing validation and date calculations.",
+   "The code\u2019s memory use grows with both the input lines and the calendar output. I\u2019d avoid retaining both collections by parsing and emitting events as a stream, and keep the existing checks for malformed rows and times."
+  ],
+  "bluffer": [
+   "The first problem with much larger input is usually loading everything into memory and creating a second copy for output. I\u2019d use a streaming parser and write the generated calendar incrementally, with validation as each record arrives.",
+   "I\u2019d profile it with a much larger timetable, then replace whole-file processing with batches. A scalable design would keep memory bounded and report invalid rows without stopping the entire job."
+  ]
+ },
+ "n7": {
+  "genuine_fluent": [
+   "The README says this is one process per log file, and nothing stops a second process opening the same WAL. Both copies would replay into separate in-memory tables, then append records independently; each could return success while the other\u2019s table stays stale, and writes could interleave or compaction could replace the WAL while the other process still has it open. I\u2019d start with an exclusive lock on the WAL for the store\u2019s lifetime, and only then consider a server if I wanted multiple clients.",
+   "I built the store as a single-threaded, single-process design: the table is in memory and the WAL is append-only. A second process would have its own stale table and could write to the same log, and automatic compaction makes that more dangerous because it swaps the file. I\u2019d lock the file so only one Store can open it for writing, or centralize writes in one service."
+  ],
+  "genuine_nervous": [
+   "It is one process per log, and there is no lock. Second process has stale table and can append too; compaction can swap the WAL under it. I\u2019d add an exclusive file lock.",
+   "The table is only in each process memory, so changes from the other copy are not seen. I\u2019d stop two writers with a lock, then maybe use a server for shared access."
+  ],
+  "reader": [
+   "Each process rebuilds its own in-memory table from the WAL at open, and `set` updates that private table after appending a record. A second process could keep stale reads while both append, and compaction renames a replacement log into the shared path. I\u2019d take an exclusive lock for the lifetime of the writer, or redesign around one server that owns the WAL.",
+   "The code is explicitly single-process, with no file lock, so two instances could both believe their own table is current. I\u2019d add cross-process coordination before allowing concurrent writes and ensure compaction can\u2019t replace the file while another writer is using it."
+  ],
+  "bluffer": [
+   "Two copies would likely race while updating the same file, producing lost writes or inconsistent reads. I\u2019d add locking around the storage layer and use transactions to make updates atomic.",
+   "A persistent key-value store needs a concurrency model before multiple writers can share data. I\u2019d introduce a coordinator or database service that serializes writes and keeps every client\u2019s view consistent."
+  ]
+ }
+}

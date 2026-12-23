@@ -175,8 +175,8 @@ class Copilot(object):
         if unv:
             bits.append("Numbers on the resume that the build results do not show: %s." % "; ".join(one_line(c["claim"], 70) for c in unv[:2]))
         if inj:
-            bits.append("%s contain text addressed to AI reviewers; it was ignored and does not affect any judgment." % ", ".join(
-                pa.facts.name for pa in inj))
+            bits.append("%s %s text addressed to AI reviewers; it was ignored and does not affect any judgment." % (
+                ", ".join(pa.facts.name for pa in inj), "contains" if len(inj) == 1 else "contain"))
         bits.append("No verdict is formed before the interview: the plan asks about the points above first.")
         return {"summary": " ".join(bits), "projects": projects, "plan": plan}
 
@@ -311,6 +311,19 @@ class Copilot(object):
         if q is None:
             return {"question": None, "reason": self._end_reason()}
         return q.to_suggestion()
+
+    def _peek(self):
+        """The question suggest() would return now, without changing the interview."""
+        if len(self.turns) >= MAX_TURNS:
+            return None
+        used, followed, n, stop = set(self.used), set(self.followed), self.n_followups, getattr(self, "stop", None)
+        reasons = [(b, b.reason) for b in self.bank]
+        try:
+            return self._next_question()
+        finally:
+            self.used, self.followed, self.n_followups, self.stop = used, followed, n, stop
+            for b, r in reasons:
+                b.reason = r
 
     def _covered(self):
         cov = {a: 0 for a in AREAS}
@@ -558,7 +571,10 @@ class Copilot(object):
         elif j.quality == "strong" and q is not None and q.project:
             nxt = [b for b in self.bank if b.project == q.project and b.level > q.level and b.id not in self.used
                    and not b.kind.startswith("jobfit")]
-            if nxt:
+            coming = self._peek()
+            if coming is not None and coming.project == q.project:
+                follow = coming.text        # the question suggest() returns next, so both say the same
+            elif nxt:
                 follow = min(nxt, key=lambda b: (b.level, b.priority, b.id)).text
             elif q.level < 4:
                 follow = "What would you change in %s if it had to work under a new constraint, for example a hundred times more data?" % q.project
@@ -569,10 +585,13 @@ class Copilot(object):
         return {"assessment": J.describe(j, q), "follow_up": follow, "evidence": self.src.clean(ev)}
 
     def _planned_follow_up(self, q):
-        """A follow-up when the answer itself gives none: the question's own deeper question, else the next planned
-        question on the same project, else the next planned question."""
+        """A follow-up when the answer itself gives none: the question's own deeper question, else the question
+        suggest() returns next, else (nothing left to suggest) a planned question, the same project first."""
         if q is not None and q.followup and q.id not in self.followed:
             return q.followup
+        coming = self._peek()
+        if coming is not None:
+            return coming.text
         asked = {normalize(t["text"]) for t in self.turns}
         nxt = [b for b in self.bank if b.id not in self.used and self._still_relevant(b) and normalize(b.text) not in asked]
         same = [b for b in nxt if q is not None and q.project and b.project == q.project]
@@ -598,10 +617,9 @@ class Copilot(object):
                 item = {"text": one_line("%s: %s (%s)" % (pa.project.name, c["claim"], c.get("why", "")), 400),
                         "evidence": src.clean(c["evidence"] + extra)}
                 if answered and not extra and c["status"] != "unverifiable":
-                    # checked against the repository, but not yet raised with the candidate
-                    unc.append({"text": one_line("Not yet discussed (repository says %s): %s" % (c["status"], item["text"]), 400),
-                                "evidence": item["evidence"]})
-                elif c["status"] == "verified":
+                    # the repository settles the claim; the note says that the candidate has not spoken about it yet
+                    item["text"] = one_line("From the repository, not yet discussed: %s" % item["text"], 400)
+                if c["status"] == "verified":
                     ver.append(item)
                 elif c["status"] == "contradicted":
                     con.append(item)

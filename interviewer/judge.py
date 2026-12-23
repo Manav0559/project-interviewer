@@ -189,6 +189,9 @@ def pick_quote(answer, prefer):
     return best
 
 
+CODE_NAME = re.compile(r"[a-z][A-Z]|_|\d|\.|^[A-Z]{2,}$")     # camelCase, snake_case, digits, dotted, ACRONYM
+
+
 def judge(question, answer, vocab, absent_tech, public=frozenset()):
     """Judge an answer. vocab: repository identifiers (stemmed); absent_tech: {term: evidence} not in the repo;
     public: tokens anyone can see without having built the project (the question, the resume, the job
@@ -233,7 +236,7 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
     j.experience = bool(EXPERIENCE.search(text))
     # a code identifier (camelCase, snake_case, digits, dotted) is strong evidence; a plain English word that
     # happens to occur in the code ("rest", "target") counts half
-    ident = [w for w in j.grounded if re.search(r"[a-z][A-Z]|_|\d|\.|^[A-Z]{2,}$", w)]
+    ident = [w for w in j.grounded if CODE_NAME.search(w)]
     plain = len(j.grounded) - len(ident)
     facts = len(j.matched) + min(4, len(ident) + PLAIN_WORD_WEIGHT * plain) * GROUNDED_WEIGHT
     need = STRONG_FACTS
@@ -280,6 +283,8 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
 def describe(j, question):
     """One assessment sentence for the interviewer."""
     parts = []
+    # in a vague answer only a name that is clearly code counts as named: "remember" or "split" also occurs in most code
+    named = list(j.matched) + [w for w in j.grounded if CODE_NAME.search(w)]
     if j.quality == "strong":
         parts.append("Specific answer")
     elif j.quality == "partial":
@@ -287,13 +292,17 @@ def describe(j, question):
     elif j.quality == "vague":
         if getattr(j, "only_public", None):
             parts.append("Vague: it only repeats words the question or resume already show (%s), nothing beyond them" % ", ".join(j.only_public[:4]))
+        elif named:
+            parts.append("Vague answer: it names %s but does not explain it" % ", ".join(named[:4]))
         else:
             parts.append("Vague or generic answer: it names nothing specific to this project")
     elif j.quality == "dodge":
         parts.append("The candidate said this work was not their own")
     else:
         parts.append("No usable answer")
-    if j.matched:
+    if j.quality == "vague":
+        pass
+    elif j.matched:
         parts.append("it names %s, which match the code" % ", ".join(j.matched[:5]))
     elif j.grounded:
         parts.append("it names %s from the repository" % ", ".join(j.grounded[:5]))

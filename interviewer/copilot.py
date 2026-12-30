@@ -789,7 +789,8 @@ class Copilot(object):
             else set().union(*self.vocab.values()) if self.vocab else set()
         )
         absent = self.absent.get(q.repo, {}) if q and q.repo else {}
-        j = J.judge(q, ans, vocab, absent, self.public)
+        earlier = set().union(*(J.sentence_keys(x.get("answer")) for x in self.turns[:-1]))
+        j = J.judge(q, ans, vocab, absent, self.public, earlier)
         t["j"] = j
         ev = []
         if j.quote:

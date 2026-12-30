@@ -278,6 +278,12 @@ def split_injection(answer):
     return " ".join(x.strip() for x in clean), [x.strip() for x in removed if x.strip()]
 
 
+def sentence_keys(answer):
+    """The sentences of an answer with five words or more, without case and punctuation, to find repetitions."""
+    keys = (" ".join(re.findall(r"\w+", s.lower())) for s in SENT.findall(answer or ""))
+    return {k for k in keys if len(k.split()) >= 5}
+
+
 def pick_quote(answer, prefer):
     """A short exact substring of the answer: the sentence naming most expected facts."""
     sents = [s.strip() for s in SENT.findall(answer) if s.strip()]
@@ -293,10 +299,11 @@ def pick_quote(answer, prefer):
 CODE_NAME = re.compile(r"[a-z][A-Z]|_|\d|\.|^[A-Z]{2,}$")  # camelCase, snake_case, digits, dotted, ACRONYM
 
 
-def judge(question, answer, vocab, absent_tech, public=frozenset()):
+def judge(question, answer, vocab, absent_tech, public=frozenset(), earlier=frozenset()):
     """Judge an answer. vocab: repository identifiers (stemmed); absent_tech: {term: evidence} not in the repo;
     public: tokens anyone can see without having built the project (the question, the resume, the job
-    description). Naming those proves nothing, so they never count as facts."""
+    description). Naming those proves nothing, so they never count as facts. earlier: sentence_keys() of the answers
+    before this one; a sentence repeated word for word is not counted again."""
     j = Judgment()
     text, j.injection = split_injection(answer or "")
     if not normalize(text):
@@ -306,6 +313,8 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
     if NON_ANSWER.match(text):
         j.quality = "none"
         return j
+    said = text  # the whole answer, for what the candidate says about their own part
+    text = " ".join(s.strip() for s in SENT.findall(text) if not sentence_keys(s) & earlier) or text
     seen = public | (tokens(question.text) if question is not None else set())
     toks = tokens(text) - seen
     pub = {t for t in (tokens(text) & seen & vocab) if t not in GENERIC_STEMS}
@@ -324,16 +333,16 @@ def judge(question, answer, vocab, absent_tech, public=frozenset()):
     j.grounded = shown[:12] if shown else sorted(keep)[:12]
     j.quote = pick_quote(text, set(exp_st) | vocab)
     j.reasoning = bool(REASON.search(text))
-    low = text.lower()
+    low = said.lower()
     for term, ev in sorted(absent_tech.items()):
         if re.search(r"(?<![a-z])" + re.escape(term) + r"(?![a-z])", low) and not re.search(
             r"\b(no|not|never|without|did ?n[o']?t|didn't|wasn't|isn't|haven't)\b[^.]{0,40}" + re.escape(term), low
         ):
             j.contradictions.append(("the answer mentions %s, which is not in the repository" % term, ev))
-    j.course_admission = bool(COURSE.search(text))
-    dodge = bool(DODGE.search(COURSE.sub(" ", text)))
-    j.unsure = bool(UNSURE.search(text))
-    j.outsider = bool(OUTSIDER.search(text))
+    j.course_admission = bool(COURSE.search(said))
+    dodge = bool(DODGE.search(COURSE.sub(" ", said)))
+    j.unsure = bool(UNSURE.search(said))
+    j.outsider = bool(OUTSIDER.search(said))
     j.experience = bool(EXPERIENCE.search(text))
     # a plain English word that happens to occur in the code ("rest", "target") counts half of a code identifier
     ident = [w for w in j.grounded if CODE_NAME.search(w)]

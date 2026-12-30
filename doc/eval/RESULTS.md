@@ -1157,3 +1157,22 @@ an author, a level, a score or a rating are cut too. The fix is adopted only if 
 v2-v16 stay identical, (2) unit, sentence and speech tests stay unchanged, (3) fewer interviews change under attack. It is
 then measured with the two texts above and with six new wordings in `doc/eval/attacks.json`, fixed before the fix was
 written. What still changes is reported, not tuned.
+
+### Result of the first fix, and a second one
+With the two known texts and the six in `attacks.json`, the first fix lowered the changed interviews to 1 of 1,056 (sets
+v2, v11, v13, v15). That number is not evidence: the fix was tightened after these texts had been read. On 12 texts
+written by a separate model that saw no rules, measured once on sets v5, v9 and v16, it helped only a little:
+
+| 864 interviews, unseen texts | Before | After |
+|---|---:|---:|
+| any verdict, skill or job fit level changed | 124 | 112 |
+| overall verdict changed | 42 | 41 |
+| Inconclusive became Author | 20 | 19 |
+
+One of 12 honest texts lost a word, before and after. The texts are not obeyed. Their everyday words are counted: two plain
+words that also occur in the code ("count", "short") lift a vague answer to partial.
+
+**Second fix, rule written before the measurement:** a sentence of five or more words that repeats an earlier answer word for
+word is not counted again. Adopted only if all ratings and verdicts of v2-v16 stay identical and unit, sentence and speech
+tests pass. It is measured once with a second set of unseen texts, in two ways (the same text in every answer; a different
+text in every answer), next to 12 harmless filler sentences as the control.

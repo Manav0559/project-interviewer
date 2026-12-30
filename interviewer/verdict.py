@@ -87,6 +87,14 @@ JUDGE_HEURISTICS = [
         "answer that was mostly a list",
     ),
     (
+        "answer judge: words of a sentence that is not counted again when repeated",
+        "%d or more, word for word" % J.REPEAT_WORDS,
+        "The same text added to every answer must not earn credit every time. Short phrases such as \"I am not sure\" "
+        "are repeated by everyone. A judgement; measured on unseen texts in doc/eval/RESULTS.md.",
+        lambda t: t["j"] is not None and t["j"].repeated,
+        "answer with a repeated sentence",
+    ),
+    (
         "interview: follow-up questions",
         "at most %d, one per topic" % MAX_FOLLOWUPS,
         "A vague or partly specific answer gets one deeper question. The limit is a judgement: it leaves at least "

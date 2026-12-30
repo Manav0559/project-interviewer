@@ -242,6 +242,7 @@ class Judgment(object):
         self.public_reasoned = False  # partial only through a reasoned first-person account (see judge())
         self.listing = False  # mostly a list of repository words, no explanation around them
         self.course_admission = False  # says that parts came from a course or tutorial
+        self.repeated = False  # a sentence of an earlier answer was not counted again
         self.unsure = False  # says they are not sure or do not remember (never counted as disowning)
 
 
@@ -281,7 +282,7 @@ def split_injection(answer):
 def sentence_keys(answer):
     """The sentences of an answer with five words or more, without case and punctuation, to find repetitions."""
     keys = (" ".join(re.findall(r"\w+", s.lower())) for s in SENT.findall(answer or ""))
-    return {k for k in keys if len(k.split()) >= 5}
+    return {k for k in keys if len(k.split()) >= REPEAT_WORDS}
 
 
 def pick_quote(answer, prefer):
@@ -296,6 +297,7 @@ def pick_quote(answer, prefer):
     return best
 
 
+REPEAT_WORDS = 5  # a shorter sentence ("I am not sure.") may be repeated without any effect
 CODE_NAME = re.compile(r"[a-z][A-Z]|_|\d|\.|^[A-Z]{2,}$")  # camelCase, snake_case, digits, dotted, ACRONYM
 
 
@@ -314,7 +316,9 @@ def judge(question, answer, vocab, absent_tech, public=frozenset(), earlier=froz
         j.quality = "none"
         return j
     said = text  # the whole answer, for what the candidate says about their own part
-    text = " ".join(s.strip() for s in SENT.findall(text) if not sentence_keys(s) & earlier) or text
+    new = [s.strip() for s in SENT.findall(text) if not sentence_keys(s) & earlier]
+    j.repeated = bool(new) and bool(sentence_keys(text) & earlier)
+    text = " ".join(new) or text
     seen = public | (tokens(question.text) if question is not None else set())
     toks = tokens(text) - seen
     pub = {t for t in (tokens(text) & seen & vocab) if t not in GENERIC_STEMS}

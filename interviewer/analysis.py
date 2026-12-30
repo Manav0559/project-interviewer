@@ -20,7 +20,7 @@ H = {
     "line_share_owner": (
         0.5,
         "Majority rule: a project claimed as one's own should have most of its added lines written by the "
-        "candidate's git identity.",
+        "candidate's git identity. From 10% to 50% it is read as their part of a shared project.",
     ),
     "line_share_part": (
         0.1,
@@ -29,8 +29,8 @@ H = {
     "bulk_commit": (
         0.7,
         "One commit holding over 70% of all added lines in a project of 300+ lines means the history does not show "
-        "how it was built (common for code copied or written elsewhere). Chosen on sample repos where genuine "
-        "histories peak at 10-35%.",
+        "how it was built (common for code copied or written elsewhere). In the sample repositories the largest "
+        "commit holds 8 to 45% of the lines, and 99.7% in the one uploaded in bulk.",
     ),
     "bulk_min_lines": (
         300,
@@ -57,6 +57,11 @@ H = {
         "Two or more lines in the README, a manifest or code comments with words a course or tutorial writes into "
         "its code (\"Chapter 3\", \"as we saw in the video\", \"the solution is on the course site\") raise a "
         "question; one line can be a quotation, so it does not.",
+    ),
+    "feature_words": (
+        0.6,
+        "A claimed feature counts as found in the code only when at least two of its specific words, and 60% of them, "
+        "occur there; one common word proves little.",
     ),
     "feature_line_share": (
         0.2,
@@ -1306,6 +1311,19 @@ class ProjectAnalysis(object):
             c for c in theirs if any(a for _fp, a, _d in c.files) and all(others_file(fp) for fp, _a, _d in c.files)
         ]
         theirs.sort(key=lambda c: (-named(c), c.adate))
+        if theirs:
+            self.heuristics.append(
+                Heuristic(
+                    "%s: commits by other people that name the claim '%s'" % (self.facts.name, one_line(text, 50)),
+                    len(theirs),
+                    "feature_other_commits",
+                    (
+                        "a teammate built it"
+                        if len(theirs) >= H["feature_other_commits"][0]
+                        else "too few to say that a teammate built it"
+                    ),
+                )
+            )
         if len(theirs) < H["feature_other_commits"][0]:
             return None
         return theirs, named(theirs[0])
@@ -1324,7 +1342,16 @@ class ProjectAnalysis(object):
             (hits if found else miss).append((t, min(found, key=_hit_rank) if found else None))
         cover = len(hits) / float(len(terms))
         ev, why = [], ""
-        if len(hits) >= 2 and cover >= 0.6:
+        enough = len(hits) >= 2 and cover >= H["feature_words"][0]
+        self.heuristics.append(
+            Heuristic(
+                "%s: share of the specific words of the claim '%s' found in the code" % (f.name, one_line(text, 50)),
+                round(cover, 2),
+                "feature_words",
+                "%d of %d words found, %s" % (len(hits), len(terms), "enough" if enough else "not enough"),
+            )
+        )
+        if enough:
             for t, (path, line, _x) in hits[:2]:
                 ev.append(src.code(f.name, path, line))
             best = None

@@ -10,7 +10,7 @@ import sys
 
 from . import judge as J
 from .analysis import TECH, Identity, ProjectAnalysis, fmt_date
-from .questions import IDENT, KEYWORDS, Question, build_bank, diff_terms
+from .questions import AI_ONLY_MIN, IDENT, KEYWORDS, MAX_FOLLOWUPS, Question, build_bank, diff_terms
 from .ranking import rank_reports
 from .repo import RepoFacts
 from .requirements_match import main_language_matches, relevance
@@ -20,7 +20,6 @@ from .util import normalize, one_line, plural, quote_cut
 from .verdict import build_report
 
 MAX_TURNS = 10  # questions in one interview
-AI_ONLY_MIN = 6  # questions before an AI-only interview may end with enough evidence
 VOCAB_LINE_BUDGET = 120000  # source lines read per repository for the identifier vocabulary
 VOCAB_FILE_LINES = 5000  # lines read per file
 AREAS = ("ownership", "understanding", "design_reasoning", "job_fit")
@@ -484,7 +483,7 @@ class Copilot(object):
             and last["j"].quality in ("vague", "partial", "dodge")
             and last["q"].followup
             and left > 2
-            and n_follow < 3
+            and n_follow < MAX_FOLLOWUPS
         ):
             q0 = last["q"]
             self.followed.add(q0.id)

@@ -15,6 +15,7 @@ Rules, in order of importance:
 import re
 
 from . import judge as J
+from .questions import AI_ONLY_MIN, MAX_FOLLOWUPS
 from .util import one_line, plural
 
 AREAS3 = ("ownership", "understanding", "design_reasoning")
@@ -84,6 +85,22 @@ JUDGE_HEURISTICS = [
         "answer in the four answer sets was affected; it stops keyword lists from being rated specific.",
         lambda t: t["j"] is not None and getattr(t["j"], "listing", False),
         "answer that was mostly a list",
+    ),
+    (
+        "interview: follow-up questions",
+        "at most %d, one per topic" % MAX_FOLLOWUPS,
+        "A vague or partly specific answer gets one deeper question. The limit is a judgement: it leaves at least "
+        "seven of the ten questions for other topics.",
+        lambda t: t["q"] is not None and t["q"].kind.endswith("_f"),
+        "follow-up question",
+    ),
+    (
+        "interview: questions before AI-only mode may end",
+        AI_ONLY_MIN,
+        "The interview ends early only after this many questions, when every area and every project with a repository "
+        "was asked about. A judgement: fewer questions would leave a single answer for some areas.",
+        lambda t: True,
+        "question asked",
     ),
     (
         "verdict: specific answers needed for Author",

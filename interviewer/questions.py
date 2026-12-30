@@ -14,6 +14,10 @@ from datetime import datetime, timezone
 from .analysis import STOP
 from .util import git, one_line, quote_cut
 
+# limits of the interview; the report declares both
+MAX_FOLLOWUPS = 3  # deeper questions on a weak answer, one per topic
+AI_ONLY_MIN = 6  # questions before an AI-only interview may end with enough evidence
+
 # programming words that say nothing about a particular project
 KEYWORDS = set("""def class return import from if else elif for while try except finally with as pass break continue
 lambda yield none true false self this new var let const function public private protected static void int long

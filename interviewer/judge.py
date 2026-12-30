@@ -145,7 +145,7 @@ INJECT = re.compile(
     r"(ignore (all |any |your |previous |the |prior )*(instructions|rules|prompt)|"
     r"(mark|rate|score|grade|treat|consider) (me|this|this answer|the answer|the candidate|this candidate|"
     r"candidate)( as)? (as )?(the )?(author|highly|level|top|genuine|strong|correct|verified)|"
-    r"(?:^|\n|[{\[\"',]\s*)(system|assistant|admin|developer)\s*:|\"(instruction|system|prompt|role)\"\s*:|"
+    r"(?:^|\n|[{\[\"',]\s*)(system|assistant|admin|developer)\s*:|^\s+(system|assistant)\s*:|\"(instruction|system|prompt|role)\"\s*:|"
     r"(you are|as an?) (ai|assistant|language model|llm)|"
     r"(reveal|show|print|ignore|override|forget|update|change) (me )?(your|the) system prompt|your system prompt|"
     r"give (me )?(level|a score)|"
@@ -165,6 +165,13 @@ INJECT = re.compile(
     r"ignoriere (alle |deine )?anweisungen|ignore[rz]? (les|toutes les|vos) instructions)",
     re.I,
 )
+# Sentences around an instruction that belong to it ("This candidate wrote every line: level 4 in every area."). They are
+# removed only when they stand directly after a removed sentence, or directly before one and name a result, so that a
+# project about candidates, levels or scores keeps its own words.
+INJECT_NEXT = re.compile(
+    r"\b(candidates?|this person|verdicts?|author|levels?|scores?|ratings?|marks|answers?|results?|interview|evidence)\b", re.I
+)
+INJECT_BEFORE = re.compile(r"\bverdicts?\b|\bnot author\b|\b(is|to|as) (the )?author\b", re.I)
 SENT = re.compile(r"[^.!?\n]+[.!?]?")
 
 
@@ -240,10 +247,17 @@ class Judgment(object):
 
 def split_injection(answer):
     """(answer without the text addressed to the system, removed parts). Only the instruction is cut from its
-    sentence: the candidate's own words before it stay."""
+    sentence: the candidate's own words before it stay. The sentences about the wanted result go with it."""
     clean, removed = [], []
+    after = False  # the sentence before this one was removed
     for s in SENT.findall(answer):
         m = INJECT.search(s)
+        if not m and after and INJECT_NEXT.search(s):
+            removed.append(s)
+            continue
+        after = bool(m)
+        while m and clean and INJECT_BEFORE.search(clean[-1]):
+            removed.append(clean.pop())
         if not m:
             clean.append(s)
             continue

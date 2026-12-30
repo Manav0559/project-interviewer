@@ -54,6 +54,8 @@ They print numbers to compare with [doc/eval/RESULTS.md](doc/eval/RESULTS.md); e
 | `tests/eval_what_failed.py` | a follow-up about failed attempts, for authors and readers: tried and not adopted |
 | `tests/eval_claims.py` | resume claims with small repositories that do or do not support them |
 | `tests/eval_rank.py` | ranking rules on realistic reports |
+| `tests/eval_rank_pool.py v16` | ranking of the four roles, for one candidate and across candidates |
+| `tests/eval_trust_full.py v16` | hidden instructions in every repository and every answer, for all four roles (about a minute) |
 | `tests/eval_robust.py` | odd resume layouts, a large repository, hostile answers |
 | `tests/eval_personas.py` | simulated candidates (`tests/personas.py`) over all samples |
 | `tests/edge/make_edge.py` | builds 23 odd-input candidates for the harness; answer scripts beside it |

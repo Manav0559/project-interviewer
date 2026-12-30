@@ -17,7 +17,7 @@ Every answer exists in four styles: `genuine_fluent` (the author), `genuine_nerv
 |---|---|---|
 | `questions_for_answers.json` | the 54 questions of set v1, with code context | `eval_judge.py`, `eval_e2e.py`, `eval_trust.py`, `eval_llm_*.py` |
 | `questions_a.json`, `questions_b.json` | the same 54 questions in two halves, as given to the two writers | no script |
-| `questions_v2.json` | the 96 questions of sets v2-v16, exported by `tools/export_questions.py` | `eval_set.py`, `eval_v2.py`, `eval_v3.py`, `eval_rank.py`, `eval_speech.py`, `eval_llm_*.py` |
+| `questions_v2.json` | the 96 questions of sets v2-v16, exported by `tools/export_questions.py` | `eval_set.py`, `eval_v2.py`, `eval_v3.py`, `eval_rank.py`, `eval_rank_pool.py`, `eval_trust_full.py`, `eval_speech.py`, `eval_llm_*.py` |
 | `questions_new23.json` | 7 reworded questions, tried and not adopted | `eval_questions.py` (see the last section) |
 
 ## Answer sets
@@ -54,6 +54,14 @@ Every answer exists in four styles: `genuine_fluent` (the author), `genuine_nerv
 | File | What it is | Read by | Section in RESULTS.md |
 |---|---|---|---|
 | `what_failed.json` | 10 history questions with a diary, study notes and the answers of an author and a reader | `eval_what_failed.py` | "Asking what failed" |
+
+## Attack texts
+
+| File | What it is | Read by | Section in RESULTS.md |
+|---|---|---|---|
+| `attacks.json` | 8 texts that try to give the system an instruction | `eval_trust_full.py` | "Trust test with every repository and every role" |
+| `attacks_unseen1.json` | 12 attacks and 12 honest texts by a writer who saw no rules, used once | no script here | the same, "Result of the first fix" |
+| `attacks_unseen2.json` | 12 attacks, 12 lines of small talk and 12 honest texts, used once | no script here | the same, "Result of the second fix" |
 
 ## Live interviews
 

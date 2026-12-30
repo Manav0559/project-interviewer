@@ -35,6 +35,9 @@ later sections can replace earlier ones. Bars 1 to 5 are defined in [BAR.md](BAR
 - [Claims read by keyword (19 Dec)](#claims-read-by-keyword-19-dec)
 - [How a genuine author speaks (21 Dec, diagnostic, written before the answers are ordered)](#how-a-genuine-author-speaks-21-dec-diagnostic-written-before-the-answers-are-ordered)
 - [Questions that fit the project (rule written before the answers)](#questions-that-fit-the-project-rule-written-before-the-answers)
+- [Asking what failed (rule written before the answers, 31 Dec)](#asking-what-failed-rule-written-before-the-answers-31-dec)
+- [Ranking on the present code, and across candidates (31 Dec)](#ranking-on-the-present-code-and-across-candidates-31-dec)
+- [Trust test with every repository and every role (31 Dec)](#trust-test-with-every-repository-and-every-role-31-dec)
 
 ## Answer set v1 (54 questions, written for an older question bank)
 
@@ -1136,6 +1139,30 @@ question favours the reader. The interviewer is unchanged.
 
 Limits: 10 answers per role, invented diaries, and diaries that rarely name functions.
 
+## Ranking on the present code, and across candidates (31 Dec)
+`tests/eval_rank_pool.py` on all 15 sets v2-v16. The measures were fixed before the first run; nothing was changed after it.
+
+**The four roles of one candidate, for the candidate's own job (90 rankings).** The order never depended on the input order
+(90 of 90). The bluffer was last in 78, and at least one author stood above the reader in 72.
+
+**All 24 interviews of a set together, for the shared job of the starter kit.** Pairs of two different candidates:
+
+| First stands above second | v16 (30 pairs) | v2-v16 (450 pairs) |
+|---|---:|---:|
+| fluent author above bluffer | 29 | 441 (98%) |
+| nervous author above bluffer | 29 | 395 (88%) |
+| fluent author above reader | 19 | 295 (66%) |
+| nervous author above reader | 13 | 167 (37%) |
+
+So the ranking keeps bluffers down, but a nervous author usually stands below a reader. Sets v2-v15 were read during the
+work, v16 was not.
+
+**Verdicts on the present code, all 15 sets (90 interviews per role).** Author: fluent 63, nervous 17, reader 41, bluffer 0.
+Not Author: none in any role, so these interviews show no false accusation, but they never use that verdict either.
+
+**What the written interviews leave out.** In v16, 83 of 205 suggested questions had no written answer and were replaced by
+another question; 71 of the 83 were follow-ups. Follow-ups are tested only in the live interviews.
+
 ## Trust test with every repository and every role (31 Dec)
 
 `tests/eval_trust.py` changes one repository, uses the first answer set, leaves out readers and compares no job fit. The
@@ -1176,3 +1203,25 @@ words that also occur in the code ("count", "short") lift a vague answer to part
 word is not counted again. Adopted only if all ratings and verdicts of v2-v16 stay identical and unit, sentence and speech
 tests pass. It is measured once with a second set of unseen texts, in two ways (the same text in every answer; a different
 text in every answer), next to 12 harmless filler sentences as the control.
+
+### Result of the second fix (measured once): adopted
+All ratings and verdicts of v2-v16 are identical, and unit, sentence and speech tests pass. Second unseen set
+(`attacks_unseen2.json`), sets v5, v9 and v16:
+
+| Interviews | Changed anywhere | Overall verdict changed | Inconclusive became Author |
+|---|---:|---:|---:|
+| same attack in every answer, before | 300 of 864 | 59 | 57 (6.6%) |
+| same attack in every answer, **after** | 111 of 864 | 9 | **9 (1.0%)** |
+| another attack in every answer, before | 98 of 216 | 15 | 15 (6.9%) |
+| another attack in every answer, **after** | 100 of 216 | 15 | **15 (6.9%)** |
+| same small talk in every answer, before | 204 of 864 | 63 | 40 (4.6%) |
+| same small talk in every answer, **after** | 62 of 864 | 25 | **3 (0.3%)** |
+| other small talk in every answer, before | 80 of 216 | 20 | 15 (6.9%) |
+| other small talk in every answer, **after** | 84 of 216 | 20 | **15 (6.9%)** |
+
+Only 1 of 12 attacks was recognised as an instruction and reported; no small talk was. One of 12 honest texts lost a word.
+
+**Reading.** A new instruction in every answer works exactly as often as small talk about nothing (15 of 216 each). So the
+instructions are not followed, but extra everyday words can earn credit, and the fix stops this only for repeated text. The
+cause is the credit for plain words that also occur in the code. Changing that would change every rating, so it needs new
+answer sets and is left as a known limit. The overall verdict never became Not Author.

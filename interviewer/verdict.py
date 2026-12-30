@@ -112,6 +112,14 @@ JUDGE_HEURISTICS = [
         "specific answer",
     ),
     (
+        "verdict: answers without specifics allowed for Author",
+        "not more than the specific and partly specific answers about the project",
+        "Some weak answers are normal under stress, so they do not block Author while the good ones are at least as "
+        "many. A judgement, not a measured number.",
+        lambda t: _q(t, "vague", "none", "dodge"),
+        "answer without specifics",
+    ),
+    (
         "verdict: answers about the project needed for Author",
         MIN_PROJECT_ANSWERS,
         "A project is Author only after at least two answers about it (job-fit answers not counted): on independently "

@@ -73,7 +73,8 @@ H = {
         2,
         "In a project with other committers, a claimed feature is contradicted when at least two commits by other "
         "people each name two or more of its specific words and no commit of the candidate's names two (checked only "
-        "when the candidate has commits of their own there).",
+        "when the candidate has commits of their own there). A commit counts only when the candidate wrote under 20% "
+        "of the lines of every file it changed.",
     ),
     "early_start_months": (
         6,
@@ -1066,7 +1067,21 @@ class ProjectAnalysis(object):
                     365 if unit.lower().startswith("year") else 30 if unit.lower().startswith("month") else 7
                 )
                 have = (self.facts.commits[-1].adate - self.facts.commits[0].adate) / 86400.0
-                if have < need_days * H["span_ratio"][0]:
+                short = have < need_days * H["span_ratio"][0]
+                ok = have >= need_days * H["duration_verified"][0]
+                self.heuristics.append(
+                    Heuristic(
+                        "%s: history span as a share of a duration claim (%d %s)" % (repo, n, unit),
+                        round(have / float(need_days), 3),
+                        "span_ratio" if short else "duration_verified",
+                        (
+                            "the history contradicts the duration"
+                            if short
+                            else "the history backs the duration" if ok else "the history covers only part of it"
+                        ),
+                    )
+                )
+                if short:
                     c0, c1 = self.facts.commits[0], self.facts.commits[-1]
                     results.append(
                         (
@@ -1078,15 +1093,6 @@ class ProjectAnalysis(object):
                     )
                 else:
                     c0, c1 = self.facts.commits[0], self.facts.commits[-1]
-                    ok = have >= need_days * H["duration_verified"][0]
-                    self.heuristics.append(
-                        Heuristic(
-                            "%s: history span as a share of a duration claim (%d %s)" % (repo, n, unit),
-                            round(have / float(need_days), 3),
-                            "duration_verified",
-                            "the history backs the duration" if ok else "the history covers only part of it",
-                        )
-                    )
                     results.append(
                         (
                             "verified" if ok else "unverifiable",

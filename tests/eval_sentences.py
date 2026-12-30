@@ -21,7 +21,7 @@ for w in ("B", "A"):
     for kind in ("honest", "admission"):
         xs = [r["text"] for r in rows if r["writer"] == w and r["kind"] == kind]
         hit = [x for x in xs if disowns(x)]
-        print("%-8s %-10s counted as disowning: %d of %d" % (w, kind, len(hit), len(xs)))
+        print("model %s  %-10s counted as disowning: %d of %d" % (w, kind, len(hit), len(xs)))
         if "show" in sys.argv:
             for x in (hit if kind == "honest" else [x for x in xs if x not in hit]):
                 print("     ", "FALSE" if kind == "honest" else "missed", "|", x)

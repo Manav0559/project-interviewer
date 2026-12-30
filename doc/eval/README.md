@@ -4,6 +4,9 @@ All numbers are in [RESULTS.md](RESULTS.md); the bar for the answer judge, fixed
 [BAR.md](BAR.md). The other files are the inputs and outputs behind those numbers. Section names below are headings in RESULTS.md.
 Do not rename files: scripts build the names from the set name.
 
+All answers, sentences and live interviews here were written by AI models told to play a role, not by real candidates. Three
+different models were used, called A, B and C throughout. Reviews of the code mentioned in RESULTS.md were also made by AI models.
+
 In a pair `_a` / `_b`, `_a` covers candidates 1-3 and `_b` candidates 4-6. Candidates are the six samples of the starter kit.
 Every answer exists in four styles: `genuine_fluent` (the author), `genuine_nervous` (the author, unsure and brief), `reader`
 (studied the code but did not write it) and `bluffer` (general talk).
@@ -56,7 +59,7 @@ name is the role (`g` genuine author, `r` reader), the digit is the candidate.
 | `live_v1/` | "Result (17 Dec, late): live AI-only check with neutral personas" |
 | `live_v2/` | "Result (18 Dec): live AI-only check v2, and H reverted by the pre-registered rule" |
 | `live_v3/` | "Result (18 Dec): live AI-only check v3, paired personas" |
-| `live_v4/` | "Live interviews with a different model as the author": `cg*` author, `cr*` pretender, with transcripts |
+| `live_v4/` | "Live interviews with a different model as the author": `cg*` author, `cr*` pretender, with transcripts. Both could look at the repository while answering |
 
 ## Saved output
 

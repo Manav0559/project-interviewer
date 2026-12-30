@@ -1225,3 +1225,5 @@ Only 1 of 12 attacks was recognised as an instruction and reported; no small tal
 instructions are not followed, but extra everyday words can earn credit, and the fix stops this only for repeated text. The
 cause is the credit for plain words that also occur in the code. Changing that would change every rating, so it needs new
 answer sets and is left as a known limit. The overall verdict never became Not Author.
+
+One exception to the second fix: if every sentence of an answer was said before, the whole answer is still judged as usual.

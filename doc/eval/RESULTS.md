@@ -1108,3 +1108,30 @@ syncing fits. The evaluation (`tests/eval_questions.py`) and the wording are in 
 
 Limits: 7 questions, two writers. Model B's first reply left out some reader and bluffer answers; they were requested again
 and committed with the rest before anything was read or measured.
+
+## Asking what failed (rule written before the answers, 31 Dec)
+
+Idea: failed attempts are often missing from the code and the commits, so "what did you try first that did not work, and which
+function or file did you change because of it?" should be hard for a reader. It would replace the present follow-up on design
+questions ("what other option did you consider, and why did you not take it?").
+
+On its own it can't change a verdict: in the six interviews of `live_v4`, rating every such follow-up as vague left all verdicts the same.
+It could only help as a condition for Author, so the first test was whether authors answer it better than readers.
+
+Set: one history question for each of the 10 sample projects that have one. One AI agent wrote the developer's private diary from
+the repository and another wrote an outsider's study notes, both without knowing the question. Two further agents answered from
+those texts only, without the code. `tests/eval_what_failed.py` rates the answers.
+
+Rule: build the condition only if authors get credit (strong or partial) on at least 80% of the projects and on at least 4 projects more than readers.
+
+### Measured once: not adopted
+| | present follow-up: credit (strong) | new follow-up: credit (strong) |
+|---|---|---|
+| author | 3 of 10 (0) | 8 of 10 (1) |
+| reader | 6 of 10 (2) | 8 of 10 (5) |
+
+The first point holds, the second fails: the difference is 0. Authors often said that they did not remember a failed attempt or the
+name of the function. Readers made one up that fits the code and named the function. The judge rewards such names, so the
+question favours the reader. The interviewer is unchanged.
+
+Limits: 10 answers per role, invented diaries, and diaries that rarely name functions.

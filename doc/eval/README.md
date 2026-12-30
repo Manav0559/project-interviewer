@@ -49,6 +49,12 @@ Every answer exists in four styles: `genuine_fluent` (the author), `genuine_nerv
 | `count_cases.json` | 56 claims about the number of tests | `CASES=count_cases.json eval_claims.py` | "True test counts reported as contradicted" |
 | `context_cases.json` | 65 claims that name a technology, partly only in passing | `CASES=context_cases.json eval_claims.py` | "Claims read by keyword" |
 
+## A question that was tried and not adopted
+
+| File | What it is | Read by | Section in RESULTS.md |
+|---|---|---|---|
+| `what_failed.json` | 10 history questions with a diary, study notes and the answers of an author and a reader | `eval_what_failed.py` | "Asking what failed" |
+
 ## Live interviews
 
 Reports of whole AI-only interviews, answered turn by turn through `tools/live_interview.py`. No script reads them. The letter in a file

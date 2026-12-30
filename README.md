@@ -51,6 +51,7 @@ They print numbers to compare with [doc/eval/RESULTS.md](doc/eval/RESULTS.md); e
 | `tests/eval_e2e.py` | whole interviews on set v1 with exactly the questions its answers were written for |
 | `tests/eval_speech.py` | the same genuine answers in four ways of speaking |
 | `tests/eval_sentences.py` | honest sentences and admissions against the pattern for disowning the work |
+| `tests/eval_what_failed.py` | a follow-up about failed attempts, for authors and readers: tried and not adopted |
 | `tests/eval_claims.py` | resume claims with small repositories that do or do not support them |
 | `tests/eval_rank.py` | ranking rules on realistic reports |
 | `tests/eval_robust.py` | odd resume layouts, a large repository, hostile answers |

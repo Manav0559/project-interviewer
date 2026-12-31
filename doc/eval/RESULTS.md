@@ -1,6 +1,4 @@
-# Raw evaluation results (data only)
-
-Measured 2026-12-06 02:46, commit fe5461e.
+# Evaluation results
 
 Which file holds which data: [README.md](README.md). The sections are in the order of measurement; each result names the commit it was measured on, and
 later sections can replace earlier ones. Bars 1 to 5 are defined in [BAR.md](BAR.md).
@@ -27,7 +25,7 @@ later sections can replace earlier ones. Bars 1 to 5 are defined in [BAR.md](BAR
 - [Result (18 Dec): live AI-only check v2, and H reverted by the pre-registered rule](#result-18-dec-live-ai-only-check-v2-and-h-reverted-by-the-pre-registered-rule)
 - [Ranking check (18 Dec)](#ranking-check-18-dec)
 - [Robustness sweep on the committed tree (18 Dec)](#robustness-sweep-on-the-committed-tree-18-dec)
-- [Change log after the freeze was lifted (18 Dec, user request)](#change-log-after-the-freeze-was-lifted-18-dec-user-request)
+- [Change log (18 Dec)](#change-log-18-dec)
 - [Result (18 Dec): live AI-only check v3, paired personas](#result-18-dec-live-ai-only-check-v3-paired-personas)
 - [Unlinked accounts and honest sentences (19 Dec)](#unlinked-accounts-and-honest-sentences-19-dec)
 - [True claims reported as contradicted (19 Dec)](#true-claims-reported-as-contradicted-19-dec)
@@ -40,6 +38,8 @@ later sections can replace earlier ones. Bars 1 to 5 are defined in [BAR.md](BAR
 - [Trust test with every repository and every role (31 Dec)](#trust-test-with-every-repository-and-every-role-31-dec)
 
 ## Answer set v1 (54 questions, written for an older question bank)
+
+Measured on 6 Dec, commit fe5461e.
 
 Used for tuning on all six candidates: the planned held-out split (candidates 4-6) was looked at during tuning, so these numbers are tuning-set numbers, not held-out ones.
 
@@ -514,7 +514,7 @@ Known limit: in a resume with no heading after the projects section, an inline l
 is read as a second project. In the ten real resumes tested (six sample, four public) every such line sits under its
 own heading and all projects parse correctly, so this is recorded, not changed.
 
-## Change log after the freeze was lifted (18 Dec, user request)
+## Change log (18 Dec)
 Each change: own commit, full gate (units, answer sets v2-v7, trust, harness 18, clean-tree Docker build, ten
 odd-input candidates in that image), before/after below.
 
@@ -828,18 +828,18 @@ no Not Author). Ranking does not read claim statuses (ranking.py uses verdicts, 
 claim check changes no ranking.
 
 ### Pre-registered (18 Dec), before answer set v15 is opened
-v15: the v10 prompt, written by model A, committed unread. Its one purpose: a second model A measurement of the freeze
+v15: the v10 prompt, written by model A, committed unread. Its one purpose: a second model A measurement of the frozen
 head (judging code unchanged since 964081c), to see whether fluent authors reaching Author 1 of 6 on v14 is stable.
 Nothing is tuned on it; a genuine author judged Not Author would be a hard-rule bug.
 
 ### Measured once on v15 (writer model A, unread until now)
-The freeze head on v15: 16 of 24 correct; bars 67.7, 56.2, 12.0, 0.0, 4.2%; no genuine author judged Not Author.
+The frozen head on v15: 16 of 24 correct; bars 67.7, 56.2, 12.0, 0.0, 4.2%; no genuine author judged Not Author.
 Verdicts: fluent authors reach Author 5 of 6, nervous 2 of 6, readers a false Author 3 of 6, bluffers 0 of 6, the
 same picture as the model B sets. v14's "fluent authors 1 of 6" was not stable: it came from one writing run in which
 the "authors" never saw the code. Across five fresh sets from two writers (v11-v15) no genuine author was judged Not
 Author and no bluffer reached Author.
 
-### Live interviews with a different model as the author (18 Dec, freeze head)
+### Live interviews with a different model as the author (18 Dec)
 Three AI-only interviews driven turn by turn by tools/live_interview.py, with model B (not model C) playing the
 genuine author of candidates 1, 3 and 6, working in a folder holding only that candidate's repositories (never this
 code; its tool use was not logged, so which files or history it read is not known, though its answers name details
@@ -942,7 +942,7 @@ conditions. This is an extra attempt and is reported as one.
 | of the 14 found before | 14 | 12 (86%) |
 
 The first condition holds, the second (at least 90% kept) does not. **Not adopted**, and no further set: the disowning pattern
-stays as in 9715fa2. The measured alternative is kept on the branch disowning-pattern-option.
+stays as in 9715fa2. The measured alternative is commit 3a60acb.
 
 **Adopted on its own: only an answer that disowns the work can lead to Not Author** (verdict.py). Edge candidates with
 vague answers: e20 (user@DESKTOP), e21 (nickname account), e22 (root@localhost), e23 (one bulk commit, overclaimed

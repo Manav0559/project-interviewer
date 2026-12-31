@@ -17,7 +17,7 @@ Every answer exists in four styles: `genuine_fluent` (the author), `genuine_nerv
 |---|---|---|
 | `questions_for_answers.json` | the 54 questions of set v1, with code context | `eval_judge.py`, `eval_e2e.py`, `eval_trust.py`, `eval_llm_*.py` |
 | `questions_a.json`, `questions_b.json` | the same 54 questions in two halves, as given to the two writers | no script |
-| `questions_v2.json` | the 96 questions of sets v2-v16, exported by `tools/export_questions.py` | `eval_set.py`, `eval_v2.py`, `eval_v3.py`, `eval_rank.py`, `eval_rank_pool.py`, `eval_trust_full.py`, `eval_speech.py`, `eval_llm_*.py` |
+| `questions_v2.json` | the 96 questions of sets v2-v16, exported by `tools/export_questions.py` | `eval_set.py`, `eval_rank.py`, `eval_rank_pool.py`, `eval_trust_full.py`, `eval_speech.py`, `eval_llm_*.py` |
 | `questions_new23.json` | 7 reworded questions, tried and not adopted | `eval_questions.py` (see the last section) |
 
 ## Answer sets
@@ -27,8 +27,8 @@ Every answer exists in four styles: `genuine_fluent` (the author), `genuine_nerv
 | File (`_a`, `_b`) | Section in RESULTS.md | Also read by |
 |---|---|---|
 | `answers_*.json` (no number: set v1) | "Answer set v1", "Trust" | `eval_judge.py`, `eval_e2e.py`, `eval_trust.py`, `eval_llm_*.py` (not `eval_set.py`) |
-| `answers_v2_*.json` | "Answer set v2" | `eval_v2.py`, `eval_rank.py`, `eval_llm_*.py` |
-| `answers_v3_*.json` | "Answer set v3" | `eval_v3.py`, `eval_llm_*.py` |
+| `answers_v2_*.json` | "Answer set v2" | `eval_rank.py`, `eval_llm_*.py` |
+| `answers_v3_*.json` | "Answer set v3" | `eval_llm_*.py` |
 | `answers_v4_*.json` | "Answer set v4" | |
 | `answers_v5_*.json` | "Verdict change D+E measured once on blind set v5" | |
 | `answers_v6_*.json` | "Pre-registered (17 Dec): H", "Ranking check" | |
@@ -43,8 +43,8 @@ Every answer exists in four styles: `genuine_fluent` (the author), `genuine_nerv
 | File | What it is | Read by | Section in RESULTS.md |
 |---|---|---|---|
 | `sentences.json` | 142 honest sentences, 96 admissions; half for design, half kept unread | `eval_sentences.py` | "Result on the unread half" |
-| `sentences2.json` | 200 honest sentences, 60 admissions | no script here | "Result on the larger set" |
-| `sentences3.json` | 170 honest sentences, 101 admissions | no script here | "Result on the third set" |
+| `sentences2.json` | 200 honest sentences, 60 admissions | `eval_sentences.py test2` | "Result on the larger set" |
+| `sentences3.json` | 170 honest sentences, 101 admissions | `eval_sentences.py test3` | "Result on the third set" |
 | `claim_cases.json` | 69 technology claims with small repositories | `eval_claims.py` | "True claims reported as contradicted" |
 | `count_cases.json` | 56 claims about the number of tests | `CASES=count_cases.json eval_claims.py` | "True test counts reported as contradicted" |
 | `context_cases.json` | 65 claims that name a technology, partly only in passing | `CASES=context_cases.json eval_claims.py` | "Claims read by keyword" |
@@ -86,4 +86,5 @@ name is the role (`g` genuine author, `r` reader), the digit is the candidate.
 
 - `tests/eval_questions.py`, which measured `answers_new23_*.json`: `git show c47ff8e:tests/eval_questions.py`. It needs the question
   wording of that commit, which was not adopted.
-- Scripts for `sentences2.json` and `sentences3.json` were not committed. The data has the same fields as `sentences.json`.
+- `tests/eval_v2.py` and `tests/eval_v3.py`, the first versions of `tests/eval_set.py`, which RESULTS.md names for sets v2 and v3:
+  `git show e7428d4:tests/eval_v2.py`.

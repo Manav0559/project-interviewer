@@ -7,7 +7,12 @@ candidates, so the pool mixes strong and weak interviews. The reports are then r
 Inconclusive before Not Author; the same input gives the same output; padding a report with fluent text moves nobody.
 Uses answer set v2 (a tuning set), so it checks rules and does not measure quality.
 """
-import json, os, re, sys
+
+import json
+import os
+import re
+import sys
+
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else HERE
 sys.path[:0] = [os.path.join(HERE, "tests"), ROOT]
@@ -58,8 +63,15 @@ by = {r["candidate"]: r["report"] for r in reports}
 order = [x["candidate"] for x in out["ranking"]]
 for pos, x in enumerate(out["ranking"], 1):
     r = by[x["candidate"]]
-    print(pos, x["candidate"], STYLES[cands.index(x["candidate"]) % 4], r["verdict"],
-          [j.get("level") for j in r.get("job_fit", [])], "|", x["reason"][:150])
+    print(
+        pos,
+        x["candidate"],
+        STYLES[cands.index(x["candidate"]) % 4],
+        r["verdict"],
+        [j.get("level") for j in r.get("job_fit", [])],
+        "|",
+        x["reason"][:150],
+    )
 V = {"Author": 2, "Inconclusive": 1, "Not Author": 0}
 vs = [V[by[c]["verdict"]] for c in order]
 print("verdict order respected:", vs == sorted(vs, reverse=True))

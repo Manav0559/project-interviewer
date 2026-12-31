@@ -8,6 +8,7 @@ pair of two DIFFERENT candidates it counts how often the first role stands above
 Interviews follow eval_set.py: nine turns, a suggestion without a written answer is replaced by a written question. The
 number of replaced suggestions and of follow-ups among them is printed. Results are in doc/eval/RESULTS.md.
 """
+
 import os
 import random
 import sys
@@ -58,7 +59,10 @@ for cid in cands:
 print(SET, "questions %(questions)d, replaced %(replaced)d, of these follow-ups %(follow_ups)d" % count)
 for st in STYLES:
     print(" ", st, {v: verdicts[st].count(v) for v in ("Author", "Inconclusive", "Not Author")})
-print("  own job: same order %d, bluffer last %d, an author above the reader %d, of %d" % (stable, last, above, len(cands)))
+print(
+    "  own job: same order %d, bluffer last %d, an author above the reader %d, of %d"
+    % (stable, last, above, len(cands))
+)
 
 jd = os.path.join(KIT, "ranking", "job_description.md")
 pool = [{"candidate": "%s/%s" % (c, st), "report": interview(c, st, jd)} for c in cands for st in STYLES]

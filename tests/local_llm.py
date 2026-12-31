@@ -11,7 +11,7 @@ Decoding is greedy, so the same inputs give the same output.
 import json
 import re
 
-from .util import normalize
+from interviewer.util import normalize
 
 PROMPT = """You check a candidate's interview answer against the code of their own project.
 

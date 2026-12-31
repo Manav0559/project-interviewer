@@ -5,10 +5,15 @@
 Copilot mode, all six sample candidates, four styles. Each line shows per style the overall verdict, [the verdict of
 each project] and the levels for ownership, understanding and design reasoning.
 """
-import json, os, sys
+
+import json
+import os
+import sys
+
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
 from load import start_args
 from interviewer.copilot import Copilot
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ans = {}
 for part in ("a", "b"):
@@ -28,7 +33,10 @@ for i in range(1, 7):
             cp.asked(x["question"])
             cp.record(ans[x["id"]][style])
         r = cp.report()
-        line.append("%s:%s[%s]" % (style.split("_")[-1][:5], r["verdict"][:6],
-                                   "".join(p["verdict"][0] for p in r["projects"])))
-        line[-1] += "/" + "".join(str(r["skills"][a]["level"] or "-") for a in ("ownership", "understanding", "design_reasoning"))
+        line.append(
+            "%s:%s[%s]" % (style.split("_")[-1][:5], r["verdict"][:6], "".join(p["verdict"][0] for p in r["projects"]))
+        )
+        line[-1] += "/" + "".join(
+            str(r["skills"][a]["level"] or "-") for a in ("ownership", "understanding", "design_reasoning")
+        )
     print(cid[-2:], "  ".join(line))

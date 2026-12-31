@@ -2,7 +2,12 @@
 
 The kit is read from KIT_DIR or ./kit. The repositories are cloned once into _cands/ (ignored by git).
 """
-import json, os, re, subprocess
+
+import json
+import os
+import re
+import subprocess
+
 KIT = os.environ.get("KIT_DIR") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "kit")
 CANDS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_cands")
 
@@ -23,9 +28,13 @@ def start_args(cid, jd=None, mode="copilot"):
         ro = e.pop("run_output", None)
         e["run_output_path"] = os.path.join(d, ro) if ro else None
         builds.append(e)
-    return dict(resume={"pdf_path": os.path.join(d, "resume.pdf"), "text_path": os.path.join(d, "resume.txt")},
-                repos=repos, job_description={"path": jd or os.path.join(d, "job_description.md")},
-                build_results=builds, mode=mode)
+    return dict(
+        resume={"pdf_path": os.path.join(d, "resume.pdf"), "text_path": os.path.join(d, "resume.txt")},
+        repos=repos,
+        job_description={"path": jd or os.path.join(d, "job_description.md")},
+        build_results=builds,
+        mode=mode,
+    )
 
 
 def answer_set(name):

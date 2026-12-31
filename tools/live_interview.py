@@ -6,10 +6,15 @@
 SESSION is any name. SESSION.pkl and, at the end, SESSION_report.json are written to LIVE_DIR (default
 /tmp/live_interview). The live checks in doc/eval/RESULTS.md were run with this script.
 """
-import json, os, pickle, sys
+
+import json
+import os
+import pickle
+import sys
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT + "/tests", ROOT]
-os.chdir(ROOT)      # a relative LIVE_DIR is read from the repository root
+os.chdir(ROOT)  # a relative LIVE_DIR is read from the repository root
 from load import start_args
 from interviewer.copilot import Copilot
 

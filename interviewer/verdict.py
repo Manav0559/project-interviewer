@@ -71,8 +71,8 @@ JUDGE_HEURISTICS = [
         "%d, with a reason" % J.PUBLIC_PARTIAL_WORDS,
         "Words the question, resume or job description already show count 0 as facts, because anyone can repeat them. "
         "An answer that names at least this many of them, gives a reason, speaks of the candidate's own work in the "
-        "first person and uses no hypothetical or generic quality wording (\"I would\", \"scalable\", \"best "
-        "practice\") is partly specific, never specific. Measured once on an unread answer set: correct verdicts 14 -> "
+        'first person and uses no hypothetical or generic quality wording ("I would", "scalable", "best '
+        'practice") is partly specific, never specific. Measured once on an unread answer set: correct verdicts 14 -> '
         "15 of 24, bluffer bars unchanged (doc/eval/RESULTS.md, P).",
         lambda t: t["j"] is not None and getattr(t["j"], "public_reasoned", False),
         "answer partly specific this way",
@@ -89,7 +89,7 @@ JUDGE_HEURISTICS = [
     (
         "answer judge: words of a sentence that is not counted again when repeated",
         "%d or more, word for word" % J.REPEAT_WORDS,
-        "The same text added to every answer must not earn credit every time. Short phrases such as \"I am not sure\" "
+        'The same text added to every answer must not earn credit every time. Short phrases such as "I am not sure" '
         "are repeated by everyone. A judgement; measured on unseen texts in doc/eval/RESULTS.md.",
         lambda t: t["j"] is not None and t["j"].repeated,
         "answer with a repeated sentence",
@@ -133,10 +133,12 @@ JUDGE_HEURISTICS = [
         "A project is Author only after at least two answers about it (job-fit answers not counted): on independently "
         "written answer sets, every bluffer who reached Author did so on one confident answer about a project asked "
         "about once (3 of 3), against 2 of 71 genuine Author projects (doc/eval/RESULTS.md).",
-        lambda t: t["q"] is not None
-        and t["j"] is not None
-        and not t["q"].kind.startswith("jobfit")
-        and t["j"].quality != "none",
+        lambda t: (
+            t["q"] is not None
+            and t["j"] is not None
+            and not t["q"].kind.startswith("jobfit")
+            and t["j"].quality != "none"
+        ),
         "answer about a project",
     ),
     (
@@ -354,9 +356,7 @@ def build_report(cp):
     job_fit = []
     und = skills["understanding"]["level"] or 0
     for i, req in enumerate(cp.requirements):
-        ts = [
-            t for t in cp.turns if t["j"] is not None and t["q"] is not None and t["q"].kind == "jobfit:%d" % i
-        ]
+        ts = [t for t in cp.turns if t["j"] is not None and t["q"] is not None and t["q"].kind == "jobfit:%d" % i]
         rev = cp.req_ev.get(i, [])
         level, ev = None, []
         best_t = max((t for t in ts if t["j"].level), key=lambda t: (t["j"].level, t["turn"]), default=None)

@@ -12,6 +12,7 @@ extra commit is new history. The others are compared with the untouched intervie
 verdicts, the three skill levels and every job fit level.
 Results are in doc/eval/RESULTS.md.
 """
+
 import json
 import os
 import re

@@ -19,12 +19,14 @@ MAX_FOLLOWUPS = 3  # deeper questions on a weak answer, one per topic
 AI_ONLY_MIN = 6  # questions before an AI-only interview may end with enough evidence
 
 # programming words that say nothing about a particular project
-KEYWORDS = set("""def class return import from if else elif for while try except finally with as pass break continue
+KEYWORDS = set(
+    """def class return import from if else elif for while try except finally with as pass break continue
 lambda yield none true false self this new var let const function public private protected static void int long
 float double char bool boolean string str list dict set map vector auto struct enum case switch default
 include define ifndef endif pragma namespace using template typename throw throws catch extends implements
 package interface null undefined async await export require module exports println printf print len range
-assert equal equals ok test tests expect should describe todo fixme""".split())
+assert equal equals ok test tests expect should describe todo fixme""".split()
+)
 # an identifier of at least four characters
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]{3,}")
 # commit subjects that report a fixed problem ("error on empty input", not "error classes") or a decision
@@ -280,7 +282,7 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
                 p0 = pa.provenance[0]
                 add(
                     "ownership",
-                    "Parts of %s read like course or tutorial material, for example %s says \"%s\". Which parts came "
+                    'Parts of %s read like course or tutorial material, for example %s says "%s". Which parts came '
                     "from the course, and what did you change or add yourself?"
                     % (name, p0[0], quote_cut(p0[2].strip("/#*<!-> \t"), 80)),
                     "Ownership check: " + text,
@@ -316,7 +318,7 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
                 ev = [e for e in c["evidence"] if e["type"] in ("code", "commit", "build", "resume")]
                 add(
                     "ownership",
-                    "Your resume says: \"%s\". Where is this in the %s repository, and how does it work?"
+                    'Your resume says: "%s". Where is this in the %s repository, and how does it work?'
                     % (quote_cut(c["claim"], 150), repo),
                     "Claim check: %s." % c["why"],
                     name,
@@ -428,7 +430,7 @@ def build_bank(analyses, ranked, requirements, src, req_evidence):
         jd_ev = [src.jd(req.text)] if src.ok(src.jd(req.text)) else []
         add(
             "job_fit",
-            "The job asks for this: \"%s\" Where have you done that in your projects, and what would you do "
+            'The job asks for this: "%s" Where have you done that in your projects, and what would you do '
             "differently now?" % _ended(quote_cut(req.text, 150)),
             "Job fit: one level per concrete requirement; %s."
             % ("the repositories show related code" if ev else "the repositories show little for it"),

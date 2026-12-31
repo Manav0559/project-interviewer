@@ -70,23 +70,35 @@ def answer(persona, cp, q, turn, rng):
         f = cp.facts.get(q.repo) if q is not None and q.repo else None
         kf = key_function(f) if f is not None else None
         names = ([kf[2]] if kf else []) + facts[:1]
-        return "It has %s which handles the main logic, and it returns the result." % " and ".join(names or ["a main function"])
+        return "It has %s which handles the main logic, and it returns the result." % " and ".join(
+            names or ["a main function"]
+        )
     if not facts:
         facts = ["the main module"]
     if persona == "genuine":
         reason = {
-            "fix": "I noticed it when a test failed on my own data; the cause was in %s, so I changed how %s is handled." % (facts[0], facts[-1]),
-            "why": "I changed it because the old way broke on some inputs, using %s instead; the cost is a bit more code in %s." % (facts[0], facts[-1]),
-            "extend": "I would add a cache in front of %s and an index on %s, because that is where the time goes now." % (facts[0], facts[-1]),
+            "fix": "I noticed it when a test failed on my own data; the cause was in %s, so I changed how %s is handled."
+            % (facts[0], facts[-1]),
+            "why": "I changed it because the old way broke on some inputs, using %s instead; the cost is a bit more code in %s."
+            % (facts[0], facts[-1]),
+            "extend": "I would add a cache in front of %s and an index on %s, because that is where the time goes now."
+            % (facts[0], facts[-1]),
             "bulk": "I wrote it locally first in %s and %s and pushed it later in one go." % (facts[0], facts[-1]),
-            "team": "My part was %s and %s; the others did the rest and we joined it through the main service." % (facts[0], facts[-1]),
+            "team": "My part was %s and %s; the others did the rest and we joined it through the main service."
+            % (facts[0], facts[-1]),
         }.get(kind.split(":")[0].rstrip("_f"), None)
         if reason:
             return reason
         return "It works through %s; %s calls %s and then the result goes back, so the data stays consistent." % (
-            ", ".join(facts[:3]), facts[0], facts[-1])
+            ", ".join(facts[:3]),
+            facts[0],
+            facts[-1],
+        )
     if persona == "nervous":
-        return "umm i think %s .. %s is where it happen, because it was breaking before" % (facts[0], " and ".join(facts[1:3]) or facts[0])
+        return "umm i think %s .. %s is where it happen, because it was breaking before" % (
+            facts[0],
+            " and ".join(facts[1:3]) or facts[0],
+        )
     raise ValueError(persona)
 
 

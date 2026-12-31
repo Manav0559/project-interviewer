@@ -5,8 +5,13 @@
 Rule and result: doc/eval/RESULTS.md, "How a genuine author speaks". Prints counts, then every answer that was read as
 disowning the work. The last line is PASS when no interview ends Not Author.
 """
-import json, os, re, sys
+
+import json
+import os
+import re
+import sys
 from collections import Counter, defaultdict
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "tests"), ROOT]
 from load import start_args
@@ -54,13 +59,15 @@ for cid in candidates:
 print("%d questions" % len(questions))
 for style in STYLES:
     c = quality[style]
-    print("  %-16s specific or partly specific %5.1f%%  %s" % (
-        style, 100.0 * (c["strong"] + c["partial"]) / len(questions), dict(c)))
+    print(
+        "  %-16s specific or partly specific %5.1f%%  %s"
+        % (style, 100.0 * (c["strong"] + c["partial"]) / len(questions), dict(c))
+    )
 
 
 def interview(cid, style, no_commits):
     cp = start(cid)
-    if no_commits:        # treat every project as if no commit were linked to the candidate
+    if no_commits:  # treat every project as if no commit were linked to the candidate
         for pa in cp.ranked:
             pa.prior = "none"
     written = {norm(q["question"]): q for q in questions if q["candidate"] == cid}

@@ -65,9 +65,6 @@ def strip_markdown(text):
 class Copilot(object):
     """The state of one interview; start() begins a new one."""
 
-    def __init__(self, llm=None):
-        self.llm = llm  # not used: no rule depends on a model
-
     # ----- start --------------------------------------------------------
     def start(self, resume, repos, job_description, build_results, mode):
         """Read the inputs, check the resume claims, build the question bank and return the brief."""
@@ -495,7 +492,9 @@ class Copilot(object):
                 % (
                     "vague"
                     if last["j"].quality == "vague"
-                    else "not specific enough" if last["j"].quality == "partial" else "not from own work"
+                    else "not specific enough"
+                    if last["j"].quality == "partial"
+                    else "not from own work"
                 ),
                 q0.project,
                 q0.repo,
@@ -786,7 +785,9 @@ class Copilot(object):
         vocab = (
             self.vocab.get(q.repo, set())
             if q and q.repo
-            else set().union(*self.vocab.values()) if self.vocab else set()
+            else set().union(*self.vocab.values())
+            if self.vocab
+            else set()
         )
         absent = self.absent.get(q.repo, {}) if q and q.repo else {}
         earlier = set().union(*(J.sentence_keys(x.get("answer")) for x in self.turns[:-1]))

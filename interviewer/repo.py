@@ -94,7 +94,7 @@ TEST_PATTERNS = (
 class Commit(object):
     """One commit: author, dates (author and committer), added and removed lines, files as (path, added, removed)."""
 
-    __slots__ = ("sha", "name", "email", "adate", "cdate", "subject", "ins", "dels", "files", "parents", "coauthors")
+    __slots__ = ("sha", "name", "email", "adate", "cdate", "subject", "ins", "files", "parents", "coauthors")
 
 
 class RepoFacts(object):
@@ -144,7 +144,7 @@ class RepoFacts(object):
                 if m:
                     c.coauthors.append((m.group(1), m.group(2).strip().lower()))
             c.subject = "\x1f".join(parts[7:])
-            c.ins = c.dels = 0
+            c.ins = 0
             c.files = []
             for line in rest.split("\n"):
                 cols = line.split("\t")
@@ -152,7 +152,6 @@ class RepoFacts(object):
                     a = int(cols[0]) if cols[0].isdigit() else 0
                     d = int(cols[1]) if cols[1].isdigit() else 0
                     c.ins += a
-                    c.dels += d
                     c.files.append((cols[2], a, d))
             commits.append(c)
         return commits
@@ -272,7 +271,7 @@ class RepoFacts(object):
         """(path, line_no, text) of the first matching lines on main, in the order of paths (default: all files)."""
         rx = re.compile(pattern, flags)
         out = []
-        for path in (paths if paths is not None else self.files):
+        for path in paths if paths is not None else self.files:
             lines = self.repo.file_lines(path)
             if not lines:
                 continue

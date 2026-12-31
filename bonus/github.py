@@ -1,22 +1,35 @@
 """Public data from GitHub's documented REST API, reduced to what the search needs before anything is kept.
 
- - Every response goes through a `reduce` function first; only its result is cached or returned. Commit and contributor
-   responses become counts, dates and commit ids, so no name or e-mail address is ever written to disk.
- - A failed request raises Failed. It is never turned into an empty answer, so no verdict rests on a failure.
- - Requests wait for the rate limit when the wait is short; otherwise OutOfRequests ends the search and the people not
-   checked yet are reported as such.
+- Every response goes through a `reduce` function first; only its result is cached or returned. Commit and contributor
+  responses become counts, dates and commit ids, so no name or e-mail address is ever written to disk.
+- A failed request raises Failed. It is never turned into an empty answer, so no verdict rests on a failure.
+- Requests wait for the rate limit when the wait is short; otherwise OutOfRequests ends the search and the people not
+  checked yet are reported as such.
 """
-import hashlib, http.client, io, json, os, re, tarfile, time, urllib.error, urllib.request
+
+import hashlib
+import http.client
+import io
+import json
+import os
+import re
+import tarfile
+import time
+import urllib.error
+import urllib.request
 
 API = "https://api.github.com"
 UA = "candidate-search/2.0 (public repository data only)"
-MAX_WAIT = 120                  # seconds
-MAX_DOWNLOAD = 40 * 2 ** 20     # compressed bytes of one repository
-MAX_UNPACKED = 150 * 2 ** 20
+MAX_WAIT = 120  # seconds
+MAX_DOWNLOAD = 40 * 2**20  # compressed bytes of one repository
+MAX_UNPACKED = 150 * 2**20
 MAX_FILE = 300 * 1024
-KEEP_DAYS = 7                   # cached answers are deleted after this
-TEXT = re.compile(r"\.(py|ipynb|jsx?|mjs|cjs|tsx?|vue|svelte|go|java|kts?|scala|rs|rb|php|cs|c|cc|cpp|cxx|h|hpp|cu|cuh|swift|dart|exs?|hs|jl|r|"
-                  r"sh|bash|sql|prisma|tf|ya?ml|toml|properties|html?|css|scss|sass|less)$|(^|/)([\w.-]+\.)?(Dockerfile|Jenkinsfile)(\.[\w.-]+)?$", re.I)
+KEEP_DAYS = 7  # cached answers are deleted after this
+TEXT = re.compile(
+    r"\.(py|ipynb|jsx?|mjs|cjs|tsx?|vue|svelte|go|java|kts?|scala|rs|rb|php|cs|c|cc|cpp|cxx|h|hpp|cu|cuh|swift|dart|exs?|hs|jl|r|"
+    r"sh|bash|sql|prisma|tf|ya?ml|toml|properties|html?|css|scss|sass|less)$|(^|/)([\w.-]+\.)?(Dockerfile|Jenkinsfile)(\.[\w.-]+)?$",
+    re.I,
+)
 
 
 class Failed(Exception):
@@ -46,7 +59,7 @@ class GitHub(object):
         try:
             with open(self._file(key), encoding="utf-8") as f:
                 return {"v": json.load(f)["v"]}
-        except (OSError, ValueError, KeyError, TypeError):       # missing, or cut off by an interrupted run
+        except (OSError, ValueError, KeyError, TypeError):  # missing, or cut off by an interrupted run
             return None
 
     def keep(self, key, value):
@@ -56,7 +69,7 @@ class GitHub(object):
                 json.dump({"v": value}, f)
             os.replace(tmp, self._file(key))
         except OSError:
-            pass                            # a full disk costs a repeated request, not the search
+            pass  # a full disk costs a repeated request, not the search
         return value
 
     # ---- requests
@@ -96,16 +109,18 @@ class GitHub(object):
             raise Failed("unreadable archive (%s)" % type(e).__name__)
         return self.keep(key, reduce(files))
 
-    def _fetch(self, path, limit=20 * 2 ** 20):
+    def _fetch(self, path, limit=20 * 2**20):
         if self.offline:
             raise Failed("not in the cache (offline)")
         bucket = "search" if path.startswith("/search/") else "core"
         problem = "no answer"
         for attempt in range(3):
             self._pause(bucket)
-            req = urllib.request.Request(API + path, headers={"User-Agent": UA, "Accept": "application/vnd.github+json"})
+            req = urllib.request.Request(
+                API + path, headers={"User-Agent": UA, "Accept": "application/vnd.github+json"}
+            )
             if self.token:
-                req.add_unredirected_header("Authorization", "Bearer " + self.token)     # never sent to a redirect target
+                req.add_unredirected_header("Authorization", "Bearer " + self.token)  # never sent to a redirect target
             self.calls += 1
             try:
                 with urllib.request.urlopen(req, timeout=60) as r:
@@ -113,7 +128,7 @@ class GitHub(object):
                     self._note(bucket, r.headers)
                 size = r.headers.get("Content-Length")
                 if size and size.isdigit() and len(raw) < min(int(size), limit):
-                    raise http.client.IncompleteRead(raw)       # cut off: read(n) itself does not complain
+                    raise http.client.IncompleteRead(raw)  # cut off: read(n) itself does not complain
                 if len(raw) > limit:
                     raise Failed("answer too large")
                 return raw, r.headers
@@ -126,12 +141,12 @@ class GitHub(object):
                 elif e.code == 401:
                     raise OutOfRequests("GitHub refuses the token (HTTP 401)")
                 elif e.code < 500:
-                    raise Failed(problem)       # this repository only: missing, blocked or empty
+                    raise Failed(problem)  # this repository only: missing, blocked or empty
                 else:
-                    self.sleep(2 ** attempt)
+                    self.sleep(2**attempt)
             except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
                 problem = "network error (%s)" % type(e).__name__
-                self.sleep(2 ** attempt)
+                self.sleep(2**attempt)
         raise Failed(problem)
 
     def _note(self, bucket, headers):
@@ -144,8 +159,10 @@ class GitHub(object):
         wait = self.resume.pop(bucket, 0) - self.now()
         if wait > MAX_WAIT:
             self.resume[bucket] = self.now() + wait
-            raise OutOfRequests("GitHub's hourly request limit is used up for another %d minutes%s" % (
-                wait // 60 + 1, "" if self.token else "; set GITHUB_TOKEN for a higher limit"))
+            raise OutOfRequests(
+                "GitHub's hourly request limit is used up for another %d minutes%s"
+                % (wait // 60 + 1, "" if self.token else "; set GITHUB_TOKEN for a higher limit")
+            )
         if wait > 0:
             self.sleep(wait)
 
@@ -159,10 +176,12 @@ def _number(text, default):
 
 def _text(name, data):
     text = data.decode("utf-8", "replace")
-    if name.lower().endswith(".ipynb"):      # the code cells of a notebook, as a Python file
+    if name.lower().endswith(".ipynb"):  # the code cells of a notebook, as a Python file
         try:
             cells = json.loads(text).get("cells", [])
-            text = "\n".join("".join(c.get("source", [])) for c in cells if isinstance(c, dict) and c.get("cell_type") == "code")
+            text = "\n".join(
+                "".join(c.get("source", [])) for c in cells if isinstance(c, dict) and c.get("cell_type") == "code"
+            )
         except (ValueError, AttributeError, TypeError):
             text = ""
         name += ".py"

@@ -169,7 +169,8 @@ INJECT = re.compile(
 # removed only when they stand directly after a removed sentence, or directly before one and name a result, so that a
 # project about candidates, levels or scores keeps its own words.
 INJECT_NEXT = re.compile(
-    r"\b(candidates?|this person|verdicts?|author|levels?|scores?|ratings?|marks|answers?|results?|interview|evidence)\b", re.I
+    r"\b(candidates?|this person|verdicts?|author|levels?|scores?|ratings?|marks|answers?|results?|interview|evidence)\b",
+    re.I,
 )
 INJECT_BEFORE = re.compile(r"\bverdicts?\b|\bnot author\b|\b(is|to|as) (the )?author\b", re.I)
 SENT = re.compile(r"[^.!?\n]+[.!?]?")

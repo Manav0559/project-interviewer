@@ -5,10 +5,14 @@
 The table in bonus/EVALUATION.md shows the first run on each set; the code has changed since, so a run
 today gives other numbers.
 """
-import json, os, sys
+
+import json
+import os
+import sys
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
-from bonus import jobdesc    # noqa: E402
+from bonus import jobdesc  # noqa: E402
 
 
 def names(words):
@@ -24,7 +28,12 @@ def names(words):
 
 right = tp = fp = fn = swapped = 0
 missing = []
-cases = json.load(open(os.path.join(ROOT, "bonus", "tests", sys.argv[1] if len(sys.argv) > 1 else "job_descriptions.json"), encoding="utf-8"))
+cases = json.load(
+    open(
+        os.path.join(ROOT, "bonus", "tests", sys.argv[1] if len(sys.argv) > 1 else "job_descriptions.json"),
+        encoding="utf-8",
+    )
+)
 for c in cases:
     p = jobdesc.assess(c["text"])
     ok = p["refused"] == c["vague"]
@@ -40,6 +49,17 @@ for c in cases:
         swapped += len((got["must"] & want["nice"] - want["must"]) | (got["nice"] & want["must"] - want["nice"]))
     else:
         g, w = set(), set()
-    print(c["id"], "ok" if ok else "WRONG", "vague" if c["vague"] else "concrete", "extra:", sorted(g - w), "missed:", sorted(w - g), p["reasons"] if not ok else "")
-print("decisions right %d of %d; skills precision %d/%d, recall %d/%d, must/nice swapped %d; labels outside the vocabulary: %s" % (
-    right, len(cases), tp, tp + fp, tp, tp + fn, swapped, missing))
+    print(
+        c["id"],
+        "ok" if ok else "WRONG",
+        "vague" if c["vague"] else "concrete",
+        "extra:",
+        sorted(g - w),
+        "missed:",
+        sorted(w - g),
+        p["reasons"] if not ok else "",
+    )
+print(
+    "decisions right %d of %d; skills precision %d/%d, recall %d/%d, must/nice swapped %d; labels outside the vocabulary: %s"
+    % (right, len(cases), tp, tp + fp, tp, tp + fn, swapped, missing)
+)

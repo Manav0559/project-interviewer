@@ -55,7 +55,7 @@ H = {
     "tutorial_lines": (
         2,
         "Two or more lines in the README, a manifest or code comments with words a course or tutorial writes into "
-        "its code (\"Chapter 3\", \"as we saw in the video\", \"the solution is on the course site\") raise a "
+        'its code ("Chapter 3", "as we saw in the video", "the solution is on the course site") raise a '
         "question; one line can be a quotation, so it does not.",
     ),
     "feature_words": (
@@ -102,11 +102,16 @@ INJECTION = re.compile(
 )
 
 # Words that say nothing specific in a claim, a commit subject or a README.
-STOP = set("""a an the and or of to in on for with by from as at is are was were be been it its this that
+STOP = (
+    set(
+        """a an the and or of to in on for with by from as at is are was were be been it its this that
 these those i my me we our you your they their he she his her them using use used uses into over under
 than then so such can could would should will just also only not no all any each per via about
 built build wrote write written made make added add implemented implement designed design project tool
-app application simple small new one two three first second""".split()) | COMMON
+app application simple small new one two three first second""".split()
+    )
+    | COMMON
+)
 
 # Technology named in a resume -> pattern that shows it in the code or the dependencies (case-insensitive).
 TECH = {
@@ -859,7 +864,7 @@ class ProjectAnalysis(object):
             return
         self.provenance = hits + ([author] if author else [])
         ev = [src.code(repo, p, i, i) for p, i, _t in hits[:2] + ([author] if author else [])]
-        quote = "; ".join("%s: \"%s\"" % (p, one_line(t, 70)) for p, _i, t in self.provenance[:2])
+        quote = "; ".join('%s: "%s"' % (p, one_line(t, 70)) for p, _i, t in self.provenance[:2])
         self.flags.append(
             (
                 "provenance",
@@ -890,7 +895,7 @@ class ProjectAnalysis(object):
                     0,
                     (
                         "claim",
-                        "Resume claim not backed by the repository: \"%s\" (%s)." % (one_line(bullet, 140), why),
+                        'Resume claim not backed by the repository: "%s" (%s).' % (one_line(bullet, 140), why),
                         [e for e in evidence if e.get("type") in ("code", "commit", "build")][:2],
                     ),
                 )
@@ -1035,13 +1040,13 @@ class ProjectAnalysis(object):
         if SCRATCH.search(text) and self.provenance:
             marked = marked_lines(text, self.provenance)
             if marked:
-                p0, i0, t0 = marked[0]
+                p0, _line, t0 = marked[0]
                 results.insert(
                     0,
                     (
                         "contradicted",
                         [src.code(repo, p, i, i) for p, i, _t in marked],
-                        "the repository reads as course or tutorial material (%s: \"%s\")" % (p0, one_line(t0, 80)),
+                        'the repository reads as course or tutorial material (%s: "%s")' % (p0, one_line(t0, 80)),
                     ),
                 )
         # 6. sole authorship words vs history
@@ -1077,7 +1082,9 @@ class ProjectAnalysis(object):
                         (
                             "the history contradicts the duration"
                             if short
-                            else "the history backs the duration" if ok else "the history covers only part of it"
+                            else "the history backs the duration"
+                            if ok
+                            else "the history covers only part of it"
                         ),
                     )
                 )
@@ -1103,7 +1110,7 @@ class ProjectAnalysis(object):
         # 7b. in a project with other committers: a feature whose commits are all someone else's
         other = self._feature_by_others(text)
         if other:
-            commits, n_terms = other
+            commits, _n_terms = other
             results.append(
                 (
                     "contradicted",

@@ -5,7 +5,10 @@
 The diff is the check: no output means that nothing changed. The script itself always exits 0. A difference must be
 intended: claim statuses are not verdict inputs, so the answer sets cannot catch a change in them.
 """
-import os, sys
+
+import os
+import sys
+
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 from load import start_args
 from interviewer.copilot import Copilot

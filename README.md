@@ -46,11 +46,11 @@ They print numbers to compare with [doc/eval/RESULTS.md](doc/eval/RESULTS.md); e
 
 | Script | What it measures |
 |---|---|
-| `tests/eval_set.py v16` | answer judge and whole interviews on one answer set (v2 to v16); `eval_v2.py` and `eval_v3.py` are the first versions |
+| `tests/eval_set.py v16` | answer judge and whole interviews on one answer set (v2 to v16) |
 | `tests/eval_judge.py` | answer judge on set v1 against the pre-registered bar (`doc/eval/BAR.md`); overwrites `doc/eval/judge_results.json` |
 | `tests/eval_e2e.py` | whole interviews on set v1 with exactly the questions its answers were written for |
 | `tests/eval_speech.py` | the same genuine answers in four ways of speaking |
-| `tests/eval_sentences.py` | honest sentences and admissions against the pattern for disowning the work |
+| `tests/eval_sentences.py test` | honest sentences and admissions against the pattern for disowning the work (`test2`, `test3`: the later sets) |
 | `tests/eval_what_failed.py` | a follow-up about failed attempts, for authors and readers: tried and not adopted |
 | `tests/eval_claims.py` | resume claims with small repositories that do or do not support them |
 | `tests/eval_rank.py` | ranking rules on realistic reports |
@@ -59,7 +59,7 @@ They print numbers to compare with [doc/eval/RESULTS.md](doc/eval/RESULTS.md); e
 | `tests/eval_robust.py` | odd resume layouts, a large repository, hostile answers |
 | `tests/eval_personas.py` | simulated candidates (`tests/personas.py`) over all samples |
 | `tests/edge/make_edge.py` | builds 23 odd-input candidates for the harness; answer scripts beside it |
-| `tests/eval_llm_kaggle.py`, `tests/eval_llm_combine.py` | a local model as a second check: measured on a T4 GPU, rejected, not used by the system |
+| `tests/eval_llm_kaggle.py`, `tests/eval_llm_combine.py` | a local model (`tests/local_llm.py`) as a second check: measured on a T4 GPU, rejected, not part of the system |
 | `bonus/tests/eval_job_descriptions.py` | reading of labelled job descriptions |
 
 ## Tools

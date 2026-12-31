@@ -1,6 +1,7 @@
 """Common English words. They never count as facts from the code when judging an answer."""
 
-COMMON = set("""
+COMMON = set(
+    """
 a about above across after again against all almost alone along already also although always am among an and another any
 anyone anything anyway are around as ask asked at away back be became because become been before began begin behind being
 below best better between both but by call called came can cannot case certain change changed changes clear come comes
@@ -19,10 +20,12 @@ write writing wrote yes yet you your yours answer answers candidate said questio
 hello hi sorry please also basically actually really just like stuff thing things maybe probably think thought guess
 know mean pretty quite lot bit little sure fine good bad nice project projects code coding program programs file files
 built build building wrote written make made create created simple feature features part done first second third
-""".split())
+""".split()
+)
 
 # Generic software words: they appear in most repositories, so naming them shows no knowledge of this one.
-GENERIC_TECH = set("""
+GENERIC_TECH = set(
+    """
 input inputs output outputs error errors handling handle handles handled data result results user users value values
 function functions method methods class classes object objects logic business architecture modular modules module design
 designed layer layers layered service services system systems performance scalable scale scaling efficient efficiency
@@ -44,4 +47,5 @@ instance instances object call calls caller callback callbacks run runs running 
 format formats formatting output return value index indexes indices schema schemas transaction transactions
 migration migrations precision accuracy fault tolerance resilient resilience robustness idempotent atomic
 cadence frame frames simulation logic flow flows control controls input device devices user interaction
-""".split())
+""".split()
+)
